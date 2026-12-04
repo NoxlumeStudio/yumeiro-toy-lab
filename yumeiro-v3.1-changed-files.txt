@@ -1,0 +1,36 @@
+# Ver.3.0.2 -> Ver.3.1 Changed Source Files
+
+[ADDED]
++ story/data/act1-prologue-ch2.mjs
++ story/data/act2-ch3-ch5.mjs
++ story/data/act3-final-epilogue.mjs
++ story/samples/v3.2-extensibility-samples.mjs
++ story/story-assets.mjs
++ story/story-cast.mjs
++ story/story-chapters.mjs
++ story/story-conditions.mjs
++ story/story-engine.mjs
++ story/story-registry.mjs
++ story/story-save.mjs
++ story/story-ui.mjs
++ story/story-validator.mjs
++ tests/v3.1-story-verification.test.mjs
+
+[MODIFIED]
+M package.json
+M style.css
+M ui.mjs
+
+[REMOVED]
+
+[UNCHANGED PROTECTED CORE FILES]
+= asset-files.mjs
+= assets.mjs
+= audio.mjs
+= data.mjs
+= formal-data.mjs
+= game.mjs
+= index.html
+= research.mjs
+= server.js
+= ui-ornaments.mjs

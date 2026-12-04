@@ -1,0 +1,845 @@
+import {
+  ensureStoryState,
+  isStoryCompleted,
+  isStoryReplayUnlocked,
+  markStoryCompleted,
+  setStoryFlag,
+  recordStoryChoice,
+  consumeSimEventsForStory
+} from './story-save.mjs';
+import {evaluateCondition} from './story-conditions.mjs';
+import {resolveStoryCast, interpolateText, buildEndingMemoryMontage} from './story-cast.mjs';
+import {CHAPTER_MAP, CELESTIA_ARCHIVES} from './story-chapters.mjs';
+
+/* ==========================================================================
+   GENERIC DATA-DRIVEN SCENARIO ENGINE (Ver.3.1 — Stage 20)
+   State machine: 'idle' | 'playing' | 'awaiting_choice' | 'paused' | 'completed' | 'replay'
+   - Reusable for Ver.3.1 Main Story, Ver.3.2 Species/Individual/Friendship/
+     Daily/Ecology/Emergent stories, and Ver.3.3 Post-Game stories.
+   - Zero `eval`, pure data-driven step interpreter.
+   - Replay mode is strictly read-only (never mutates `g`, `g.sim`, or `g.story`).
+   - Safe mid-dialogue persistence & resume via stable `stepId`.
+   ========================================================================== */
+
+export const MAX_BACKLOG_ENTRIES = 120;
+export const MAX_AUTO_STEP_HOPS = 64;
+
+const PRESENTABLE_TYPES = new Set(['say', 'narrate', 'letter', 'journal', 'observe', 'choice', 'memoryMontage']);
+
+export class StoryEngine {
+  constructor(options = {}) {
+    this.events = new Map();
+    this.eventList = [];
+    this.onStateChange = options.onStateChange ?? (() => {});
+    this.onPersist = options.onPersist ?? (() => {});
+    this.onBgm = options.onBgm ?? (() => {});
+    this.onSe = options.onSe ?? (() => {});
+    this.onComplete = options.onComplete ?? (() => {});
+
+    this.g = null;
+    this.simStory = null;
+    this.simEnabled = true;
+
+    this.status = 'idle'; // 'idle' | 'playing' | 'awaiting_choice' | 'paused' | 'completed' | 'replay'
+    this.mode = 'live';   // 'live' | 'replay'
+    this.activeEvent = null;
+    this.stepIndex = 0;
+    this.currentStep = null;
+    this.queue = [];
+    this.backlog = [];
+    this.cast = null;
+    this.stageVisual = {
+      bg: 'scene-lab',
+      bgLabel: '',
+      portraitLeft: null,
+      portraitRight: null,
+      petLeft: null,
+      petRight: null,
+      prop: null,
+      fx: null,
+      bgm: null,
+      mood: 'normal'
+    };
+    this.montageData = null;
+    this.fastForward = false;
+    this.autoMode = false;
+    this.revealed = false;
+    this._autoTimer = null;
+    this._waitTimer = null;
+    this._tempReplayFlags = {};
+    this._tempReplayChoices = {};
+    this._contextAreaId = null;
+    this._locked = false;
+  }
+
+  registerEvents(eventsArray) {
+    for (const ev of eventsArray) {
+      if (!ev || !ev.id) continue;
+      if (this.events.has(ev.id)) {
+        throw new Error(`Duplicate story event ID: ${ev.id}`);
+      }
+      this.events.set(ev.id, ev);
+      this.eventList.push(ev);
+    }
+  }
+
+  getEvent(id) {
+    return this.events.get(id) ?? null;
+  }
+
+  getAllEvents() {
+    return [...this.eventList];
+  }
+
+  getEventsByChapter(chapterId) {
+    return this.eventList.filter(ev => ev.chapterId === chapterId);
+  }
+
+  bindContext({g, simStory = null, simEnabled = true}) {
+    this.g = g;
+    this.simStory = simStory;
+    this.simEnabled = Boolean(simEnabled);
+    if (this.g) ensureStoryState(this.g);
+  }
+
+  isActive() {
+    return this.status === 'playing' || this.status === 'awaiting_choice' || this.status === 'paused' || this.status === 'replay';
+  }
+
+  isReplay() {
+    return this.mode === 'replay';
+  }
+
+  clearTimers() {
+    if (this._autoTimer) {
+      clearTimeout(this._autoTimer);
+      this._autoTimer = null;
+    }
+    if (this._waitTimer) {
+      clearTimeout(this._waitTimer);
+      this._waitTimer = null;
+    }
+  }
+
+  resetTransient() {
+    this.clearTimers();
+    this.status = 'idle';
+    this.mode = 'live';
+    this.activeEvent = null;
+    this.stepIndex = 0;
+    this.currentStep = null;
+    this.queue = [];
+    this.backlog = [];
+    this.cast = null;
+    this.montageData = null;
+    this.fastForward = false;
+    this.autoMode = false;
+    this.revealed = false;
+    this._tempReplayFlags = {};
+    this._tempReplayChoices = {};
+    this._contextAreaId = null;
+    this._locked = false;
+  }
+
+  /* ------------------------------------------------------------------------
+     SCHEDULER & TRIGGER EVALUATION
+     ------------------------------------------------------------------------ */
+
+  findMatchingEvents({screen = 'lab', trigger = 'screen', triggerPayload = null} = {}) {
+    if (!this.g) return [];
+    const storyState = ensureStoryState(this.g);
+    const ctx = {
+      g: this.g,
+      simStory: this.simStory,
+      screen,
+      trigger,
+      triggerPayload,
+      storyState,
+      simEnabled: this.simEnabled
+    };
+
+    const matches = [];
+    for (const ev of this.eventList) {
+      if (ev.developerSampleOnly) continue;
+      if (ev.repeatable !== true && isStoryCompleted(this.g, ev.id)) continue;
+      // Avoid queuing already-active or already-queued event
+      if (this.activeEvent?.id === ev.id || this.queue.includes(ev.id)) continue;
+
+      // Safe screen gating
+      if (Array.isArray(ev.allowedScreens) && ev.allowedScreens.length && !ev.allowedScreens.includes(screen)) {
+        continue;
+      }
+      // Trigger matching
+      if (Array.isArray(ev.triggers) && ev.triggers.length && !ev.triggers.includes(trigger)) {
+        continue;
+      }
+      // Suppress auto-playing legacy cleared chapters on migrated saves (they stay in Journal/Replay!)
+      if (storyState.flags.legacyMigratedLab && ev.chapterId === 'ch0' && trigger !== 'manual') {
+        continue;
+      }
+      if (Array.isArray(storyState.flags.legacyClearedAreas) && Number.isInteger(ev.areaId) && storyState.flags.legacyClearedAreas.includes(ev.areaId) && trigger !== 'manual') {
+        continue;
+      }
+      // Prerequisite events
+      if (Array.isArray(ev.requires) && ev.requires.some(reqId => !isStoryCompleted(this.g, reqId))) {
+        continue;
+      }
+      // Evaluate declarative condition
+      if (!evaluateCondition(ev.conditions, ctx)) continue;
+
+      matches.push(ev);
+    }
+
+    matches.sort((a, b) => {
+      const pa = a.priority ?? 50;
+      const pb = b.priority ?? 50;
+      if (pb !== pa) return pb - pa;
+      const ca = CHAPTER_MAP[a.chapterId]?.index ?? 99;
+      const cb = CHAPTER_MAP[b.chapterId]?.index ?? 99;
+      if (ca !== cb) return ca - cb;
+      return (a.order ?? 0) - (b.order ?? 0);
+    });
+
+    return matches;
+  }
+
+  evaluateTriggers({screen = 'lab', trigger = 'screen', triggerPayload = null, autoStart = true} = {}) {
+    if (!this.g || this._locked) return null;
+    if (this.mode === 'replay' && this.isActive()) return null;
+
+    const matches = this.findMatchingEvents({screen, trigger, triggerPayload});
+    if (!matches.length) return null;
+
+    for (const ev of matches) {
+      if (!this.queue.includes(ev.id) && this.activeEvent?.id !== ev.id) {
+        this.queue.push(ev.id);
+      }
+    }
+
+    if (autoStart && !this.isActive() && this.queue.length > 0) {
+      const nextId = this.queue.shift();
+      return this.startEvent(nextId, {triggerPayload, mode: 'live'});
+    }
+    return matches[0];
+  }
+
+  /* ------------------------------------------------------------------------
+     START / RESUME / REPLAY
+     ------------------------------------------------------------------------ */
+
+  startEvent(eventId, {mode = 'live', triggerPayload = null, resumeStepId = null, resumeStepIndex = null, savedCast = null} = {}) {
+    const ev = this.events.get(eventId);
+    if (!ev || !this.g) return false;
+    if (this.isActive() && this.activeEvent?.id === eventId && this.mode === mode) return false;
+
+    this.clearTimers();
+    this.mode = mode === 'replay' ? 'replay' : 'live';
+    this.activeEvent = ev;
+    this.backlog = [];
+    this.fastForward = false;
+    this.autoMode = false;
+    this.revealed = false;
+    this._tempReplayFlags = {};
+    this._tempReplayChoices = {};
+    this._contextAreaId = Number.isInteger(ev.areaId) ? ev.areaId : (this.g.trip?.index ?? null);
+
+    // Resolve cast (reuse saved snapshot on resume if valid)
+    this.cast = savedCast || resolveStoryCast(this.g, {
+      simStory: this.simStory,
+      simEnabled: this.simEnabled,
+      areaId: this._contextAreaId,
+      preferredSkills: ev.preferredSkills ?? [],
+      triggerPayload
+    });
+
+    // Reset visual stage defaults
+    const defaultBg = ev.defaultBg || (Number.isInteger(ev.areaId) ? `area-${ev.areaId}` : 'scene-lab');
+    this.stageVisual = {
+      bg: defaultBg,
+      bgLabel: ev.locationLabel || (CHAPTER_MAP[ev.chapterId]?.stageName ?? ''),
+      portraitLeft: null,
+      portraitRight: null,
+      petLeft: null,
+      petRight: null,
+      prop: null,
+      fx: null,
+      bgm: ev.bgm ?? null,
+      mood: 'normal'
+    };
+    this.montageData = null;
+
+    if (ev.bgm) this.onBgm(ev.bgm);
+
+    // Determine start step index (safe resume via stable stepId)
+    let startIdx = 0;
+    if (resumeStepId) {
+      const found = ev.steps.findIndex(s => s.id === resumeStepId);
+      if (found >= 0) startIdx = found;
+    } else if (Number.isInteger(resumeStepIndex) && resumeStepIndex >= 0 && resumeStepIndex < ev.steps.length) {
+      startIdx = resumeStepIndex;
+    }
+
+    // Reconstruct visual directives before startIdx when resuming mid-dialogue
+    if (startIdx > 0) {
+      for (let i = 0; i < startIdx; i++) {
+        this._applyVisualDirectiveOnly(ev.steps[i]);
+      }
+    }
+
+    this.stepIndex = startIdx;
+    this.status = this.mode === 'replay' ? 'replay' : 'playing';
+
+    this._advanceToPresentableStep();
+    this._syncActiveSessionToSave();
+    this.onStateChange(this.getViewState());
+    return true;
+  }
+
+  startReplay(eventId) {
+    if (!this.g) return false;
+    if (!isStoryReplayUnlocked(this.g, eventId)) return false;
+    if (this.isActive()) return false;
+    return this.startEvent(eventId, {mode: 'replay'});
+  }
+
+  resumeSavedSession() {
+    if (!this.g) return false;
+    const st = ensureStoryState(this.g);
+    const sess = st.activeSession;
+    if (!sess || !sess.eventId) return false;
+    const ev = this.events.get(sess.eventId);
+    if (!ev) {
+      st.activeSession = null;
+      this.onPersist();
+      return false;
+    }
+    if (ev.repeatable !== true && isStoryCompleted(this.g, ev.id)) {
+      st.activeSession = null;
+      this.onPersist();
+      return false;
+    }
+    this.queue = Array.isArray(sess.queue) ? sess.queue.filter(id => this.events.has(id) && !isStoryCompleted(this.g, id)) : [];
+    return this.startEvent(ev.id, {
+      mode: 'live',
+      resumeStepId: sess.stepId,
+      resumeStepIndex: sess.stepIndex,
+      savedCast: sess.castSnapshot
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     STEP INTERPRETER (NO EVAL, PURE DATA)
+     ------------------------------------------------------------------------ */
+
+  _evalStepCondition(cond) {
+    if (!cond) return true;
+    // In replay mode, consult replay temp flags/choices merged over saved flags/choices (without mutating g.story!)
+    const baseStory = ensureStoryState(this.g);
+    const effectiveStory = this.mode === 'replay'
+      ? {
+        ...baseStory,
+        flags: {...baseStory.flags, ...this._tempReplayFlags},
+        choices: {...baseStory.choices, ...this._tempReplayChoices}
+      }
+      : baseStory;
+
+    const fakeG = this.mode === 'replay' ? {...this.g, story: effectiveStory} : this.g;
+    return evaluateCondition(cond, {
+      g: fakeG,
+      simStory: this.simStory,
+      screen: 'story',
+      trigger: 'step',
+      triggerPayload: null,
+      storyState: effectiveStory,
+      simEnabled: this.simEnabled
+    });
+  }
+
+  _resolveActorAsset(ref) {
+    if (!ref) return null;
+    if (ref === '$starter') return this.cast?.starter?.assetId ?? 'species-por';
+    if (ref === '$starterToy') return this.cast?.starterToy?.assetId ?? 'toy-rabbit';
+    if (ref === '$leader') return this.cast?.leader?.assetId ?? 'species-por';
+    if (ref === '$helper') return this.cast?.helper?.assetId ?? this.cast?.leader?.assetId ?? 'species-por';
+    if (ref === '$companion') return this.cast?.companion?.assetId ?? null;
+    if (ref === '$wild') return this.cast?.wild?.assetId ?? null;
+    if (ref === '$friendA') return this.cast?.friendPair?.petA?.assetId ?? null;
+    if (ref === '$friendB') return this.cast?.friendPair?.petB?.assetId ?? null;
+    return ref;
+  }
+
+  _applyVisualDirectiveOnly(step) {
+    if (!step) return;
+    if (step.type === 'bg') {
+      this.stageVisual.bg = step.asset || this.stageVisual.bg;
+      if (step.label !== undefined) this.stageVisual.bgLabel = step.label;
+      if (step.mood !== undefined) this.stageVisual.mood = step.mood;
+    } else if (step.type === 'portrait') {
+      const slot = step.slot === 'right' ? 'portraitRight' : 'portraitLeft';
+      this.stageVisual[slot] = step.asset ? {asset: this._resolveActorAsset(step.asset), name: step.name || '', echo: Boolean(step.echo)} : null;
+      if (step.prop !== undefined) this.stageVisual.prop = step.prop ? this._resolveActorAsset(step.prop) : null;
+    } else if (step.type === 'pet') {
+      const slot = step.slot === 'left' ? 'petLeft' : 'petRight';
+      const resolved = step.asset ? this._resolveActorAsset(step.asset) : null;
+      this.stageVisual[slot] = resolved ? {asset: resolved, label: interpolateText(step.label || '', this.cast)} : null;
+    } else if (step.type === 'fx') {
+      this.stageVisual.fx = step.effect || null;
+    } else if (step.type === 'prop') {
+      this.stageVisual.prop = step.asset ? this._resolveActorAsset(step.asset) : null;
+    }
+  }
+
+  _findLabelIndex(label) {
+    if (!this.activeEvent || !label) return -1;
+    return this.activeEvent.steps.findIndex(s => s.id === label || s.label === label);
+  }
+
+  _advanceToPresentableStep() {
+    if (!this.activeEvent) return;
+    const steps = this.activeEvent.steps;
+    let hops = 0;
+
+    while (this.stepIndex < steps.length && hops < MAX_AUTO_STEP_HOPS) {
+      hops++;
+      const step = steps[this.stepIndex];
+      if (!step) {
+        this.stepIndex++;
+        continue;
+      }
+
+      // Optional per-step condition guard
+      if (step.when && !this._evalStepCondition(step.when)) {
+        this.stepIndex++;
+        continue;
+      }
+
+      if (step.type === 'end') {
+        this._finishCurrentEvent();
+        return;
+      }
+
+      if (step.type === 'goto') {
+        const target = this._findLabelIndex(step.target);
+        if (target >= 0) {
+          this.stepIndex = target;
+        } else {
+          this.stepIndex++;
+        }
+        continue;
+      }
+
+      if (step.type === 'branch') {
+        let jumped = false;
+        for (const br of (step.cases ?? [])) {
+          if (this._evalStepCondition(br.when)) {
+            const target = this._findLabelIndex(br.goto);
+            if (target >= 0) {
+              this.stepIndex = target;
+              jumped = true;
+              break;
+            }
+          }
+        }
+        if (!jumped) {
+          if (step.elseGoto) {
+            const target = this._findLabelIndex(step.elseGoto);
+            this.stepIndex = target >= 0 ? target : this.stepIndex + 1;
+          } else {
+            this.stepIndex++;
+          }
+        }
+        continue;
+      }
+
+      if (step.type === 'setFlag') {
+        if (this.mode === 'replay') {
+          this._tempReplayFlags[step.key] = step.value;
+        } else {
+          setStoryFlag(this.g, step.key, step.value);
+        }
+        this.stepIndex++;
+        continue;
+      }
+
+      if (step.type === 'bg' || step.type === 'portrait' || step.type === 'pet' || step.type === 'fx' || step.type === 'prop') {
+        this._applyVisualDirectiveOnly(step);
+        this.stepIndex++;
+        continue;
+      }
+
+      if (step.type === 'bgm') {
+        this.stageVisual.bgm = step.track || null;
+        if (step.track) this.onBgm(step.track);
+        this.stepIndex++;
+        continue;
+      }
+
+      if (step.type === 'se') {
+        if (step.cue) this.onSe(step.cue);
+        this.stepIndex++;
+        continue;
+      }
+
+      if (step.type === 'wait') {
+        // Non-blocking in headless/fast-forward mode; advances immediately on step
+        this.stepIndex++;
+        continue;
+      }
+
+      if (PRESENTABLE_TYPES.has(step.type)) {
+        // Inline visual overrides allowed directly on dialogue steps for concise authoring
+        if (step.bg) this.stageVisual.bg = step.bg;
+        if (step.bgLabel !== undefined) this.stageVisual.bgLabel = step.bgLabel;
+        if (step.portrait !== undefined) {
+          this.stageVisual.portraitLeft = step.portrait ? {asset: this._resolveActorAsset(step.portrait), name: step.speaker || '', echo: Boolean(step.echo)} : null;
+        }
+        if (step.portraitRight !== undefined) {
+          this.stageVisual.portraitRight = step.portraitRight ? {asset: this._resolveActorAsset(step.portraitRight), name: step.portraitRightName || '', echo: Boolean(step.echoRight)} : null;
+        }
+        if (step.pet !== undefined) {
+          const resolvedPet = step.pet ? this._resolveActorAsset(step.pet) : null;
+          this.stageVisual.petRight = resolvedPet ? {asset: resolvedPet, label: interpolateText(step.petLabel || '', this.cast)} : null;
+        }
+        if (step.prop !== undefined) {
+          this.stageVisual.prop = step.prop ? this._resolveActorAsset(step.prop) : null;
+        }
+        if (step.fx !== undefined) this.stageVisual.fx = step.fx;
+        if (step.se) this.onSe(step.se);
+        if (step.bgm) {
+          this.stageVisual.bgm = step.bgm;
+          this.onBgm(step.bgm);
+        }
+
+        if (step.type === 'memoryMontage') {
+          const savedSnap = this.g?.story?.endingSnapshot;
+          if (this.mode === 'replay' && savedSnap?.cards?.length) {
+            this.montageData = savedSnap;
+          } else {
+            const built = buildEndingMemoryMontage(this.g, this.simStory, this.simEnabled);
+            this.montageData = built;
+            if (this.mode === 'live' && !this.g.story.endingSnapshot) {
+              this.g.story.endingSnapshot = built;
+            }
+          }
+        }
+
+        this.currentStep = step;
+        this.revealed = false;
+        this.status = step.type === 'choice'
+          ? 'awaiting_choice'
+          : (this.mode === 'replay' ? 'replay' : 'playing');
+
+        if (step.type !== 'choice') {
+          this._pushBacklog(step);
+        }
+        if (step.type === 'choice') {
+          // Always stop auto/fast-forward at a meaningful choice
+          this.autoMode = false;
+          this.fastForward = false;
+          this.clearTimers();
+        }
+        return;
+      }
+
+      // Unknown step type: skip safely
+      this.stepIndex++;
+    }
+
+    // Reached end of steps array
+    this._finishCurrentEvent();
+  }
+
+  _pushBacklog(step) {
+    const speaker = step.speaker ? interpolateText(step.speaker, this.cast) : '';
+    const title = step.title ? interpolateText(step.title, this.cast) : '';
+    const text = step.type === 'memoryMontage'
+      ? (this.montageData?.cards?.map(c => `【${c.title}】${c.caption}`).join('\n') || '')
+      : interpolateText(step.text || '', this.cast);
+    if (!text && !title) return;
+    this.backlog.push({
+      stepId: step.id || `s_${this.stepIndex}`,
+      type: step.type,
+      speaker,
+      title,
+      text
+    });
+    if (this.backlog.length > MAX_BACKLOG_ENTRIES) {
+      this.backlog.shift();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     PLAYER ACTIONS: NEXT / CHOOSE / SKIP / FAST-FORWARD / AUTO / CLOSE REPLAY
+     ------------------------------------------------------------------------ */
+
+  next() {
+    if (!this.isActive() || !this.currentStep) return false;
+    if (this.status === 'awaiting_choice') return false;
+    this.clearTimers();
+    this.stepIndex++;
+    this._advanceToPresentableStep();
+    this._syncActiveSessionToSave();
+    this.onStateChange(this.getViewState());
+    return true;
+  }
+
+  choose(optionId) {
+    if (!this.isActive() || !this.currentStep || this.currentStep.type !== 'choice') return false;
+    const step = this.currentStep;
+    const opt = (step.options ?? []).find(o => o.id === optionId);
+    if (!opt) return false;
+    if (opt.when && !this._evalStepCondition(opt.when)) return false;
+
+    const choiceKey = step.choiceKey || step.id || `${this.activeEvent.id}_choice`;
+    if (this.mode === 'replay') {
+      this._tempReplayChoices[choiceKey] = opt.id;
+      if (opt.setFlag) this._tempReplayFlags[opt.setFlag.key] = opt.setFlag.value;
+    } else {
+      recordStoryChoice(this.g, choiceKey, opt.id);
+      if (opt.setFlag) setStoryFlag(this.g, opt.setFlag.key, opt.setFlag.value);
+    }
+
+    this.backlog.push({
+      stepId: `${choiceKey}:${opt.id}`,
+      type: 'choice_picked',
+      speaker: '選択',
+      title: '',
+      text: interpolateText(opt.label, this.cast)
+    });
+
+    this.onSe('tap');
+    if (opt.goto) {
+      const target = this._findLabelIndex(opt.goto);
+      this.stepIndex = target >= 0 ? target : this.stepIndex + 1;
+    } else {
+      this.stepIndex++;
+    }
+    this._advanceToPresentableStep();
+    this._syncActiveSessionToSave();
+    this.onStateChange(this.getViewState());
+    return true;
+  }
+
+  skip({stopAtChoice = true} = {}) {
+    if (!this.isActive() || !this.activeEvent) return false;
+    this.clearTimers();
+    this.autoMode = false;
+    this.fastForward = false;
+
+    const steps = this.activeEvent.steps;
+    let safety = 0;
+    while (this.isActive() && this.activeEvent && safety < 250) {
+      safety++;
+      if (this.currentStep?.type === 'choice') {
+        const key = this.currentStep.choiceKey || this.currentStep.id;
+        const alreadyChosen = this.g?.story?.choices?.[key];
+        if (stopAtChoice && !alreadyChosen) {
+          // Stop safely at an unchosen meaningful choice so player can decide
+          this._syncActiveSessionToSave();
+          this.onStateChange(this.getViewState());
+          return true;
+        }
+        const validOpts = (this.currentStep.options ?? []).filter(o => !o.when || this._evalStepCondition(o.when));
+        const pick = validOpts.find(o => o.id === alreadyChosen) ?? validOpts[0];
+        if (pick) {
+          this.choose(pick.id);
+          continue;
+        }
+      }
+      if (this.stepIndex >= steps.length) {
+        this._finishCurrentEvent();
+        break;
+      }
+      this.stepIndex++;
+      this._advanceToPresentableStep();
+    }
+    this._syncActiveSessionToSave();
+    this.onStateChange(this.getViewState());
+    return true;
+  }
+
+  toggleFastForward() {
+    if (!this.isActive() || this.status === 'awaiting_choice') return false;
+    this.fastForward = !this.fastForward;
+    if (this.fastForward) this.autoMode = false;
+    this.onStateChange(this.getViewState());
+    return this.fastForward;
+  }
+
+  toggleAutoMode() {
+    if (!this.isActive() || this.status === 'awaiting_choice') return false;
+    this.autoMode = !this.autoMode;
+    if (this.autoMode) this.fastForward = false;
+    this.onStateChange(this.getViewState());
+    return this.autoMode;
+  }
+
+  exitReplay() {
+    if (this.mode !== 'replay') return false;
+    const finishedEv = this.activeEvent;
+    this.resetTransient();
+    this.onStateChange(this.getViewState());
+    this.onComplete({event: finishedEv, mode: 'replay', exitedEarly: true});
+    return true;
+  }
+
+  _finishCurrentEvent() {
+    this.clearTimers();
+    const finishedEv = this.activeEvent;
+    const finishedMode = this.mode;
+
+    if (finishedMode === 'live' && finishedEv && this.g) {
+      markStoryCompleted(this.g, finishedEv.id);
+      if (finishedEv.onCompleteFlags) {
+        for (const [k, v] of Object.entries(finishedEv.onCompleteFlags)) {
+          setStoryFlag(this.g, k, v);
+        }
+      }
+      if (finishedEv.consumeSimEventFilter && this.simEnabled && this.simStory?.queryPersistentEvents) {
+        try {
+          const matched = this.simStory.queryPersistentEvents(finishedEv.consumeSimEventFilter);
+          if (Array.isArray(matched) && matched.length) {
+            consumeSimEventsForStory(this.g, finishedEv.id, matched.map(m => m.eventId));
+          }
+        } catch {}
+      }
+      // Enqueue explicit chain next event if condition holds
+      if (finishedEv.chainNext && this.events.has(finishedEv.chainNext) && !isStoryCompleted(this.g, finishedEv.chainNext)) {
+        const nextEv = this.events.get(finishedEv.chainNext);
+        const canChain = evaluateCondition(nextEv.conditions, {
+          g: this.g,
+          simStory: this.simStory,
+          screen: 'story',
+          trigger: 'chain',
+          triggerPayload: {previousEventId: finishedEv.id},
+          storyState: this.g.story,
+          simEnabled: this.simEnabled
+        });
+        if (canChain && !this.queue.includes(nextEv.id)) {
+          this.queue.unshift(nextEv.id);
+        }
+      }
+    }
+
+    this.activeEvent = null;
+    this.currentStep = null;
+    this.stepIndex = 0;
+    this.autoMode = false;
+    this.fastForward = false;
+
+    // In live mode, pull next queued event if its conditions still hold
+    if (finishedMode === 'live' && this.queue.length > 0 && this.g) {
+      while (this.queue.length > 0) {
+        const nextId = this.queue.shift();
+        const cand = this.events.get(nextId);
+        if (!cand) continue;
+        if (cand.repeatable !== true && isStoryCompleted(this.g, cand.id)) continue;
+        // Re-check conditions for queued events (except direct chain triggers which already validated)
+        this.status = 'idle';
+        const started = this.startEvent(cand.id, {mode: 'live'});
+        if (started) {
+          this.onComplete({event: finishedEv, mode: finishedMode, chainedTo: cand.id});
+          return;
+        }
+      }
+    }
+
+    this.status = 'idle';
+    this.mode = 'live';
+    this.montageData = null;
+    if (finishedMode === 'live' && this.g) {
+      ensureStoryState(this.g).activeSession = null;
+      this.onPersist();
+    }
+    this.onStateChange(this.getViewState());
+    this.onComplete({event: finishedEv, mode: finishedMode, chainedTo: null});
+  }
+
+  _syncActiveSessionToSave() {
+    if (!this.g || this.mode !== 'live') return;
+    const st = ensureStoryState(this.g);
+    if (this.isActive() && this.activeEvent) {
+      st.activeSession = {
+        eventId: this.activeEvent.id,
+        stepId: this.currentStep?.id ?? null,
+        stepIndex: this.stepIndex,
+        queue: [...this.queue],
+        castSnapshot: this.cast,
+        contextAreaId: this._contextAreaId
+      };
+    } else {
+      st.activeSession = null;
+    }
+    this.onPersist();
+  }
+
+  /* ------------------------------------------------------------------------
+     VIEW STATE DTO (SAFE FOR RENDERING)
+     ------------------------------------------------------------------------ */
+
+  getViewState() {
+    if (!this.isActive() || !this.activeEvent || !this.currentStep) {
+      return {
+        active: false,
+        status: this.status,
+        mode: this.mode
+      };
+    }
+
+    const step = this.currentStep;
+    const chapter = CHAPTER_MAP[this.activeEvent.chapterId] ?? null;
+    const totalPresentable = this.activeEvent.steps.filter(s => PRESENTABLE_TYPES.has(s.type)).length;
+    const currentPresentableIdx = this.activeEvent.steps
+      .slice(0, this.stepIndex + 1)
+      .filter(s => PRESENTABLE_TYPES.has(s.type)).length;
+
+    const options = step.type === 'choice'
+      ? (step.options ?? [])
+          .filter(o => !o.when || this._evalStepCondition(o.when))
+          .map(o => ({id: o.id, label: interpolateText(o.label, this.cast), hint: o.hint ? interpolateText(o.hint, this.cast) : ''}))
+      : [];
+
+    return {
+      active: true,
+      status: this.status,
+      mode: this.mode,
+      eventId: this.activeEvent.id,
+      eventTitle: this.activeEvent.title,
+      chapterId: this.activeEvent.chapterId,
+      chapterCode: chapter?.code ?? '',
+      chapterTitle: chapter?.title ?? '',
+      stepId: step.id ?? `s_${this.stepIndex}`,
+      stepType: step.type,
+      speaker: step.speaker ? interpolateText(step.speaker, this.cast) : '',
+      title: step.title ? interpolateText(step.title, this.cast) : '',
+      text: interpolateText(step.text || '', this.cast),
+      subtext: step.subtext ? interpolateText(step.subtext, this.cast) : '',
+      options,
+      pageNumber: Math.max(1, currentPresentableIdx),
+      totalPages: Math.max(1, totalPresentable),
+      visual: {...this.stageVisual},
+      montage: step.type === 'memoryMontage' ? this.montageData : null,
+      backlog: [...this.backlog],
+      fastForward: this.fastForward,
+      autoMode: this.autoMode,
+      isReadBefore: Boolean(this.g?.story?.readEvents?.[this.activeEvent.id])
+    };
+  }
+
+  getUnlockedArchives() {
+    if (!this.g) return [];
+    const ctx = {
+      g: this.g,
+      simStory: this.simStory,
+      screen: 'journal',
+      trigger: 'archive',
+      triggerPayload: null,
+      storyState: ensureStoryState(this.g),
+      simEnabled: this.simEnabled
+    };
+    return CELESTIA_ARCHIVES.map(arc => ({
+      ...arc,
+      unlocked: evaluateCondition(arc.unlockCondition, ctx)
+    }));
+  }
+}

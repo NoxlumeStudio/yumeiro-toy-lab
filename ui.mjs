@@ -7,9 +7,21 @@ import {svgIcon,nodeIcon,trainingIcon,phaseIcon,filigreeCorners,titleBackdropSvg
 import {SimulationManager} from './sim/simulation-manager.mjs';
 import {simSettingsDefaults} from './sim/simulation-config.mjs';
 import {ensureSimState} from './sim/simulation-save.mjs';
+import {ensureStoryState} from './story/story-save.mjs';
+import {createMainStoryEngine} from './story/story-registry.mjs';
+import {getCurrentStoryObjective} from './story/story-chapters.mjs';
+import {renderStoryOverlay,renderStoryJournalScreen} from './story/story-ui.mjs';
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), status=document.querySelector('#toast'), imports=document.querySelector('#import');
 const viewport=document.querySelector('#game-viewport'), rotate=document.querySelector('#rotate');
+let storyLayer=document.querySelector('#story-layer');
+let storyEngine=null;
+if(!storyLayer&&viewport){
+ storyLayer=document.createElement('div');
+ storyLayer.id='story-layer';
+ storyLayer.hidden=true;
+ viewport.appendChild(storyLayer);
+}
 const handheld=window.matchMedia('(pointer: coarse), (max-width: 600px)');
 function fitStage(){
  const {clientWidth:width,clientHeight:height}=viewport;
@@ -17,6 +29,7 @@ function fitStage(){
  const scale=Math.min(width/960,height/540);
  document.documentElement.style.setProperty('--game-scale',String(scale));
  app.hidden=portrait;
+ if(storyLayer)storyLayer.hidden=portrait||!storyEngine?.isActive();
  rotate.hidden=!portrait;
  if(portrait&&dialog.open)dialog.close();
 }
@@ -40,17 +53,19 @@ const safeSettings=value=>{
 let settings={...defaults,...simSettingsDefaults};
 try{settings=safeSettings(JSON.parse(storageGet(prefKey)));}catch{}
 let g=null,lastSave=storageGet(game.SAVE),invalidSave=false;
-try{if(lastSave){g=game.decode(lastSave);ensureSimState(g);}}catch{invalidSave=true;}
+try{if(lastSave){g=game.decode(lastSave);ensureSimState(g);ensureStoryState(g);}}catch{invalidSave=true;}
 function readBackup(raw){
  const file=JSON.parse(raw);
  if(file&&Object.hasOwn(file,'backupVersion')){
   if(![1,2,3,4].includes(file.backupVersion))throw new Error('Unknown backup version');
   const st=game.decode(JSON.stringify(file.state));
   ensureSimState(st);
+  ensureStoryState(st);
   return {state:st,settings:safeSettings(file.settings)};
  }
  const st=game.decode(raw);
  ensureSimState(st);
+ ensureStoryState(st);
  return {state:st,settings:null};
 }
 function persistSettings(){
@@ -64,6 +79,98 @@ sim.configure(settings);
 if(g)sim.bindGameState(g);
 sim.eventBus.on('lab:residents_rotated',()=>{syncLabResidentNodes();});
 if(typeof window!=='undefined')window.__yumeiroSim=sim;
+
+let storyBacklogOpen=false, storyChapterId='', storyJournalTab='chapters';
+let storyTypeTimer=null, storyAutoTimer=null, storyShownLen=0, storyFullText='', storyPausedSimByOverlay=false, pendingReturnToast='';
+function clearStoryUiTimers(){
+ if(storyTypeTimer){clearInterval(storyTypeTimer);storyTypeTimer=null;}
+ if(storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
+}
+function renderStoryLayer(vs){
+ if(!storyLayer)return;
+ const active=Boolean(vs&&vs.active);
+ if(!active){
+  clearStoryUiTimers();
+  storyBacklogOpen=false;
+  storyLayer.hidden=true;
+  storyLayer.innerHTML='';
+  if(storyPausedSimByOverlay){
+   storyPausedSimByOverlay=false;
+   if(!settings.debugPanel)sim.clock?.setPaused?.(false);
+  }
+  return;
+ }
+ if(!storyPausedSimByOverlay&&sim.clock&&!sim.clock.paused){
+  storyPausedSimByOverlay=true;
+  sim.clock.setPaused(true);
+ }
+ sim.setObservedLabPet?.(null);
+ const portrait=handheld.matches&&viewport.clientHeight>viewport.clientWidth;
+ storyLayer.hidden=portrait;
+ const text=vs.text||'';
+ const instant=settings.reduce||vs.fastForward||vs.stepType==='memoryMontage'||vs.stepType==='choice'||text.length===0;
+ clearStoryUiTimers();
+ storyFullText=text;
+ storyShownLen=instant?text.length:Math.min(text.length,2);
+ const draw=()=>{
+  storyLayer.innerHTML=renderStoryOverlay(vs,{
+   failedArt,
+   showBacklog:storyBacklogOpen,
+   displayedText:storyShownLen>=storyFullText.length?storyFullText:storyFullText.slice(0,storyShownLen)
+  });
+ };
+ draw();
+ const scheduleAuto=()=>{
+  if(storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
+  if(typeof document==='undefined'||!storyEngine.isActive()||vs.stepType==='choice'||storyBacklogOpen||document.hidden)return;
+  if(vs.fastForward){
+   storyAutoTimer=setTimeout(()=>{if(typeof document!=='undefined'&&storyEngine.isActive()&&!storyBacklogOpen)storyEngine.next();},130);
+  }else if(vs.autoMode){
+   const waitMs=Math.min(4200,Math.max(1300,storyFullText.length*48));
+   storyAutoTimer=setTimeout(()=>{if(typeof document!=='undefined'&&storyEngine.isActive()&&!storyBacklogOpen)storyEngine.next();},waitMs);
+  }
+ };
+ if(storyShownLen<storyFullText.length){
+  storyTypeTimer=setInterval(()=>{
+   if(typeof document==='undefined'){clearInterval(storyTypeTimer);storyTypeTimer=null;return;}
+   storyShownLen=Math.min(storyFullText.length,storyShownLen+2);
+   const txtEl=storyLayer.querySelector('.story-text');
+   if(txtEl)txtEl.innerHTML=escape(storyFullText.slice(0,storyShownLen)).replace(/\n/g,'<br>');
+   if(storyShownLen>=storyFullText.length){
+    clearInterval(storyTypeTimer);storyTypeTimer=null;
+    scheduleAuto();
+   }
+  },24);
+ }else{
+  scheduleAuto();
+ }
+}
+storyEngine=createMainStoryEngine({
+ onStateChange:(vs)=>{renderStoryLayer(vs);},
+ onPersist:()=>{if(g&&!storyEngine.isReplay())save();},
+ onBgm:(track)=>{if(track&&track!==audioScreen){audioScreen=track;music(track,settings);}},
+ onSe:(cue)=>{if(cue&&!settings.mute&&settings.sfx)sound(cue,settings);},
+ onComplete:({event,mode,chainedTo})=>{
+  if(chainedTo)return;
+  if(mode==='live'&&event?.id==='ch0_03_three_sleeping_toys'&&g?.stage==='opening'){
+   while(g.stage==='opening')game.advanceOpening(g);
+   save();
+   resume();
+   return;
+  }
+  if(mode==='live'&&pendingReturnToast){
+   const msg=pendingReturnToast;
+   pendingReturnToast='';
+   toast(msg);
+  }
+  if(g)render();
+ }
+});
+if(g)storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+if(typeof window!=='undefined')window.__yumeiroStory=storyEngine;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
+});
 
 let screen='title', choiceId=null, slots={}, petId=null, selection='', bookTab='species', bookSelected='', ownFilter='', petSort='recent', fusionId='fusea', donors=['',''], fusionToy='', exploredSelection=null, contestPet='', settingsParent=false;
 let audioScreen='', timer, chosenToy='', selectedFood='', awakenAnim=null, awakenAnimTimer=null, labInteraction=null;
@@ -131,7 +238,7 @@ const speciesMeta=s=>'<div class="meta-line">'+star(s.rarity)+'<span>'+s.attr+'�
 const select=(id,opts,current,label)=>'<select class="field" id="'+id+'" aria-label="'+label+'">'+opts.map(([key,name])=>'<option value="'+escape(key)+'" '+(String(key)===String(current)?'selected':'')+'>'+escape(name)+'</option>').join('')+'</select>';
 const nav=[
  ['lab','⌂','研究所'],['map','✦','探索'],['pets','♥','トイメル'],['repair','⚙','玩具修復'],['awaken','✧','覚醒'],['craft','❖','素材加工'],
- ['evolve','✺','進化',2],['fusion','◈','夢融合',4],['book','▤','研究図鑑'],['quest','✎','研究課題'],['contest','♕','コンテスト',3],['bag','▧','持ち物']
+ ['evolve','✺','進化',2],['fusion','◈','夢融合',4],['book','▤','研究図鑑'],['story','☾','物語・日誌'],['quest','✎','研究課題'],['contest','♕','コンテスト',3],['bag','▧','持ち物']
 ];
 const lines=[
  ['「ここが、受け継いだ研究所……。まだ、ランプが灯ってる。」','星明かりの下、ティティはハートの魔法鍵で扉を開けた。'],
@@ -174,8 +281,15 @@ function route(next,selected=''){
  render(false);
 }
 function resume(){
- route(g.stage==='lab'?(g.trip?'map':'lab'):g.stage);
+ ensureStoryState(g);
+ storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+ const nextScreen=g.stage==='lab'?(g.trip?'map':'lab'):g.stage;
+ route(nextScreen);
  if(g.migrationNotice)popup('セーブデータを更新しました','<p>'+escape(g.migrationNotice)+'</p>',button('確認','ackMigration','','primary'));
+ const resumed=storyEngine.resumeSavedSession();
+ if(!resumed&&nextScreen==='opening'){
+  storyEngine.evaluateTriggers({screen:'opening',trigger:'opening'});
+ }
 }
 
 /* ==========================================================================
@@ -420,11 +534,13 @@ function lab(){
   {id:'book',label:'研究図鑑',badge:g.catalog.species.length+'/32'}
  ];
  const railItems=[
+  {act:'nav',arg:'story',ico:'book',label:'物語・日誌'},
   {act:'nav',arg:'quest',ico:'quest',label:'研究課題',badge:unclaimed?String(unclaimed):'',highlight:unclaimed>0},
   {act:'nav',arg:'contest',ico:'contest',label:'コンテスト',lock:3},
   {act:'nav',arg:'bag',ico:'bag',label:'持ち物'},
   {act:'restLab',arg:'',ico:'rest',label:'休息する'}
  ];
+ const storyObj=getCurrentStoryObjective(g);
  return '<main class="workshop-stage stage-root" data-phase="'+currentPhase+'">'+
   '<div class="stage-layer layer-bg">'+art('scene-lab','workshop-bg',false,{decorative:true,fallbackHtml:labBackdropSvg(currentPhase)})+'</div>'+
   '<div class="stage-layer layer-env workshop-env" aria-hidden="true">'+(settings.simEnabled?'<canvas class="sim-fx-canvas" width="960" height="540"></canvas>':'')+'<span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span><span class="sparkle s4"></span></div>'+
@@ -467,6 +583,7 @@ function lab(){
     }).join('')+
    '</aside>'+
    '<aside class="ws-note-card" aria-label="研究所のメモ">'+
+    '<button type="button" class="ws-story-link" data-act="nav" data-arg="story" title="研究日誌・物語回想を開く"><span class="ws-story-chapter">'+escape(storyObj.chapter.code)+'</span><span class="ws-story-goal">'+escape(storyObj.label)+'</span></button>'+
     '<p class="ws-whisper"><b>'+(labInteraction?escape(labInteraction.petName):'ティティ')+'</b>'+(labInteraction?'　'+escape(labInteraction.line):'「'+workshopLine+'」')+'</p>'+
     (labInteraction?'<div class="ws-sim-actions"><small class="ws-sim-state">'+escape(labInteraction.actionLabel)+'</small><button type="button" class="ws-sim-detail-btn" data-act="inspectPet" data-arg="'+labInteraction.uid+'">詳細・思い出</button></div>':'')+
     (settings.simEnabled?'<div class="sim-phenomenon-pill" hidden></div>':'')+
@@ -1342,7 +1459,10 @@ function contest(){
 /* ==========================================================================
    ROUTER & RENDER PIPELINE
    ========================================================================== */
-const sections={lab,map,pets,repair:repairScreen,awaken:awakenScreen,craft:craftScreen,evolve:evolveScreen,fusion:fusionScreen,book,quest,contest,bag};
+function storyScreen(){
+ return renderStoryJournalScreen(g,storyEngine,{selectedChapterId:storyChapterId||null,journalTab:storyJournalTab});
+}
+const sections={lab,map,pets,repair:repairScreen,awaken:awakenScreen,craft:craftScreen,evolve:evolveScreen,fusion:fusionScreen,book,story:storyScreen,quest,contest,bag};
 const shellScenes={map:'scene-expedition-atlas',pets:'scene-care',repair:'scene-workbench',craft:'scene-workbench',contest:'scene-contest'};
 
 function render(preserveScroll=true){
@@ -1430,7 +1550,10 @@ function settingsDialog(){
  popup('設定',body);
 }
 function newGame(){
- close();g=game.fresh();ensureSimState(g);sim.bindGameState(g);sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';save();resume();
+ close();storyEngine.resetTransient();renderStoryLayer({active:false});
+ g=game.fresh();ensureSimState(g);ensureStoryState(g);sim.bindGameState(g);storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+ sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';storyChapterId='';storyJournalTab='chapters';pendingReturnToast='';
+ save();resume();
 }
 function changed(){save();render();}
 function celebration(p,verb){
@@ -1444,6 +1567,15 @@ function finishExpedition(forced=false){
  if(!result)return;
  sim.onGameEvent('returnLab',{result});
  save();route('lab');
+ storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+ const storyStarted=storyEngine.evaluateTriggers({screen:'lab',trigger:'returnLab',triggerPayload:{result}});
+ if(storyStarted){
+  const records=result.records.map(id=>regionalResearch[result.a.id].required.find(r=>r.id===id).name);
+  pendingReturnToast=result.ending
+   ?'世界に夢の光が戻りました！ 持ち帰り素材と記録を研究所へ収めました。'
+   :result.a.name+'の環境修復が確定しました！'+(records.length?'（新規研究：'+records.join('・')+'）':'');
+  return;
+ }
  const titleText=result.ending?'エンディング　夢が帰る場所':result.newGoal?'環境修復完了':result.forced?'強制帰還':'探索の成果';
  const records=result.records.map(id=>regionalResearch[result.a.id].required.find(r=>r.id===id).name);
  const summaryLines=[result.newGoal?'ティティ「'+result.a.line+'」':'',
@@ -1462,13 +1594,16 @@ const actions={
  newConfirm:newGame,
  continue(){if(g)resume();},
  ackMigration(){g.migrationNotice=null;close();save();},
- title(){route('title');},
- help(){popup('遊び方','<ol><li>眠った玩具を修復し、素材を研究台に置いて覚醒させます。</li><li>探索で地図の隣接する地点を選び、行動力を使って調査します。</li><li>見つけたものを研究所に持ち帰り、育成して別のルートを試しましょう。</li><li>環境を修復して帰還すると、次のエリアへ進めます。</li></ol>');},
+ title(){storyEngine.resetTransient();renderStoryLayer({active:false});route('title');},
+ help(){popup('遊び方','<ol><li>眠った玩具を修復し、素材を研究台に置いて覚醒させます。</li><li>探索で地図の隣接する地点を選び、行動力を使って調査します。</li><li>見つけたものを研究所に持ち帰り、育成して別のルートを試しましょう。</li><li>環境を修復して帰還すると、次のエリアへ進めます。</li><li>研究所の「物語・日誌」から全8章の進行確認とイベント回想を行えます。</li></ol>');},
  settings:settingsDialog,close,
  next(){if(game.advanceOpening(g)){save();if(g.stage==='choose')resume();else render();}},
  pick(id){const s=species[id];if(!starters.includes(id))return;popup(toys[s.toy].name,art('toy-'+s.toy,'portrait sprite-stage',false)+'<p>'+s.name+'の夢の核が眠っています。</p>',button('選び直す','close')+button('この玩具を選ぶ','pickConfirm',id,'primary'));},
- pickConfirm(id){game.choose(g,id);close();save();resume();},
+ pickConfirm(id){game.choose(g,id);close();save();resume();storyEngine.evaluateTriggers({screen:'tutorial',trigger:'chooseConfirm',triggerPayload:{starterId:id}});},
  nav(id){if(!Object.hasOwn(sections,id))return;if(g.trip&&id!=='map'){toast('研究所の設備は帰還後に使えます。');return;}route(id);},
+ storyChapter(id){storyChapterId=id;render();},
+ storyTab(id){storyJournalTab=id;render();},
+ storyReplay(id){if(!storyEngine.startReplay(id))toast('この物語はまだ回想できません。');},
  repair(id){
   const t=g.toys.find(t=>t.uid===Number(id));
   if(!game.repair(g,Number(id)))return;
@@ -1511,13 +1646,21 @@ const actions={
   sim.onGameEvent('awaken',{pet:p});
   save();
   const skipMotion=settings.reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const completeAwaken=(isTut)=>{
+   route(isTut?'lab':'awaken');
+   if(isTut){
+    storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+    const started=storyEngine.evaluateTriggers({screen:'lab',trigger:'awaken',triggerPayload:{isStarter:true,pet:p}});
+    if(started)return;
+   }
+   celebration(p,newEntry?'覚醒・新種登録':'覚醒');
+  };
   const finish=()=>{
    clearTimeout(awakenAnimTimer);awakenAnimTimer=null;
    const done=awakenAnim;awakenAnim=null;
-   route(done?.tutorial?'lab':'awaken');
-   celebration(p,newEntry?'覚醒・新種登録':'覚醒');
+   completeAwaken(Boolean(done?.tutorial));
   };
-  if(skipMotion){route(tutorial?'lab':'awaken');celebration(p,newEntry?'覚醒・新種登録':'覚醒');return;}
+  if(skipMotion){completeAwaken(tutorial);return;}
   sound('awaken',settings);
   awakenAnim={tutorial,toyAsset:'toy-'+item.id,speciesAsset:'species-'+p.id,speciesName:species[p.id].name,finish};
   render();
@@ -1525,16 +1668,39 @@ const actions={
  },
  skipAwaken(){if(awakenAnim)awakenAnim.finish();},
  prepare(id){chosenToy='';prepareRegion(Number(id));},
- depart(id){if(game.depart(g,Number(id),chosenToy||null)){chosenToy='';close();sim.onGameEvent('depart',{areaId:Number(id)});save();sound('step',settings);render(false);}else{sound('notice',settings);toast('出発条件を確認してください。');}},
+ depart(id){
+  if(game.depart(g,Number(id),chosenToy||null)){
+   chosenToy='';close();sim.onGameEvent('depart',{areaId:Number(id)});save();sound('step',settings);render(false);
+   storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+   storyEngine.evaluateTriggers({screen:'map',trigger:'depart',triggerPayload:{areaId:Number(id)}});
+  }else{sound('notice',settings);toast('出発条件を確認してください。');}
+ },
  node(id){exploredSelection=id;render();resetScroll('.trip-detail');},
- move(id){const result=game.move(g,id);if(result==='forced'){finishExpedition(true);return;}if(result){exploredSelection=null;sound('step',settings);changed();resetScroll('.trip-detail');}},
+ move(id){
+  const result=game.move(g,id);
+  if(result==='forced'){finishExpedition(true);return;}
+  if(result){
+   exploredSelection=null;sound('step',settings);changed();resetScroll('.trip-detail');
+   storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+   storyEngine.evaluateTriggers({screen:'map',trigger:'move',triggerPayload:{areaId:g.trip?.index,nodeId:id}});
+  }
+ },
  explore(id){
   const areaId=g.trip?.index;
+  const choiceObj=game.choices(g).find(c=>c.kind===id)??null;
   const result=game.exploreAction(g,id);
   if(!result)return;
   sim.onGameEvent('explore',{areaId,result});
   if(result.forced){finishExpedition(true);return;}
   changed();
+  storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+  const storyStarted=storyEngine.evaluateTriggers({screen:'map',trigger:'explore',triggerPayload:{areaId,result,choice:choiceObj}});
+  if(storyStarted){
+   if(result.toy)toast('眠った玩具「'+toys[result.toy.id].name+'」を見つけました。');
+   else if(result.goal)toast('環境修復を予約しました（通常帰還で確定します）。');
+   else if(result.observed)toast('野生の'+species[result.observed].name+'を観察しました。');
+   return;
+  }
   if(result.toy){announce('眠った玩具を発見','ティティ「こんなところで待っていたんだね。」<br>'+toys[result.toy.id].name+'を見つけました。<br>'+toys[result.toy.id].discoveryText,'toy',isFinal('event-discovery')?'event-discovery':'toy-'+result.toy.id);}
   else if(result.goal){announce('環境修復を予約しました','通常帰還で修復と素材消費が確定します。','goal');}
   else if(result.rest){sound('rest',settings);toast('行動力を６回復し、疲労がやわらぎました。');}
@@ -1593,14 +1759,17 @@ const actions={
    announce(r.won?'入賞しました':'審査結果',game.contests[index].name+' ／ '+r.score+' 点（最高 '+r.best+' 点）'+(r.prize?'。初回合格報酬を獲得しました。':''),r.won?'goal':'care');
   }
  },
- export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.0.2.json');}},
+ export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.1.json');}},
  exportLegacy(version){const old=storageGet(version==='2'?game.VERSION2_BACKUP:game.LEGACY_BACKUP);if(old)downloadSave(old,'yumeiro-toy-lab-legacy-'+version+'.json');},
  import(){imports.value='';imports.click();},
  importConfirm(){
   if(!pendingImport)return;
+  storyEngine.resetTransient();renderStoryLayer({active:false});
   g=pendingImport.state;
   ensureSimState(g);
+  ensureStoryState(g);
   sim.bindGameState(g);
+  storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
   if(pendingImport.settings){settings=pendingImport.settings;sim.configure(settings);persistSettings();music(audioScreen,settings);}
   pendingImport=null;labInteraction=null;sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
  }
@@ -1614,7 +1783,8 @@ function reloadIfChanged(){
  const raw=storageGet(game.SAVE);
  if(raw===lastSave)return false;
  lastSave=raw;pendingImport=null;invalidSave=false;labInteraction=null;sim.setObservedLabPet?.(null);
- try{g=raw?game.decode(raw):null;if(g){ensureSimState(g);sim.bindGameState(g);}}catch{g=null;invalidSave=true;}
+ storyEngine.resetTransient();renderStoryLayer({active:false});
+ try{g=raw?game.decode(raw):null;if(g){ensureSimState(g);ensureStoryState(g);sim.bindGameState(g);storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});}}catch{g=null;invalidSave=true;}
  close();
  if(g&&screen!=='title')resume();else route('title');
  toast('別のタブのセーブに切り替えました。');
@@ -1635,6 +1805,44 @@ const wakeAudioOnce=()=>{
 };
 document.addEventListener('pointerdown',wakeAudioOnce,{once:true,passive:true});
 document.addEventListener('keydown',wakeAudioOnce,{once:true});
+function handleStoryAction(act,arg=''){
+ if(!storyEngine.isActive())return;
+ wakeAudioOnce();
+ if(act==='advance'||act==='next'){
+  if(storyShownLen<storyFullText.length){
+   clearStoryUiTimers();
+   storyShownLen=storyFullText.length;
+   const txtEl=storyLayer?.querySelector('.story-text');
+   if(txtEl)txtEl.innerHTML=escape(storyFullText).replace(/\n/g,'<br>');
+   return;
+  }
+  sound('page',settings);
+  storyEngine.next();
+ }else if(act==='choose'){
+  storyEngine.choose(arg);
+ }else if(act==='skip'){
+  sound('tap',settings);
+  storyEngine.skip({stopAtChoice:true});
+ }else if(act==='ff'){
+  sound('tap',settings);
+  storyEngine.toggleFastForward();
+ }else if(act==='auto'){
+  sound('tap',settings);
+  storyEngine.toggleAutoMode();
+ }else if(act==='backlog'){
+  sound('page',settings);
+  storyBacklogOpen=true;
+  clearStoryUiTimers();
+  renderStoryLayer(storyEngine.getViewState());
+ }else if(act==='backlogClose'){
+  sound('cancel',settings);
+  storyBacklogOpen=false;
+  renderStoryLayer(storyEngine.getViewState());
+ }else if(act==='exitReplay'){
+  sound('cancel',settings);
+  storyEngine.exitReplay();
+ }
+}
 document.addEventListener('keydown',evt=>{
  if(evt.ctrlKey&&evt.shiftKey&&(evt.key==='D'||evt.key==='d')){
   evt.preventDefault();
@@ -1642,12 +1850,32 @@ document.addEventListener('keydown',evt=>{
   sim.configure(settings);
   persistSettings();
   ensureDebugDrawer();
+  return;
+ }
+ if(storyEngine.isActive()){
+  if(evt.key==='Escape'){
+   evt.preventDefault();
+   if(storyBacklogOpen)handleStoryAction('backlogClose');
+   else if(storyEngine.isReplay())handleStoryAction('exitReplay');
+  }else if((evt.key==='Enter'||evt.key===' ')&&!storyBacklogOpen){
+   const vs=storyEngine.getViewState();
+   if(vs.stepType!=='choice'){
+    evt.preventDefault();
+    handleStoryAction('advance');
+   }
+  }
  }
 });
 
 document.addEventListener('click',evt=>{
+ const storyBtn=evt.target.closest('[data-story-act]');
+ if(storyBtn&&!storyBtn.disabled){
+  handleStoryAction(storyBtn.dataset.storyAct,storyBtn.dataset.storyArg||'');
+  return;
+ }
  const target=evt.target.closest('[data-act]');
  if(!target||target.disabled)return;
+ if(storyEngine.isActive())return;
  if(target.dataset.act!=='close'&&reloadIfChanged())return;
  wakeAudioOnce();
  const act=target.dataset.act;
@@ -1676,6 +1904,7 @@ document.addEventListener('change',evt=>{
   if(id==='mute')music(audioScreen,settings);
   document.documentElement.dataset.reduce=String(settings.reduce);
   sim.configure(settings);
+  if(g)storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
   persistSettings();
   if(id==='debugPanel')ensureDebugDrawer();
   if(id==='simEnabled'){labInteraction=null;sim.setObservedLabPet?.(null);render();}

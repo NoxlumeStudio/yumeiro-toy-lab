@@ -1,0 +1,70 @@
+=== [1/4] Ver.3.1 Story & Engine Verification ===
+PASS [8ms] 01. Static validation: all 56 Main Story events & 6 dev samples pass with 0 errors
+PASS [5ms] 02. Engine unit tests: state machine, choices, skip-at-choice, fast-forward/auto, backlog, unknown condition
+PASS [13ms] 03-por. Starter "por" full Ch.0 prologue -> choose -> repair -> awaken -> lab
+PASS [3ms] 03-pap. Starter "pap" full Ch.0 prologue -> choose -> repair -> awaken -> lab
+PASS [3ms] 03-mel. Starter "mel" full Ch.0 prologue -> choose -> repair -> awaken -> lab
+PASS [359ms] 04. Full 8-chapter playthrough with simEnabled = true (56/56 events, provisional cancel, post-game)
+PASS [32ms] 05. Full 8-chapter playthrough with simEnabled = false (56/56 events & ending montage fallback)
+PASS [0ms] 06. Cast resolution: evolved starter by uid, starter off-party, slot-2 skill helper, missing memory
+PASS [5ms] 07. Replay mode zero-side-effect invariant: g & g.story & g.sim remain byte-for-byte identical
+PASS [3ms] 08. Mid-dialogue save & resume: saves activeSession stepId and resumes cleanly on reload
+PASS [34ms] 09. Legacy save migration (Ver.2.1 / Ver.3.0.1 / Ver.3.0.2 / broken-ref / cleared): unlocks replay without faking completed
+PASS [1ms] 10. Asset fallback & 132 official art protection + Ver.3.2 sample extensibility execution
+
+========================================
+Ver.3.1 Verification Summary: 12 passed, 0 failed (total 12)
+========================================
+
+=== [2/4] Ver.3.0 Simulation Regression ===
+PASS [T01] Ver.2.1 master data & 132 official assets untouched (2.36ms) — 32 species, 6 areas, 44 nodes, 53 edges, 132 assets verified
+PASS [T02] Fixed-seed deterministic simulation repeatability (120s) (170.69ms) — seed=1337 identical across 120s (5 agents)
+PASS [T03] Same-species individual trait differences & behavioral divergence (160.64ms) — maxTraitSpread=0.34, curiousKinds=11, sleepyRestTicks=116, curiousActiveTicks=102
+PASS [T04] Needs stay bounded [0,100], fulfill cleanly, and neglect causes zero harm (119.04ms) — 600s neglect safe; emotionsSeen=[calm, excited, focused, curious, cozy, happy, sleepy]
+PASS [T05] Social graph, multi-agent session lifecycle, group cap & interrupt safety (0.61ms) — compat=0.69, label=顔なじみ
+PASS [T06] Memory recording, Utility AI experience bias, dedup, caps, evolution & fusion (1.91ms) — expBias=0.072, important=2, recentCap=20
+PASS [T07] Workshop environment objects, reservations, A* pathfinding & walkable bounds (0.28ms) — 10 objects, 14 waypoints, pathLen=7
+PASS [T08] 6-region dynamic ecology, restoration bloom, circulation & non-combat wildlife (5.53ms) — forestEnergy 46->85.6, wildlife=3
+PASS [T09] Emergent workshop & region phenomena + chain-depth loop protection (1.4ms) — emergent=オルゴールの共鳴音, chainStoppedAt=4, defs=12
+PASS [T10] Time separation & idle immunity (600s sim leaves Ver.2.1 state unchanged) (113.26ms) — 600s sim elapsed (600s), 0 formal state mutations
+PASS [T11a] Full Ver.2.1 regression (simEnabled=true) (17.46ms) — pets=5, rp=122, saveBytes=10753
+PASS [T11b] Full Ver.2.1 regression (simEnabled=false) (6.8ms) — pets=5, rp=122, saveBytes=10745
+PASS [T12] Ver.2.1 legacy save migration is idempotent & fabricates zero memories (0.83ms) — migrated 3 pets idempotently with 0 fabricated memories
+PASS [T13] 30-pet roster performance benchmark & save size budget enforcement (58.93ms) — avgStep=0.125ms, simBytes=149022B, fullSave=154056B
+PASS [T14] Story Integration API & procedural animation reduced-motion compliance (4.22ms) — storyAPI=OK, reducedMotion=OK, region0Energy=46
+PASS [T15] HTTP 200 delivery of / and all /sim/*.mjs modules on port 3000 (148.03ms) — 17 endpoints verified HTTP 200
+
+============================================================
+VER.3.0 TEST SUMMARY: 16/16 PASSED, 0 FAILED
+METRICS: {"roster30AvgStepMs":0.125,"roster30SimBytes":149022,"roster30FullSaveBytes":154056}
+============================================================
+
+=== [3/4] Ver.3.0.1 Story Interface Regression (targeted) ===
+PASS [V01] YTL-001 (P0): ui.mjs lab() & awakening/resume flow has zero ReferenceError (207.53ms) — 13 UI scenarios passed (3 starters × sim on/off × unclaimed 0/1 + awaken->skipAwaken->lab)
+PASS [V02] YTL-002 (P1): Story API & event bus return deeply cloned/frozen immutable DTOs (28.10ms) — All 12 Story API methods deeply frozen & snapshot-isolated
+PASS [V03a] YTL-003 (P1): Phenomenon social updates are array-order invariant & deduplicate causal chains (10.35ms) — order-invariant roles=[{"uid":2,"speciesId":"por","name":"ポルル","role":"initiator","skill":"発光"},{"uid":3,"speciesId":"pap","name":"パピュロン","role":"partner","skill":"飛行"},{"uid":4,"speciesId":"mel","name":"メロロ","role":"co_participant","skill":"歌唱"},{"uid":5,"speciesId":"cot","name":"コットンラビ","role":"observer","skill":"嗅覚"}], A-B double-credit=0
+PASS [V03b] YTL-003 + Diversity: 10h & 100h simulations keep social spread, workbench usage & balanced phenomena (0.62ms) — skipped via SKIP_LONG=1
+PASS [V04] YTL-004 (P1): Persistent events survive short-term bus overflow & save/load with causality (134.32ms) — recorded=18 persistent events across 12 types, linkedMemories=8, survived 220-event bus overflow & save/load
+PASS [V05] YTL-005 (P2): Individual episodic memory directly shifts Utility AI score & choice (exp=0) (23.16ms) — A(mem=0,picks=0/60) vs B(mem=0.101,score=0.524,picks=12/60), cooldown=OK
+PASS [V06] YTL-006 (P2): All 6 regions couple with ALL party skills (non-leader too) & vary wildlife species (20.80ms) — All 6 regions × 8 skills verified, party-order invariant=true, synergies=6/6, wildlife diverse across seeds, Ver.2.1 loot=100% unchanged
+PASS [V07] YTL-007 (P2): Bench pets participate safely via manual pin & auto-rotation without touching g.party (513.91ms) — 10-pet roster: 10/10 participated, leaks=0, g.party untouched; 30-pet roster: 0 fabricated bench memories, manual rotate=OK
+PASS [V08] Story Condition Evaluator, locked region masking, & Ver.2.1/Ver.3.0 save migration (2.71ms) — Ver.2.1 idempotent migration=OK, Ver.3.0 100/100 preserved, locked region masked, Story conditions=OK
+
+====================================================================
+VER.3.0.1 VERIFICATION SUMMARY: 9/9 PASSED, 0 FAILED
+====================================================================
+
+=== [4/4] Ver.3.0.2 Stabilization Regression (targeted) ===
+PASS [T01] YTL-004: Seed 3901 + 140 normal event flood preserves causeEventId & important memory targets (29.97ms) — active=120/120, archive=0, causeStatus=active, brokenRefs=0
+PASS [T02] YTL-004: 250 equal-priority (importance=5) event flood never drops core milestones (26.45ms) — all 5 core milestones preserved after 250 importance=5 events, active=120, archive=0
+PASS [T03] YTL-004: Short-term action origin persisted cleanly via MagicPhenomenonManager; spontaneous stays causeEventId=null (8.39ms) — actionOrigin=pe_30f_1 (chainLen=2), spontaneousCause=null (spontaneous)
+PASS [T04] YTL-004: Legacy Ver.3.0.1 broken refs safely recovered from facts or marked missing_legacy_history (0 fabrication) (4.00ms) — recovered=2 (simTime=null), unrecoverableLegacy=1 (pe_vanished_404), newBrokenRefs=0, migratedSimTime=300
+PASS [T05] YTL-004: 100-hour (360,000s) long-term simulation & save/load round-trip has 0 broken references (30370.75ms) — 100h (360,000s) complete: active=64, archive=167, saveBytes=259050B, brokenRefs=0
+PASS [T06] YTL-008: sinceSimTime exact repro (3s & 9s with sinceSimTime=6), boundaries, omitted, invalid & legacy null (4.77ms) — 12 time-query matrix cases + 4 StoryCondition checks passed
+PASS [T07] YTL-008: Compound filters, includeArchived, filter-before-limit, consumedEventIds & zero mutation (YTL-002) (2.25ms) — filter-before-limit=OK, archiveToggle=(1 vs 0), consumedEventIds=OK, stateImmutable=OK
+PASS [T08] YTL-008: Logical simTime stays monotonic across screen transitions, save/load, evolve & fuse (33.99ms) — tBefore=45.0s -> reload=50.0s -> later=65.0s, evolve/fuse monotonic=OK
+PASS [T09] YTL-009: Real ui.mjs synchronizes .workshop-actors DOM on auto-rotation for 6-pet & 10-pet rosters (1240.23ms) — roster_6_pets(5->7), roster_10_pets(6->7)
+PASS [T10] YTL-009: Observed protection, stale greeting clear, manual swap, pin, nav/settings/reload & 0 listener leaks (198.44ms) — protected=OK, staleClear=OK, manualSwap=OK, pin=OK, navCycles=3, simToggle=OK, reload=OK, listeners=1
+====================================================================
+VER.3.0.2 TARGETED VERIFICATION SUMMARY: 10/10 PASSED, 0 FAILED
+====================================================================

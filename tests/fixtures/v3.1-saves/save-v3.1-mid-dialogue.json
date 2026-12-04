@@ -1,0 +1,198 @@
+{
+  "v": 3,
+  "stage": "opening",
+  "line": 0,
+  "serial": 0,
+  "pets": [],
+  "party": [],
+  "toys": [],
+  "inv": {
+    "cotton": 3,
+    "thread": 3,
+    "dust": 2,
+    "silver": 2,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 0,
+  "tick": 0,
+  "catalog": {
+    "species": [],
+    "toys": [],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": []
+  },
+  "claimed": [],
+  "done": [],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": null,
+  "storageOpen": false,
+  "visits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "story": {
+    "version": 1,
+    "completed": [],
+    "readEvents": {},
+    "choices": {},
+    "flags": {},
+    "consumedSimEvents": {},
+    "unlockedReplays": [],
+    "endingSnapshot": null,
+    "activeSession": {
+      "eventId": "ch0_01_grandmothers_letter",
+      "stepId": "c0_01_2",
+      "stepIndex": 1,
+      "queue": [],
+      "castSnapshot": {
+        "starterId": "por",
+        "starter": {
+          "uid": null,
+          "id": "por",
+          "name": "ポルル",
+          "speciesName": "ポルル",
+          "originalSpeciesId": "por",
+          "originalSpeciesName": "ポルル",
+          "attr": "星",
+          "skill": "発光",
+          "assetId": "species-por",
+          "inParty": false,
+          "evolved": false,
+          "level": 1
+        },
+        "starterToy": {
+          "id": "rabbit",
+          "name": "星飾りのうさぎ",
+          "assetId": "toy-rabbit"
+        },
+        "leader": {
+          "uid": null,
+          "id": "por",
+          "name": "仲間",
+          "speciesName": "トイメル",
+          "attr": "星",
+          "skill": "発光",
+          "assetId": "species-por",
+          "inParty": false
+        },
+        "helper": {
+          "uid": null,
+          "id": "por",
+          "name": "仲間たち",
+          "speciesName": "トイメル",
+          "attr": "星",
+          "skill": "探索能力",
+          "assetId": "species-por",
+          "inParty": false
+        },
+        "companion": null,
+        "party": [],
+        "partyNames": "仲間たち",
+        "friendPair": null,
+        "wild": null,
+        "activePhenomenon": null,
+        "area": null,
+        "day": 1,
+        "phaseName": "昼",
+        "petCount": 0,
+        "doneCount": 0
+      },
+      "contextAreaId": null
+    },
+    "migratedFrom": null
+  }
+}

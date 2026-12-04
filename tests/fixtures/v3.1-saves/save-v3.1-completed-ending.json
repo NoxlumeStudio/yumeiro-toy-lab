@@ -1,0 +1,5839 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 2,
+  "serial": 15,
+  "pets": [
+    {
+      "uid": 2,
+      "id": "por",
+      "name": "ポルル",
+      "bond": 19,
+      "xp": 76,
+      "bonus": [
+        6,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 6,
+      "legacyTrips": 0,
+      "uses": 9,
+      "history": []
+    },
+    {
+      "uid": 3,
+      "id": "mel",
+      "name": "メロロ",
+      "bond": 20,
+      "xp": 76,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 6,
+      "legacyTrips": 0,
+      "uses": 7,
+      "history": []
+    },
+    {
+      "uid": 4,
+      "id": "pap",
+      "name": "パピュロン",
+      "bond": 18,
+      "xp": 72,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 5,
+      "legacyTrips": 0,
+      "uses": 7,
+      "history": []
+    },
+    {
+      "uid": 7,
+      "id": "gem",
+      "name": "ジェミナ",
+      "bond": 18,
+      "xp": 71,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 5,
+      "legacyTrips": 0,
+      "uses": 5,
+      "history": []
+    },
+    {
+      "uid": 9,
+      "id": "gran",
+      "name": "グラニット",
+      "bond": 16,
+      "xp": 65,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 4,
+      "legacyTrips": 0,
+      "uses": 3,
+      "history": []
+    },
+    {
+      "uid": 11,
+      "id": "mer",
+      "name": "メルシェル",
+      "bond": 14,
+      "xp": 63,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 3,
+      "legacyTrips": 0,
+      "uses": 5,
+      "history": []
+    },
+    {
+      "uid": 13,
+      "id": "lun",
+      "name": "ルナリエ",
+      "bond": 16,
+      "xp": 70,
+      "bonus": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fatigue": 0,
+      "trips": 4,
+      "legacyTrips": 0,
+      "uses": 8,
+      "history": []
+    }
+  ],
+  "party": [
+    9,
+    13,
+    2
+  ],
+  "toys": [
+    {
+      "uid": 5,
+      "id": "cat",
+      "fixed": false
+    },
+    {
+      "uid": 6,
+      "id": "rabbit",
+      "fixed": false
+    },
+    {
+      "uid": 8,
+      "id": "bird",
+      "fixed": false
+    },
+    {
+      "uid": 10,
+      "id": "wand",
+      "fixed": false
+    },
+    {
+      "uid": 12,
+      "id": "doll",
+      "fixed": false
+    },
+    {
+      "uid": 14,
+      "id": "mirror",
+      "fixed": false
+    },
+    {
+      "uid": 15,
+      "id": "clock",
+      "fixed": false
+    }
+  ],
+  "inv": {
+    "cotton": 58,
+    "thread": 59,
+    "dust": 63,
+    "silver": 58,
+    "sugar": 53,
+    "gear": 56,
+    "berry": 64,
+    "fluff": 52,
+    "rain": 57,
+    "feather": 56,
+    "wind": 55,
+    "quartz": 56,
+    "metal": 58,
+    "glow": 54,
+    "chip": 56,
+    "pearl": 52,
+    "foam": 55,
+    "aqua": 59,
+    "shell": 54,
+    "moon": 52,
+    "moonpearl": 56,
+    "dew": 55,
+    "pollen": 56,
+    "phantom": 53,
+    "eternal": 54,
+    "heart": 54,
+    "angel": 52,
+    "dreamthread": 54,
+    "star": 51,
+    "prism": 50,
+    "cloth": 50
+  },
+  "important": [
+    "砂糖花を咲かせるの記録",
+    "途切れた虹を再生するの記録",
+    "結晶柱に光を戻すの記録",
+    "貝の合唱を取り戻すの記録",
+    "月時計を合わせるの記録",
+    "夢の循環を再生するの記録"
+  ],
+  "rp": 368,
+  "tick": 18,
+  "catalog": {
+    "species": [
+      "por",
+      "mel",
+      "pap",
+      "gem",
+      "gran",
+      "mer",
+      "lun"
+    ],
+    "toys": [
+      "rabbit",
+      "cat",
+      "bird",
+      "wand",
+      "doll",
+      "mirror",
+      "clock"
+    ],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear",
+      "berry",
+      "fluff",
+      "rain",
+      "feather",
+      "wind",
+      "quartz",
+      "metal",
+      "glow",
+      "chip",
+      "pearl",
+      "foam",
+      "aqua",
+      "shell",
+      "moon",
+      "moonpearl",
+      "dew",
+      "pollen",
+      "phantom",
+      "eternal",
+      "heart",
+      "angel",
+      "dreamthread",
+      "star",
+      "prism",
+      "cloth"
+    ],
+    "recipes": [
+      "por"
+    ],
+    "evolution": [],
+    "fusion": [],
+    "wild": [
+      "cot",
+      "mia",
+      "vel",
+      "gem",
+      "mer",
+      "lun",
+      "tock"
+    ],
+    "areas": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "claimed": [],
+  "done": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fieldToys": [
+    "cat",
+    "rabbit",
+    "bird",
+    "wand",
+    "doll",
+    "mirror",
+    "clock"
+  ],
+  "counts": {
+    "uses": 32,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    3,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "observations": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [
+        "forest-material",
+        "forest-ecology"
+      ],
+      "toys": [
+        "cat",
+        "rabbit"
+      ],
+      "wild": [
+        "cot",
+        "mia"
+      ],
+      "materials": [
+        "cotton",
+        "thread",
+        "silver",
+        "dust",
+        "sugar",
+        "berry",
+        "gear"
+      ]
+    },
+    {
+      "records": [
+        "cloud-wind",
+        "cloud-rainbow"
+      ],
+      "toys": [
+        "bird"
+      ],
+      "wild": [
+        "vel"
+      ],
+      "materials": [
+        "fluff",
+        "feather",
+        "wind",
+        "rain",
+        "gear"
+      ]
+    },
+    {
+      "records": [
+        "crystal-structure",
+        "crystal-flow"
+      ],
+      "toys": [
+        "wand"
+      ],
+      "wild": [
+        "gem"
+      ],
+      "materials": [
+        "quartz",
+        "metal",
+        "glow",
+        "chip"
+      ]
+    },
+    {
+      "records": [
+        "lake-depth",
+        "lake-song"
+      ],
+      "toys": [
+        "doll"
+      ],
+      "wild": [
+        "mer"
+      ],
+      "materials": [
+        "pearl",
+        "foam",
+        "aqua",
+        "shell"
+      ]
+    },
+    {
+      "records": [
+        "garden-clock",
+        "garden-dream"
+      ],
+      "toys": [
+        "mirror"
+      ],
+      "wild": [
+        "lun"
+      ],
+      "materials": [
+        "pollen",
+        "silver",
+        "moonpearl",
+        "moon",
+        "dew"
+      ]
+    },
+    {
+      "records": [
+        "park-large",
+        "park-memory",
+        "park-flow"
+      ],
+      "toys": [
+        "clock"
+      ],
+      "wild": [
+        "tock"
+      ],
+      "materials": [
+        "phantom",
+        "heart",
+        "angel",
+        "dreamthread",
+        "metal",
+        "eternal"
+      ]
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 3,
+    "seed": 3101,
+    "simTime": 330,
+    "pets": {
+      "2": {
+        "personality": {
+          "curiosity": 0.662,
+          "sociability": 0.574,
+          "activity": 0.55,
+          "caution": 0.584,
+          "affection": 0.536,
+          "focus": 0.581,
+          "sensitivity": 0.753,
+          "independence": 0.519
+        },
+        "needs": {
+          "rest": 53.1,
+          "play": 48.2,
+          "social": 99.6,
+          "affection": 76.6,
+          "explore": 90.4,
+          "magic": 89.5,
+          "comfort": 97.2
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_1",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 2,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": "pollen_glimmer",
+              "extra": "木漏れ日の砂糖灯り",
+              "eventId": "pe_2e5_3",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "rabbit",
+              "eventId": "pe_2e5_8",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 2,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": "pollen_glimmer",
+              "extra": "木漏れ日の砂糖灯り",
+              "eventId": "pe_2e5_3",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 2,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_9",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_14",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 7,
+              "otherName": "ジェミナ",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "wand",
+              "eventId": "pe_2e5_16",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 7,
+              "otherName": "ジェミナ",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 4,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_17",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 4,
+              "phase": 1,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_19",
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_20",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "observer",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "doll",
+              "eventId": "pe_2e5_22",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "observer",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 5,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_23",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_24",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 13,
+              "otherName": "ルナリエ",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "co_participant",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "mirror",
+              "eventId": "pe_2e5_26",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 13,
+              "otherName": "ルナリエ",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "co_participant",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_27",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_29",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "clock",
+              "eventId": "pe_2e5_31",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_32",
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "material_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "cotton",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "dust",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "berry",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "thread",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_greet",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "belljar",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "window_light",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "quartz",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "chip",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "metal",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "belljar",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_dream_mist",
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "crystal_dish",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_rest",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": 4,
+              "otherName": "パピュロン",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 6,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "belljar": 4,
+            "titi_spot": 3,
+            "window_light": 2,
+            "magic_apparatus": 2,
+            "workbench": 2,
+            "crystal_dish": 1
+          },
+          "actions": {
+            "skill_glow": 5,
+            "approach_titi": 3,
+            "explore_spot": 2,
+            "skill_magic": 2,
+            "social_greet": 2,
+            "co_rest": 2,
+            "inspect_object": 2,
+            "hop": 1,
+            "social_play": 2
+          },
+          "areas": {
+            "0": 2,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1
+          },
+          "friends": {
+            "3": 4,
+            "4": 4,
+            "7": 2,
+            "9": 2,
+            "11": 3,
+            "13": 2
+          },
+          "phenomena": {
+            "lab_crystal_glow": 1,
+            "lab_dream_mist": 1
+          },
+          "titiCount": 3
+        },
+        "awakenedDay": 1,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.397,
+          "sociability": 0.81,
+          "activity": 0.342,
+          "caution": 0.509,
+          "affection": 0.651,
+          "focus": 0.523,
+          "sensitivity": 0.911,
+          "independence": 0.366
+        },
+        "needs": {
+          "rest": 28.9,
+          "play": 32.5,
+          "social": 44.6,
+          "affection": 68,
+          "explore": 12,
+          "magic": 13.2,
+          "comfort": 77.2
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_2",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "cat",
+              "eventId": "pe_2e5_4",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "rare_phenomenon",
+              "day": 1,
+              "phase": 1,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": 4,
+              "otherName": "パピュロン",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_crystal_glow",
+              "extra": "",
+              "eventId": "pe_2e5_6",
+              "role": "initiator",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "rabbit",
+              "eventId": "pe_2e5_8",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 2,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_9",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_10",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": "cloud_rainbow",
+              "extra": "空の風に響くハーモニー",
+              "eventId": "pe_2e5_11",
+              "role": "initiator",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bird",
+              "eventId": "pe_2e5_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": "cloud_rainbow",
+              "extra": "空の風に響くハーモニー",
+              "eventId": "pe_2e5_11",
+              "role": "initiator",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 3,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 4,
+              "phase": 1,
+              "importance": 4,
+              "mood": "cozy",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_18",
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_20",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "co_participant",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "doll",
+              "eventId": "pe_2e5_22",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "co_participant",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 5,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_23",
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "object_interact",
+              "day": 1,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_visit",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_greet",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 2,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_dream_mist",
+              "extra": "",
+              "eventId": null,
+              "role": "co_participant",
+              "skill": "歌唱",
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 4,
+              "otherName": "パピュロン",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_rest",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": 4,
+              "otherName": "パピュロン",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "magic_apparatus": 1,
+            "titi_spot": 1
+          },
+          "actions": {
+            "inspect_object": 1,
+            "approach_titi": 1,
+            "co_rest": 1,
+            "skill_sing": 1,
+            "social_play": 1
+          },
+          "areas": {
+            "0": 2,
+            "1": 1,
+            "3": 1
+          },
+          "friends": {
+            "2": 4,
+            "4": 5,
+            "7": 1,
+            "11": 3
+          },
+          "phenomena": {
+            "lab_crystal_glow": 1,
+            "lab_dream_mist": 1
+          },
+          "titiCount": 1
+        },
+        "awakenedDay": 1,
+        "origin": "awaken"
+      },
+      "4": {
+        "personality": {
+          "curiosity": 0.469,
+          "sociability": 0.705,
+          "activity": 0.768,
+          "caution": 0.416,
+          "affection": 0.634,
+          "focus": 0.628,
+          "sensitivity": 0.711,
+          "independence": 0.563
+        },
+        "needs": {
+          "rest": 76.6,
+          "play": 60.6,
+          "social": 36,
+          "affection": 92.5,
+          "explore": 26.9,
+          "magic": 42.9,
+          "comfort": 97
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_2",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "cat",
+              "eventId": "pe_2e5_4",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_milestone",
+              "day": 1,
+              "phase": 1,
+              "importance": 4,
+              "mood": "cozy",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "仲良くなりかけ",
+              "eventId": "pe_2e5_7",
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 2,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "rabbit",
+              "eventId": "pe_2e5_8",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 2,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_9",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_10",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bird",
+              "eventId": "pe_2e5_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 3,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 6,
+              "phase": 1,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 9,
+              "otherName": "グラニット",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_33",
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "phenomenon",
+              "day": 1,
+              "phase": 1,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_crystal_glow",
+              "extra": "",
+              "eventId": "pe_2e5_6",
+              "role": "observer",
+              "skill": "飛行",
+              "tags": []
+            },
+            {
+              "kind": "area_visit",
+              "day": 2,
+              "phase": 0,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "fluff",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "wind",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "rain",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": 11,
+              "otherName": "メルシェル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_dream_mist",
+              "extra": "",
+              "eventId": null,
+              "role": "co_participant",
+              "skill": "飛行",
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "toyshelf",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_rest",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_rest",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "titi_spot": 3,
+            "workbench": 1,
+            "magic_apparatus": 1,
+            "toyshelf": 1
+          },
+          "actions": {
+            "approach_titi": 3,
+            "social_play": 2,
+            "inspect_object": 2,
+            "skill_fly": 2,
+            "co_rest": 2,
+            "skill_magic": 1,
+            "sleep": 1
+          },
+          "areas": {
+            "0": 2,
+            "1": 1
+          },
+          "friends": {
+            "2": 4,
+            "3": 5,
+            "7": 1,
+            "9": 1
+          },
+          "phenomena": {
+            "lab_crystal_glow": 1,
+            "lab_dream_mist": 1
+          },
+          "titiCount": 3
+        },
+        "awakenedDay": 1,
+        "origin": "awaken"
+      },
+      "7": {
+        "personality": {
+          "curiosity": 0.682,
+          "sociability": 0.492,
+          "activity": 0.46,
+          "caution": 0.507,
+          "affection": 0.658,
+          "focus": 0.835,
+          "sensitivity": 0.376,
+          "independence": 0.575
+        },
+        "needs": {
+          "rest": 59.2,
+          "play": 43.3,
+          "social": 50,
+          "affection": 60.1,
+          "explore": 74.6,
+          "magic": 100,
+          "comfort": 82.7
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 2,
+              "phase": 1,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_10",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 3,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bird",
+              "eventId": "pe_2e5_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 3,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 1,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_14",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "co_participant",
+              "skill": "魔法操作",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "wand",
+              "eventId": "pe_2e5_16",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "co_participant",
+              "skill": "魔法操作",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 4,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_17",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_24",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 13,
+              "otherName": "ルナリエ",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "observer",
+              "skill": "魔法操作",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "mirror",
+              "eventId": "pe_2e5_26",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 13,
+              "otherName": "ルナリエ",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "observer",
+              "skill": "魔法操作",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_27",
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "titi_interact",
+              "day": 3,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "cushion",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "titi_spot": 1,
+            "workbench": 1,
+            "cushion": 1
+          },
+          "actions": {
+            "skill_magic": 3,
+            "approach_titi": 1,
+            "sleep": 1
+          },
+          "areas": {
+            "1": 1,
+            "2": 1,
+            "4": 1
+          },
+          "friends": {
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "9": 1,
+            "13": 1
+          },
+          "phenomena": {},
+          "titiCount": 1
+        },
+        "awakenedDay": 2,
+        "origin": "awaken"
+      },
+      "9": {
+        "personality": {
+          "curiosity": 0.558,
+          "sociability": 0.593,
+          "activity": 0.702,
+          "caution": 0.569,
+          "affection": 0.652,
+          "focus": 0.646,
+          "sensitivity": 0.584,
+          "independence": 0.576
+        },
+        "needs": {
+          "rest": 32.3,
+          "play": 90.4,
+          "social": 65.5,
+          "affection": 29.1,
+          "explore": 94.9,
+          "magic": 78.9,
+          "comfort": 80.8
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 3,
+              "phase": 1,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_14",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "observer",
+              "skill": "怪力",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 4,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "wand",
+              "eventId": "pe_2e5_16",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 4,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": "crystal_resonance",
+              "extra": "結晶柱のプリズム共鳴",
+              "eventId": "pe_2e5_15",
+              "role": "observer",
+              "skill": "怪力",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 4,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 2,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_17",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 13,
+              "otherName": "ルナリエ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_28",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_29",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "clock",
+              "eventId": "pe_2e5_31",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_32",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 6,
+              "phase": 1,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 4,
+              "otherName": "パピュロン",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_33",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "object_interact",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "toyshelf",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "phantom",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "eternal",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "heart",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "dreamthread",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "workbench": 2,
+            "toyshelf": 1,
+            "magic_apparatus": 1
+          },
+          "actions": {
+            "skill_strength": 4,
+            "social_greet": 1,
+            "skill_magic": 1,
+            "social_play": 1
+          },
+          "areas": {
+            "2": 1,
+            "5": 1
+          },
+          "friends": {
+            "2": 2,
+            "4": 1,
+            "7": 1,
+            "13": 2
+          },
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": 3,
+        "origin": "awaken"
+      },
+      "11": {
+        "personality": {
+          "curiosity": 0.484,
+          "sociability": 0.669,
+          "activity": 0.65,
+          "caution": 0.542,
+          "affection": 0.486,
+          "focus": 0.602,
+          "sensitivity": 0.696,
+          "independence": 0.323
+        },
+        "needs": {
+          "rest": 82.8,
+          "play": 72.9,
+          "social": 82.6,
+          "affection": 53.9,
+          "explore": 69.7,
+          "magic": 72.8,
+          "comfort": 96.8
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 4,
+              "phase": 1,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 4,
+              "phase": 1,
+              "importance": 4,
+              "mood": "cozy",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_18",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 4,
+              "phase": 1,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_19",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_20",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "initiator",
+              "skill": "水泳",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "doll",
+              "eventId": "pe_2e5_22",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": "singing_bubbles",
+              "extra": "人魚湖の泡と歌声の円舞",
+              "eventId": "pe_2e5_21",
+              "role": "initiator",
+              "skill": "水泳",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 5,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_23",
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "object_interact",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 4,
+              "phase": 1,
+              "importance": 2,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": "lab_dream_mist",
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": "水泳",
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "pearl",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "aqua",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 0,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 3,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "shell",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 3,
+              "otherName": "メロロ",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "magic_apparatus",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "social_play",
+              "day": 6,
+              "phase": 1,
+              "importance": 2,
+              "mood": "happy",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "magic_apparatus": 2,
+            "titi_spot": 1
+          },
+          "actions": {
+            "social_play": 2,
+            "skill_swim": 2,
+            "co_rest": 1,
+            "social_greet": 1,
+            "approach_titi": 1,
+            "sleep": 1
+          },
+          "areas": {
+            "3": 1
+          },
+          "friends": {
+            "2": 3,
+            "3": 3
+          },
+          "phenomena": {
+            "lab_dream_mist": 1
+          },
+          "titiCount": 1
+        },
+        "awakenedDay": 4,
+        "origin": "awaken"
+      },
+      "13": {
+        "personality": {
+          "curiosity": 0.485,
+          "sociability": 0.514,
+          "activity": 0.49,
+          "caution": 0.527,
+          "affection": 0.738,
+          "focus": 0.611,
+          "sensitivity": 0.832,
+          "independence": 0.614
+        },
+        "needs": {
+          "rest": 64,
+          "play": 69.3,
+          "social": 82.4,
+          "affection": 75.2,
+          "explore": 77.7,
+          "magic": 97.6,
+          "comfort": 99.2
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 5,
+              "phase": 1,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_24",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "initiator",
+              "skill": "夢占い",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "mirror",
+              "eventId": "pe_2e5_26",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 5,
+              "phase": 2,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": "moonlight_bloom",
+              "extra": "月光花の満開共鳴",
+              "eventId": "pe_2e5_25",
+              "role": "initiator",
+              "skill": "夢占い",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_27",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_friend",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 9,
+              "otherName": "グラニット",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_28",
+              "role": "partner",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_29",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": "dream_carousel",
+              "extra": "忘れられた夢の呼び戻し",
+              "eventId": "pe_2e5_30",
+              "role": "initiator",
+              "skill": "夢占い",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "clock",
+              "eventId": "pe_2e5_31",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 6,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": "dream_carousel",
+              "extra": "忘れられた夢の呼び戻し",
+              "eventId": "pe_2e5_30",
+              "role": "initiator",
+              "skill": "夢占い",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 6,
+              "phase": 1,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 5,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_2e5_32",
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": [
+            {
+              "kind": "object_interact",
+              "day": 5,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "belljar",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "pollen",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "dew",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "material_found",
+              "day": 5,
+              "phase": 2,
+              "importance": 2,
+              "mood": "curious",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 4,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "moonpearl",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "titi_interact",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "cozy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "titi_spot",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "window_light",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 0,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "workbench",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "object_interact",
+              "day": 6,
+              "phase": 1,
+              "importance": 2,
+              "mood": "calm",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": "musicbox",
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            }
+          ]
+        },
+        "experience": {
+          "objects": {
+            "belljar": 1,
+            "titi_spot": 1,
+            "window_light": 1,
+            "workbench": 1,
+            "musicbox": 1
+          },
+          "actions": {
+            "skill_divine": 2,
+            "social_greet": 1,
+            "observe_dome": 1,
+            "approach_titi": 1,
+            "inspect_object": 1,
+            "skill_sing": 1
+          },
+          "areas": {
+            "4": 1,
+            "5": 1
+          },
+          "friends": {
+            "2": 2,
+            "7": 1,
+            "9": 2
+          },
+          "phenomena": {},
+          "titiCount": 1
+        },
+        "awakenedDay": 5,
+        "origin": "awaken"
+      }
+    },
+    "social": {},
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 97.4,
+        "magicActivity": 86.7,
+        "envStability": 89.5,
+        "resourceVitality": 87.8,
+        "wildlifeActivity": 83.1,
+        "phenomenonTendency": 85,
+        "signature": 92.5,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 2,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "forest_glow"
+        ]
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 94.8,
+        "magicActivity": 86.3,
+        "envStability": 87.1,
+        "resourceVitality": 85.4,
+        "wildlifeActivity": 85.1,
+        "phenomenonTendency": 87.5,
+        "signature": 94.1,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "clouds_sing"
+        ]
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 94.7,
+        "magicActivity": 93.4,
+        "envStability": 86.6,
+        "resourceVitality": 87.3,
+        "wildlifeActivity": 78.4,
+        "phenomenonTendency": 93.7,
+        "signature": 95.6,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "syn_cavern_choir"
+        ]
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 95.9,
+        "magicActivity": 89.6,
+        "envStability": 88.2,
+        "resourceVitality": 87.7,
+        "wildlifeActivity": 89.1,
+        "phenomenonTendency": 89.4,
+        "signature": 96.7,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "syn_lake_aria"
+        ]
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 99.5,
+        "magicActivity": 91.3,
+        "envStability": 87.3,
+        "resourceVitality": 84.6,
+        "wildlifeActivity": 81.3,
+        "phenomenonTendency": 93,
+        "signature": 94.1,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "syn_moon_bloom"
+        ]
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 98.1,
+        "magicActivity": 92.7,
+        "envStability": 90.5,
+        "resourceVitality": 89.1,
+        "wildlifeActivity": 87.5,
+        "phenomenonTendency": 92.2,
+        "signature": 97.5,
+        "restored": true,
+        "lastUpdatedTick": 16,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "park_divine"
+        ]
+      }
+    ],
+    "events": {
+      "seq": 33,
+      "items": [
+        {
+          "eventId": "pe_2e5_1",
+          "type": "pet:awakened",
+          "day": 1,
+          "phase": 0,
+          "simTime": 0,
+          "scope": "formal",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "speciesId": "por",
+            "speciesName": "ポルル"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "awaken",
+            "por",
+            "uk:awaken:2"
+          ],
+          "summary": "ポルル（ポルル）が魔法研究台で目覚めた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_2",
+          "type": "region:first_visit",
+          "day": 1,
+          "phase": 0,
+          "simTime": 30,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "歌唱",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 0,
+            "areaName": "こんぺいとうの森"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:0",
+            "uk:first_visit:0"
+          ],
+          "summary": "こんぺいとうの森へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_3",
+          "type": "region:skill_reaction",
+          "day": 1,
+          "phase": 0,
+          "simTime": 30,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": "pollen_glimmer",
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "observer"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_0_forest_glow_1_0",
+          "outcome": {
+            "reactionId": "forest_glow",
+            "label": "木漏れ日の砂糖灯り",
+            "isSynergy": false,
+            "deltas": {
+              "signature": 2.2,
+              "magicActivity": 1.7,
+              "phenomenonTendency": 1.7
+            }
+          },
+          "importance": 4,
+          "tags": [
+            "region_skill",
+            "area:0",
+            "forest_glow",
+            "uk:regsk:0:forest_glow"
+          ],
+          "summary": "ポルルの発光が響き、木陰の砂糖花が淡い光に応えてほころび、金色の花粉がふわりと舞った。",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_4",
+          "type": "expedition:toy_found",
+          "day": 1,
+          "phase": 0,
+          "simTime": 30,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "歌唱",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "cat",
+            "toyName": "忘れられた仔猫"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "cat",
+            "area:0"
+          ],
+          "summary": "こんぺいとうの森で眠った玩具「忘れられた仔猫」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_6",
+          "type": "phenomenon:lab",
+          "day": 1,
+          "phase": 1,
+          "simTime": 50,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": "magic_apparatus",
+          "phenomenonId": "lab_crystal_glow",
+          "initiatorUid": 3,
+          "participants": [
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "observer"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": "pe_2e5_5",
+          "causeKind": "action_origin",
+          "relatedEventIds": [],
+          "chainId": "ch_46",
+          "outcome": {
+            "phenomenonName": "宝石のやさしい光輪",
+            "triggerAction": "inspect_object",
+            "groupSize": 3
+          },
+          "importance": 4,
+          "tags": [
+            "phenomenon",
+            "lab",
+            "lab_crystal_glow"
+          ],
+          "summary": "メロロたちの気配が共鳴し、工房で「宝石のやさしい光輪」がきらめいた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_7",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 1,
+          "simTime": 58,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "発光",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "socch_580_2_4",
+          "outcome": {
+            "kind": "rest",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:2:4:仲良くなりかけ"
+          ],
+          "summary": "ポルルとパピュロンの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_8",
+          "type": "expedition:toy_found",
+          "day": 2,
+          "phase": 0,
+          "simTime": 60,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "歌唱",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "rabbit",
+            "toyName": "星飾りのうさぎ"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "rabbit",
+            "area:0"
+          ],
+          "summary": "こんぺいとうの森で眠った玩具「星飾りのうさぎ」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_9",
+          "type": "region:restored",
+          "day": 2,
+          "phase": 1,
+          "simTime": 60,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "歌唱",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 0,
+            "areaName": "こんぺいとうの森"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:0",
+            "uk:restored:0"
+          ],
+          "summary": "こんぺいとうの森の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_10",
+          "type": "region:first_visit",
+          "day": 3,
+          "phase": 0,
+          "simTime": 110,
+          "scope": "region",
+          "areaId": 1,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "飛行",
+            "歌唱",
+            "魔法操作"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 1,
+            "areaName": "マシュマロ雲海"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:1",
+            "uk:first_visit:1"
+          ],
+          "summary": "マシュマロ雲海へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_11",
+          "type": "region:skill_reaction",
+          "day": 3,
+          "phase": 0,
+          "simTime": 110,
+          "scope": "region",
+          "areaId": 1,
+          "objectId": null,
+          "phenomenonId": "cloud_rainbow",
+          "initiatorUid": 3,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "observer"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_1_clouds_sing_3_0",
+          "outcome": {
+            "reactionId": "clouds_sing",
+            "label": "空の風に響くハーモニー",
+            "isSynergy": false,
+            "deltas": {
+              "wildlifeActivity": 1.8,
+              "dreamEnergy": 1.4
+            }
+          },
+          "importance": 4,
+          "tags": [
+            "region_skill",
+            "area:1",
+            "clouds_sing",
+            "uk:regsk:1:clouds_sing"
+          ],
+          "summary": "メロロの歌唱が響き、澄んだ歌声が雲海を渡り、遠くの綿雲から小さな羽音が応えた。",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_12",
+          "type": "expedition:toy_found",
+          "day": 3,
+          "phase": 0,
+          "simTime": 110,
+          "scope": "region",
+          "areaId": 1,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "飛行",
+            "歌唱",
+            "魔法操作"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "bird",
+            "toyName": "羽飾りの小鳥"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "bird",
+            "area:1"
+          ],
+          "summary": "マシュマロ雲海で眠った玩具「羽飾りの小鳥」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_13",
+          "type": "region:restored",
+          "day": 3,
+          "phase": 1,
+          "simTime": 110,
+          "scope": "region",
+          "areaId": 1,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "飛行",
+            "歌唱",
+            "魔法操作"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 1,
+            "areaName": "マシュマロ雲海"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:1",
+            "uk:restored:1"
+          ],
+          "summary": "マシュマロ雲海の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_14",
+          "type": "region:first_visit",
+          "day": 4,
+          "phase": 0,
+          "simTime": 160,
+          "scope": "region",
+          "areaId": 2,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "魔法操作",
+            "怪力"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 2,
+            "areaName": "ジュエルクリスタル洞窟"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:2",
+            "uk:first_visit:2"
+          ],
+          "summary": "ジュエルクリスタル洞窟へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_15",
+          "type": "region:skill_reaction",
+          "day": 4,
+          "phase": 0,
+          "simTime": 160,
+          "scope": "region",
+          "areaId": 2,
+          "objectId": null,
+          "phenomenonId": "crystal_resonance",
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "発光",
+            "魔法操作"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_2_syn_cavern_choir_4_0",
+          "outcome": {
+            "reactionId": "syn_cavern_choir",
+            "label": "結晶柱のプリズム共鳴",
+            "isSynergy": true,
+            "deltas": {
+              "signature": 3.2,
+              "magicActivity": 1.9,
+              "phenomenonTendency": 2
+            }
+          },
+          "importance": 5,
+          "tags": [
+            "region_skill",
+            "area:2",
+            "syn_cavern_choir",
+            "synergy",
+            "uk:regsk:2:syn_cavern_choir"
+          ],
+          "summary": "ポルルとジェミナの発光×魔法操作が響き、光と魔力調律が響き合い、洞窟の結晶柱全体が美しい和音のように輝いた！",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_16",
+          "type": "expedition:toy_found",
+          "day": 4,
+          "phase": 0,
+          "simTime": 160,
+          "scope": "region",
+          "areaId": 2,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "魔法操作",
+            "怪力"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "wand",
+            "toyName": "ひび割れた星杖"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "wand",
+            "area:2"
+          ],
+          "summary": "ジュエルクリスタル洞窟で眠った玩具「ひび割れた星杖」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_17",
+          "type": "region:restored",
+          "day": 4,
+          "phase": 1,
+          "simTime": 160,
+          "scope": "region",
+          "areaId": 2,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "魔法操作",
+            "怪力"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 2,
+            "areaName": "ジュエルクリスタル洞窟"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:2",
+            "uk:restored:2"
+          ],
+          "summary": "ジュエルクリスタル洞窟の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_18",
+          "type": "social:first_meeting",
+          "day": 4,
+          "phase": 1,
+          "simTime": 200.5,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "socch_2005_11_3",
+          "outcome": {
+            "kind": "rest",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:3:11"
+          ],
+          "summary": "メルシェルとメロロが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_19",
+          "type": "social:first_meeting",
+          "day": 4,
+          "phase": 1,
+          "simTime": 208,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "socch_2080_11_2",
+          "outcome": {
+            "kind": "greet",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:2:11"
+          ],
+          "summary": "メルシェルとポルルが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_20",
+          "type": "region:first_visit",
+          "day": 5,
+          "phase": 0,
+          "simTime": 210,
+          "scope": "region",
+          "areaId": 3,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 3,
+            "areaName": "人魚のソーダ湖"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:3",
+            "uk:first_visit:3"
+          ],
+          "summary": "人魚のソーダ湖へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_21",
+          "type": "region:skill_reaction",
+          "day": 5,
+          "phase": 0,
+          "simTime": 210,
+          "scope": "region",
+          "areaId": 3,
+          "objectId": null,
+          "phenomenonId": "singing_bubbles",
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_3_syn_lake_aria_5_0",
+          "outcome": {
+            "reactionId": "syn_lake_aria",
+            "label": "人魚湖の泡と歌声の円舞",
+            "isSynergy": true,
+            "deltas": {
+              "signature": 2.9,
+              "wildlifeActivity": 2,
+              "phenomenonTendency": 2
+            }
+          },
+          "importance": 5,
+          "tags": [
+            "region_skill",
+            "area:3",
+            "syn_lake_aria",
+            "synergy",
+            "uk:regsk:3:syn_lake_aria"
+          ],
+          "summary": "メルシェルとメロロの水泳×歌唱が響き、水面の泳ぎと澄んだ歌声が溶け合い、湖いっぱいに音色の泡が舞い上がった！",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_22",
+          "type": "expedition:toy_found",
+          "day": 5,
+          "phase": 0,
+          "simTime": 210,
+          "scope": "region",
+          "areaId": 3,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "doll",
+            "toyName": "泡色のビスクドール"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "doll",
+            "area:3"
+          ],
+          "summary": "人魚のソーダ湖で眠った玩具「泡色のビスクドール」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_23",
+          "type": "region:restored",
+          "day": 5,
+          "phase": 1,
+          "simTime": 210,
+          "scope": "region",
+          "areaId": 3,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 11,
+          "participants": [
+            {
+              "uid": 11,
+              "speciesId": "mer",
+              "name": "メルシェル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "水泳",
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 3,
+            "areaName": "人魚のソーダ湖"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:3",
+            "uk:restored:3"
+          ],
+          "summary": "人魚のソーダ湖の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_24",
+          "type": "region:first_visit",
+          "day": 5,
+          "phase": 2,
+          "simTime": 260,
+          "scope": "region",
+          "areaId": 4,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 13,
+          "participants": [
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "夢占い",
+            "魔法操作",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 4,
+            "areaName": "月うさぎの花園"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:4",
+            "uk:first_visit:4"
+          ],
+          "summary": "月うさぎの花園へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_25",
+          "type": "region:skill_reaction",
+          "day": 5,
+          "phase": 2,
+          "simTime": 260,
+          "scope": "region",
+          "areaId": 4,
+          "objectId": null,
+          "phenomenonId": "moonlight_bloom",
+          "initiatorUid": 13,
+          "participants": [
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "observer"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "夢占い",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_4_syn_moon_bloom_5_2",
+          "outcome": {
+            "reactionId": "syn_moon_bloom",
+            "label": "月光花の満開共鳴",
+            "isSynergy": true,
+            "deltas": {
+              "signature": 3.9,
+              "dreamEnergy": 2.1,
+              "phenomenonTendency": 2.2
+            }
+          },
+          "importance": 5,
+          "tags": [
+            "region_skill",
+            "area:4",
+            "syn_moon_bloom",
+            "synergy",
+            "uk:regsk:4:syn_moon_bloom"
+          ],
+          "summary": "ルナリエとポルルの夢占い×発光が響き、夢占いの調べと柔らかな光が重なり、銀色の月光花が一面に咲き誇った！",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_26",
+          "type": "expedition:toy_found",
+          "day": 5,
+          "phase": 2,
+          "simTime": 260,
+          "scope": "region",
+          "areaId": 4,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 13,
+          "participants": [
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "夢占い",
+            "魔法操作",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "mirror",
+            "toyName": "月影の手鏡"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "mirror",
+            "area:4"
+          ],
+          "summary": "月うさぎの花園で眠った玩具「月影の手鏡」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_27",
+          "type": "region:restored",
+          "day": 6,
+          "phase": 0,
+          "simTime": 260,
+          "scope": "region",
+          "areaId": 4,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 13,
+          "participants": [
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 7,
+              "speciesId": "gem",
+              "name": "ジェミナ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "夢占い",
+            "魔法操作",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 4,
+            "areaName": "月うさぎの花園"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:4",
+            "uk:restored:4"
+          ],
+          "summary": "月うさぎの花園の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_28",
+          "type": "social:first_meeting",
+          "day": 6,
+          "phase": 0,
+          "simTime": 302,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 9,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "initiator"
+            },
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "怪力",
+            "夢占い"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "socch_3020_9_13",
+          "outcome": {
+            "kind": "greet",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:9:13"
+          ],
+          "summary": "グラニットとルナリエが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_29",
+          "type": "region:first_visit",
+          "day": 6,
+          "phase": 0,
+          "simTime": 310,
+          "scope": "region",
+          "areaId": 5,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 9,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "initiator"
+            },
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "怪力",
+            "夢占い",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 5,
+            "areaName": "忘れられた夢の遊園地"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:5",
+            "uk:first_visit:5"
+          ],
+          "summary": "忘れられた夢の遊園地へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_30",
+          "type": "region:skill_reaction",
+          "day": 6,
+          "phase": 0,
+          "simTime": 310,
+          "scope": "region",
+          "areaId": 5,
+          "objectId": null,
+          "phenomenonId": "dream_carousel",
+          "initiatorUid": 13,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "observer"
+            },
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "夢占い"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "regsk_5_park_divine_6_0",
+          "outcome": {
+            "reactionId": "park_divine",
+            "label": "忘れられた夢の呼び戻し",
+            "isSynergy": false,
+            "deltas": {
+              "dreamEnergy": 1.8,
+              "signature": 2.5,
+              "phenomenonTendency": 1.6
+            }
+          },
+          "importance": 4,
+          "tags": [
+            "region_skill",
+            "area:5",
+            "park_divine",
+            "uk:regsk:5:park_divine"
+          ],
+          "summary": "ルナリエの夢占いが響き、遊園地に残る懐かしい笑い声の記憶をたどり、夢の循環が息を吹き返した。",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_31",
+          "type": "expedition:toy_found",
+          "day": 6,
+          "phase": 0,
+          "simTime": 310,
+          "scope": "region",
+          "areaId": 5,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 9,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "initiator"
+            },
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "怪力",
+            "夢占い",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "toyId": "clock",
+            "toyName": "止まった人形時計"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "clock",
+            "area:5"
+          ],
+          "summary": "忘れられた夢の遊園地で眠った玩具「止まった人形時計」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_32",
+          "type": "region:restored",
+          "day": 6,
+          "phase": 1,
+          "simTime": 310,
+          "scope": "region",
+          "areaId": 5,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 9,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "initiator"
+            },
+            {
+              "uid": 13,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "co_participant"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "怪力",
+            "夢占い",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 5,
+            "areaName": "忘れられた夢の遊園地"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:5",
+            "uk:restored:5"
+          ],
+          "summary": "忘れられた夢の遊園地の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_2e5_33",
+          "type": "social:first_meeting",
+          "day": 6,
+          "phase": 1,
+          "simTime": 322,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 9,
+          "participants": [
+            {
+              "uid": 9,
+              "speciesId": "gran",
+              "name": "グラニット",
+              "role": "initiator"
+            },
+            {
+              "uid": 4,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "怪力",
+            "飛行"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": "socch_3220_9_4",
+          "outcome": {
+            "kind": "play",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:4:9"
+          ],
+          "summary": "グラニットとパピュロンが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
+        }
+      ],
+      "archive": [
+        {
+          "eventId": "pe_2e5_5",
+          "type": "causal:action_origin",
+          "day": 1,
+          "phase": 1,
+          "simTime": 50,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": "magic_apparatus",
+          "phenomenonId": null,
+          "initiatorUid": 3,
+          "participants": [
+            {
+              "uid": 3,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "action_root",
+          "relatedEventIds": [],
+          "chainId": "ch_46",
+          "outcome": {
+            "actionType": "inspect_object"
+          },
+          "importance": 2,
+          "tags": [
+            "causal_origin",
+            "inspect_object"
+          ],
+          "summary": "メロロの行動（inspect_object）が工房の共鳴のきっかけになった",
+          "retentionClass": "causal_origin",
+          "recordKind": "archive_summary",
+          "isArchived": true
+        }
+      ],
+      "metrics": {
+        "prunedCount": 0,
+        "archivedCount": 0,
+        "recoveredCount": 0,
+        "unrecoverableLegacyIds": [],
+        "budgetConstrained": false
+      }
+    },
+    "rotation": {
+      "pinnedUids": [],
+      "lastShownAt": {
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "7": 9,
+        "9": 10,
+        "11": 6,
+        "13": 8
+      },
+      "showCounts": {
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "7": 2,
+        "9": 3,
+        "11": 1,
+        "13": 1
+      },
+      "turnSeq": 10
+    },
+    "migratedFromV2": false
+  },
+  "story": {
+    "version": 1,
+    "completed": [
+      "ch0_01_grandmothers_letter",
+      "ch0_02_workshop_door",
+      "ch0_03_three_sleeping_toys",
+      "ch0_04_before_first_repair",
+      "ch0_05_first_awakening",
+      "ch0_06_workshop_new_life",
+      "ch0_07_forest_investigation_lead",
+      "ch1_01_forest_arrival",
+      "ch1_02_fading_sugar_light",
+      "ch1_03_wild_toimel_encounter",
+      "ch1_04_sugar_spring_research",
+      "ch1_05_spring_repair_reserved",
+      "ch1_06_forest_restored",
+      "ch2_01_cloud_arrival",
+      "ch2_03_flight_discovery",
+      "ch2_02_broken_rainbow",
+      "ch2_04_tuning_similarity",
+      "ch2_05_loom_repair_reserved",
+      "ch2_06_cloud_restored",
+      "ch3_01_cavern_arrival",
+      "ch3_02_silent_crystals",
+      "ch3_04_celestia_storage_notes",
+      "ch3_05_storage_vs_circulation",
+      "ch3_03_crystal_flow_research",
+      "ch3_06_pillar_repair_reserved",
+      "ch3_07_cavern_restored",
+      "ch4_01_lake_arrival",
+      "ch4_02_quiet_waters",
+      "ch4_04_symbiosis_research",
+      "ch4_03_shell_resonance_study",
+      "ch4_05_tuning_trace",
+      "ch4_06_stage_repair_reserved",
+      "ch4_07_lake_restored",
+      "ch5_01_garden_arrival",
+      "ch5_02_moonflowers_and_night",
+      "ch5_03_moonclock_structure",
+      "ch5_04_celestia_dream_echo",
+      "ch5_05_truth_of_great_seal",
+      "ch5_06_titi_conflict",
+      "ch5_07_moonclock_repair_reserved",
+      "ch5_08_garden_restored",
+      "ch6_01_park_arrival",
+      "ch6_02_sleeping_attractions",
+      "ch6_03_ferris_wheel_study",
+      "ch6_04_ferris_wheel_restored",
+      "ch6_05_clocktower_investigation",
+      "ch6_06_celestia_final_log",
+      "ch6_07_five_regions_synthesis",
+      "ch6_08_titi_final_choice",
+      "ch6_09_mainspring_reserved",
+      "ch6_10_world_regeneration_climax",
+      "ch7_01_world_regenerated",
+      "ch7_02_memory_montage",
+      "ch7_03_restored_park_still",
+      "ch7_04_workshop_journal",
+      "ch7_05_new_dream_era"
+    ],
+    "readEvents": {
+      "ch0_01_grandmothers_letter": true,
+      "ch0_02_workshop_door": true,
+      "ch0_03_three_sleeping_toys": true,
+      "ch0_04_before_first_repair": true,
+      "ch0_05_first_awakening": true,
+      "ch0_06_workshop_new_life": true,
+      "ch0_07_forest_investigation_lead": true,
+      "ch1_01_forest_arrival": true,
+      "ch1_02_fading_sugar_light": true,
+      "ch1_03_wild_toimel_encounter": true,
+      "ch1_04_sugar_spring_research": true,
+      "ch1_05_spring_repair_reserved": true,
+      "ch1_06_forest_restored": true,
+      "ch2_01_cloud_arrival": true,
+      "ch2_03_flight_discovery": true,
+      "ch2_02_broken_rainbow": true,
+      "ch2_04_tuning_similarity": true,
+      "ch2_05_loom_repair_reserved": true,
+      "ch2_06_cloud_restored": true,
+      "ch3_01_cavern_arrival": true,
+      "ch3_02_silent_crystals": true,
+      "ch3_04_celestia_storage_notes": true,
+      "ch3_05_storage_vs_circulation": true,
+      "ch3_03_crystal_flow_research": true,
+      "ch3_06_pillar_repair_reserved": true,
+      "ch3_07_cavern_restored": true,
+      "ch4_01_lake_arrival": true,
+      "ch4_02_quiet_waters": true,
+      "ch4_04_symbiosis_research": true,
+      "ch4_03_shell_resonance_study": true,
+      "ch4_05_tuning_trace": true,
+      "ch4_06_stage_repair_reserved": true,
+      "ch4_07_lake_restored": true,
+      "ch5_01_garden_arrival": true,
+      "ch5_02_moonflowers_and_night": true,
+      "ch5_03_moonclock_structure": true,
+      "ch5_04_celestia_dream_echo": true,
+      "ch5_05_truth_of_great_seal": true,
+      "ch5_06_titi_conflict": true,
+      "ch5_07_moonclock_repair_reserved": true,
+      "ch5_08_garden_restored": true,
+      "ch6_01_park_arrival": true,
+      "ch6_02_sleeping_attractions": true,
+      "ch6_03_ferris_wheel_study": true,
+      "ch6_04_ferris_wheel_restored": true,
+      "ch6_05_clocktower_investigation": true,
+      "ch6_06_celestia_final_log": true,
+      "ch6_07_five_regions_synthesis": true,
+      "ch6_08_titi_final_choice": true,
+      "ch6_09_mainspring_reserved": true,
+      "ch6_10_world_regeneration_climax": true,
+      "ch7_01_world_regenerated": true,
+      "ch7_02_memory_montage": true,
+      "ch7_03_restored_park_still": true,
+      "ch7_04_workshop_journal": true,
+      "ch7_05_new_dream_era": true
+    },
+    "choices": {
+      "ch0_visit_motive": "stories",
+      "ch1_wilt_hypothesis": "flow",
+      "ch2_freedom_thought": "trust",
+      "ch5_titi_reflection": "empathy"
+    },
+    "flags": {
+      "prologueMotive": "stories",
+      "ch1Hypothesis": "flow",
+      "ch2FreedomView": "trust",
+      "ch5Reflection": "empathy",
+      "mainStoryCleared": true
+    },
+    "consumedSimEvents": {},
+    "unlockedReplays": [],
+    "endingSnapshot": {
+      "builtAtDay": 6,
+      "petCount": 7,
+      "speciesCount": 7,
+      "doneCount": 6,
+      "simModeUsed": true,
+      "cards": [
+        {
+          "id": "mem_first_awakening",
+          "kind": "awakening",
+          "title": "はじめての目覚め",
+          "caption": "星屑工房の研究台で最初に目を覚ましたポルル（ポルル）。あの小さな瞬きが、すべての旅のはじまりだった。",
+          "bgAsset": "scene-lab",
+          "petAsset": "species-por",
+          "sourceEventId": "pe_2e5_1",
+          "groundedIn": "persistent_event"
+        },
+        {
+          "id": "mem_forest_and_regions",
+          "kind": "restoration",
+          "title": "夢の道をつないだ旅路",
+          "caption": "こんぺいとうの森から月うさぎの花園、そして忘れられた夢の遊園地まで。六つの地域の研究と修復が、いま一つの循環になった。",
+          "bgAsset": "area-0",
+          "petAsset": "species-gran",
+          "sourceEventId": "pe_2e5_9",
+          "groundedIn": "persistent_event"
+        },
+        {
+          "id": "mem_final_party",
+          "kind": "party",
+          "title": "最後の扉をひらいた仲間",
+          "caption": "グラニット、ルナリエ、ポルルと一緒に夢の大ぜんまいへ手を伸ばした日。7体の仲間たちと過ごした6日間の記録は、これからも星屑工房で続いていく。",
+          "bgAsset": "area-5",
+          "petAsset": "species-gran",
+          "secondPetAsset": "species-lun",
+          "thirdPetAsset": "species-por",
+          "sourceEventId": null,
+          "groundedIn": "formal_state"
+        }
+      ]
+    },
+    "activeSession": null,
+    "migratedFrom": null
+  }
+}
