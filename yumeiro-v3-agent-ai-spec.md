@@ -35,3 +35,17 @@
 - `releaseAgentBindings(agent, envManager, socialGraph, simTime)` を `FINISH`・`INTERRUPTED`・画面切替時・再同期時のすべてで必ず呼び出します。
 - 環境オブジェクト予約（`envManager.releaseAllFor`）と社会セッション（`socialGraph.leaveSession`）を確実に解除するため、オブジェクトの永久占有や相手不在の会話固着（オーファン状態）が発生しません。
 - ベルジャー主役（パーティ先頭個体）はベルジャー定位置を維持しつつ、種族固有行動・挨拶・感情・現象への呼応に参加します。
+
+---
+
+## 4. Ver.3.0.1 改訂履歴（2026-12-04）— YTL-005 / 行動多様性 / YTL-007 対応
+- **13要素目：個別エピソード記憶想起項 `mem`（YTL-005）**:
+  - 従来の集計経験バイアス（`breakdown.exp`, 上限 `0.12`）とは完全に分離された形で、`recallContextualMemory` による個別エピソード記憶想起項（`breakdown.mem`, 上限 `UTILITY_WEIGHTS.memoryRecallCap = 0.12`）を Utility スコアへ統合。
+  - 想起された記憶は `agent.lastRecalledMemory` に記録され、同一記憶には `memoryRecallCooldownSec = 55` 秒のクールダウンを適用して強迫的ループを防止。ティティ（プレイヤー）からの呼びかけ時にも想起ヒント（`recallCue`）が自然に反映されます。
+- **`social_play` 偏重・単調化および `workbench` 極低利用の是正**:
+  - `social_play` の欲求重み・発生条件・ペア別クールダウン（`play: 34s`, `greet: 22s`, `co_rest: 24s`, `obs: 20s`）を再調整し、昼間の `co_rest` も穏やかに許可。
+  - 直近6行動履歴に基づく多様性ペナルティ（`recentActionWindow = 6`, `recentActionDecay = 0.075`）を導入し、特定行動の占有を抑制（100h実測で `social_play` 比率を Ver.3.0 の 40.4% → 約17.7% へ改善）。
+  - `workbench`（研究机）および `lantern` の欲求充足値・スキル親和性・立ち位置座標を再調整（100h実測で `workbench` 利用回数が Ver.3.0 の 1回 → 5,986回へ改善）。
+- **控えトイメル交代時の安全解放（YTL-007）**:
+  - 工房交代（手動ボタン・観察枠固定・自動アイドル境界ローテーション）時は、`FSM.IDLE` / `FSM.FINISH` かつ社会セッション非参加・挨拶リアクション中でない個体のみを対象とし、`releaseAgentBindings` で環境オブジェクト予約と社会セッションを確実に解放します。
+

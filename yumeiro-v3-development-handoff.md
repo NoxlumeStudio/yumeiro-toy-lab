@@ -33,3 +33,31 @@ Ver.3.0 は既存の公式132素材のみで完結していますが、今後の
 ## 5. 次期バージョンへの拡張ポイント
 - **ストーリー連動（Ver.3.1+）**: `simManager.story` の読み取り専用API（`yumeiro-v3-story-integration-interface.md` 参照）を使い、親友成立イベントや地域修復後の特別な掛け合いを追加可能。
 - **新規種族・新規地域追加**: `sim/agent-personality.mjs` と `sim/region-ecology.mjs` は未定義IDでも安全なフォールバック基準値を返す設計のため、将来データ追加時にもクラッシュしません。
+
+---
+
+## 6. Ver.3.0.1 引き継ぎ・検証・公開手順（2026-12-04）
+### 6.1 バックアップと復元ポイント
+- Ver.2.1 安定版アーカイブ: `backups/yumeiro-v2.1-stable-backup.tar.gz`
+- Ver.3.0 改修前アーカイブ: `backups/yumeiro-v3.0-backup.tar.gz`
+
+### 6.2 Ver.3.0.1 変更対象ファイル一覧
+- **UI・最小スタイル**: `ui.mjs`（YTL-001 修正、安全ガード、`reloadIfChanged` 再バインド、YTL-007 工房交代・観察枠固定、YTL-006 地域反応表示）, `style.css`（最小追加クラスのみ）
+- **シミュレーション層**: `sim/simulation-config.mjs`, `sim/simulation-events.mjs`, `sim/agent-memory.mjs`, `sim/agent-social.mjs`, `sim/environment-objects.mjs`, `sim/agent-ai.mjs`, `sim/magic-phenomena.mjs`, `sim/region-ecology.mjs`, `sim/simulation-save.mjs`, `sim/simulation-manager.mjs`
+- **非変更（Ver.2.1 正式仕様・公式素材完全維持）**: `game.mjs`, `data.mjs`, `formal-data.mjs`, `research.mjs`, `assets.mjs`, `asset-files.mjs`, `art/final/` 公式132素材
+- **検証・成果物**: `tests/v3.0.1-verification.test.mjs`, `tests/fixtures/*.json`, `yumeiro-v3.0.1-*.md`, `yumeiro-v3.0.1-*.csv`, `yumeiro-v3.0.1-persistent-event-samples.json`, `yumeiro-v3.0.1-review-package.zip`
+
+### 6.3 再現テストコマンド
+```bash
+npm run build
+npm run lint
+node tests/v3-simulation.test.mjs
+node tests/v3.0.1-verification.test.mjs
+```
+
+### 6.4 公開反映（GitHub Pages 等）時の手順
+本ワークスペース環境にはリモート Git リポジトリが接続されていないため、本番公開先（GitHub Pages 等）へ反映する場合は以下の手順でデプロイしてください:
+1. 変更済みファイル（`ui.mjs`, `style.css`, `sim/*.mjs`, `tests/`, 更新済み `yumeiro-v3-*.md`）を公開リポジトリへ配置する（`.nojekyll` と `art/final/` は既存を維持）。
+2. ローカルで `npm run build && npm run lint && node tests/v3-simulation.test.mjs && node tests/v3.0.1-verification.test.mjs` を実行し全件 PASS を確認する。
+3. 公開ブランチ（例: `main` / `gh-pages`）へ commit & push 後、実ブラウザ（PC・モバイル横画面）で「はじめから → 初回覚醒 → 工房」「つづきから」「控え交代」「セーブ書き出し/読み込み」を目視・操作確認する。
+

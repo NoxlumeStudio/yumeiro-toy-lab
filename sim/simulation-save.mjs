@@ -1,11 +1,23 @@
 /* ==========================================================================
-   YUMEIRO TOY LAB Ver.3.0 — Persistent Save Schema, Ver.2.1 Migration
-   & Future Story Integration Query Interface (Sections 63, 64, 65, 71, 72)
+   YUMEIRO TOY LAB Ver.3.0.1 — Persistent Save Schema, Ver.2.1 & Ver.3.0 Migration
+   & Read-Only Immutable Story Integration Query Interface
+   Fixes YTL-002 (deeply cloned & frozen DTOs), YTL-004 (persistent event ledger
+   persistence & budget), YTL-007 (lab rotation state persistence), and completes
+   the Story Integration API.
    ========================================================================== */
 
-import { species } from '../data.mjs';
+import { species, areas } from '../data.mjs';
 import { SIM_VERSION, SIM_LIMITS } from './simulation-config.mjs';
 import { SeededRandom, hashString } from './simulation-clock.mjs';
+import {
+  deepClone,
+  deepFreeze,
+  createPersistentEventStore,
+  sanitizePersistentEventStore,
+  enforcePersistentEventCap,
+  recordPersistentEvent,
+  queryPersistentEvents,
+} from './simulation-events.mjs';
 import {
   generateIndividualPersonality,
   sanitizePersonality,
@@ -26,17 +38,64 @@ import { createInitialEcology, sanitizeEcology, describeRegionEcology } from './
 import { LAB_OBJECT_NAMES } from './environment-objects.mjs';
 import { ACTION_LABELS } from './agent-ai.mjs';
 
+export function createEmptyRotationState() {
+  return {
+    pinnedUids: [],  // User-selected non-leader UIDs kept in workshop (max SIM_LIMITS.maxPinnedLabPets)
+    lastShownAt: {}, // uid (string) -> monotonic rotation counter
+    showCounts: {},  // uid (string) -> times shown in workshop
+    turnSeq: 0,      // Monotonic counter incremented on rotation
+  };
+}
+
+export function sanitizeRotationState(raw, validUids = null) {
+  const out = createEmptyRotationState();
+  if (!raw || typeof raw !== 'object') return out;
+  const isValid = (uid) => Number.isInteger(uid) && (!validUids || validUids.has(uid));
+
+  if (Array.isArray(raw.pinnedUids)) {
+    const seen = new Set();
+    for (const u of raw.pinnedUids) {
+      const n = Number(u);
+      if (isValid(n) && !seen.has(n)) {
+        seen.add(n);
+        out.pinnedUids.push(n);
+        if (out.pinnedUids.length >= SIM_LIMITS.maxPinnedLabPets) break;
+      }
+    }
+  }
+  if (raw.lastShownAt && typeof raw.lastShownAt === 'object') {
+    for (const [k, v] of Object.entries(raw.lastShownAt)) {
+      const n = Number(k);
+      if (isValid(n) && Number.isFinite(Number(v)) && Number(v) >= 0) {
+        out.lastShownAt[String(n)] = Math.floor(Number(v));
+      }
+    }
+  }
+  if (raw.showCounts && typeof raw.showCounts === 'object') {
+    for (const [k, v] of Object.entries(raw.showCounts)) {
+      const n = Number(k);
+      if (isValid(n) && Number.isFinite(Number(v)) && Number(v) >= 0) {
+        out.showCounts[String(n)] = Math.min(99999, Math.floor(Number(v)));
+      }
+    }
+  }
+  out.turnSeq = Math.max(0, Math.floor(Number(raw.turnSeq) || 0));
+  return out;
+}
+
 /**
- * Create a clean Ver.3.0 simulation data block attached to g.sim.
+ * Create a clean Ver.3.0.1 simulation data block attached to g.sim.
  * Ephemeral runtime state (positions, paths, reservations, particles) is NEVER saved.
  */
 export function createEmptySimState(seed = null, doneAreas = []) {
   return {
     simVersion: SIM_VERSION,
     seed: (Number(seed) >>> 0) || ((Date.now() ^ 0x9e3779b9) >>> 0),
-    pets: {}, // uid (string) -> { personality, needs, memory, experience, awakenedDay, origin }
-    social: {}, // "uidA:uidB" -> sparse social edge
+    pets: {},
+    social: {},
     ecology: createInitialEcology(doneAreas),
+    events: createPersistentEventStore(),
+    rotation: createEmptyRotationState(),
     migratedFromV2: false,
   };
 }
@@ -45,13 +104,21 @@ export function createEmptySimState(seed = null, doneAreas = []) {
  * Create persistent simulation record for a newly awakened/fused/migrated Toimel.
  */
 export function createPetSimRecord(pet, opts = {}) {
-  const { rng = null, day = 1, phase = 0, isMigration = false, origin = 'awaken', donorNames = [] } = opts;
+  const {
+    rng = null,
+    day = 1,
+    phase = 0,
+    isMigration = false,
+    origin = 'awaken',
+    donorNames = [],
+    eventId = null,
+  } = opts;
   const personality = generateIndividualPersonality(pet.id, pet.uid, rng);
   const needs = createInitialNeeds(pet.uid, rng);
   const memory = createPetMemoryStore();
   const experience = createPetExperienceStore();
 
-  // Only record verifiable facts — never fabricate past episodes during old-save migration (Section 64)
+  // Only record verifiable facts — never fabricate past episodes during old-save migration
   if (!isMigration) {
     if (origin === 'fusion') {
       recordMemory(memory, {
@@ -61,6 +128,8 @@ export function createPetSimRecord(pet, opts = {}) {
         importance: 5,
         mood: 'excited',
         extra: donorNames.join('と'),
+        eventId,
+        role: 'child',
       });
     } else {
       recordMemory(memory, {
@@ -69,10 +138,11 @@ export function createPetSimRecord(pet, opts = {}) {
         phase,
         importance: 5,
         mood: 'happy',
+        eventId,
+        role: 'initiator',
       });
     }
   } else if (Array.isArray(pet.history) && pet.history.length > 0) {
-    // Verifiable fact from existing v2.1 pet.history
     recordMemory(memory, {
       kind: 'evolve',
       day,
@@ -94,8 +164,9 @@ export function createPetSimRecord(pet, opts = {}) {
 }
 
 /**
- * Idempotently initialize or migrate g.sim from Ver.2.1 (or older Ver.3.0) save data.
- * Running this multiple times produces zero duplicate memories, edges, or pet records.
+ * Idempotently initialize or migrate g.sim from Ver.2.1 or Ver.3.0 (simVersion=1) save data.
+ * Running this multiple times produces zero duplicate memories, edges, events, or pet records.
+ * Existing Ver.3.0 high social values (including 100/100) are preserved strictly without reduction.
  */
 export function ensureSimState(g, fixedSeed = null) {
   if (!g || typeof g !== 'object') return null;
@@ -110,6 +181,7 @@ export function ensureSimState(g, fixedSeed = null) {
   const rng = new SeededRandom(seed);
   const currentDay = 1 + Math.floor((g.tick || 0) / 3);
   const currentPhase = (g.tick || 0) % 3;
+  const validUids = new Set((g.pets || []).map((p) => p.uid));
 
   const sim = {
     simVersion: SIM_VERSION,
@@ -117,12 +189,11 @@ export function ensureSimState(g, fixedSeed = null) {
     pets: {},
     social: {},
     ecology: sanitizeEcology(raw.ecology, doneAreas),
+    events: sanitizePersistentEventStore(raw.events),
+    rotation: sanitizeRotationState(raw.rotation, validUids),
     migratedFromV2: isNewMigration ? (g.pets?.length > 0 || g.tick > 0) : Boolean(raw.migratedFromV2),
   };
 
-  const validUids = new Set((g.pets || []).map((p) => p.uid));
-
-  // Reconcile every existing pet record without losing data or creating duplicates
   for (const pet of g.pets || []) {
     const key = String(pet.uid);
     const prev = raw.pets?.[key];
@@ -146,7 +217,7 @@ export function ensureSimState(g, fixedSeed = null) {
     }
   }
 
-  // Reconcile sparse Social Graph and prune any orphaned pet references
+  // Reconcile sparse Social Graph (preserving Ver.3.0 values untouched) and prune orphaned UIDs
   const graph = new SocialGraph(raw.social || {});
   graph.prune(validUids);
   sim.social = graph.serialize();
@@ -157,14 +228,14 @@ export function ensureSimState(g, fixedSeed = null) {
 }
 
 /**
- * Guardrail ensuring g.sim stays well under localStorage limits even after long play (Section 65).
+ * Guardrail ensuring g.sim stays well under localStorage limits even after long play.
  */
 export function enforceSaveSizeBudget(sim) {
   if (!sim) return;
   let size = JSON.stringify(sim).length;
   if (size <= SIM_LIMITS.maxSimSaveBytes) return;
 
-  // Trim recent non-important memories first (important milestones remain protected)
+  // 1. Trim non-important recent pet memories first (important milestones remain protected)
   for (const rec of Object.values(sim.pets || {})) {
     if (rec?.memory?.recent?.length > 8) {
       rec.memory.recent = rec.memory.recent.slice(-8);
@@ -173,7 +244,14 @@ export function enforceSaveSizeBudget(sim) {
   size = JSON.stringify(sim).length;
   if (size <= SIM_LIMITS.maxSimSaveBytes) return;
 
-  // Trim lowest-affinity social edges if still large
+  // 2. Trim lower-priority persistent events while protecting milestones
+  if (sim.events?.items?.length > SIM_LIMITS.protectedMilestoneEvents) {
+    enforcePersistentEventCap(sim.events, SIM_LIMITS.protectedMilestoneEvents);
+  }
+  size = JSON.stringify(sim).length;
+  if (size <= SIM_LIMITS.maxSimSaveBytes) return;
+
+  // 3. Trim lowest-affinity social edges if still large
   const keys = Object.keys(sim.social || {});
   if (keys.length > 60) {
     keys.sort((a, b) => (sim.social[a].affinity + sim.social[a].trust) - (sim.social[b].affinity + sim.social[b].trust));
@@ -183,15 +261,40 @@ export function enforceSaveSizeBudget(sim) {
 
 /**
  * Handle formal Evolution: preserve UID, personality, memory, social edges, experience,
- * and append an important evolution milestone memory (Section 24).
+ * append an important evolution milestone memory, and record persistent event.
  */
 export function recordEvolutionInSim(g, pet) {
-  if (!g?.sim || !pet) return;
+  if (!g?.sim || !pet) return null;
   const key = String(pet.uid);
   const rec = g.sim.pets[key];
-  if (!rec) return;
+  if (!rec) return null;
   const day = 1 + Math.floor((g.tick || 0) / 3);
   const phase = (g.tick || 0) % 3;
+  const sp = species[pet.id];
+
+  let pev = null;
+  if (g.sim.events) {
+    pev = recordPersistentEvent(
+      g.sim.events,
+      {
+        type: 'pet:evolved',
+        day,
+        phase,
+        simTime: 0,
+        scope: 'formal',
+        initiatorUid: pet.uid,
+        participants: [{ uid: pet.uid, speciesId: pet.id, name: pet.name, role: 'initiator' }],
+        skills: sp?.skill ? [sp.skill] : [],
+        outcome: { newSpeciesId: pet.id, newSpeciesName: sp?.name || pet.id },
+        importance: 5,
+        tags: ['milestone', 'evolve', pet.id],
+        uniqueKey: `evolve:${pet.uid}:${pet.id}`,
+        summary: `${pet.name}が${sp?.name || pet.id}へと進化した`,
+      },
+      g.sim.seed
+    );
+  }
+
   recordMemory(rec.memory, {
     kind: 'evolve',
     day,
@@ -199,18 +302,51 @@ export function recordEvolutionInSim(g, pet) {
     importance: 5,
     mood: 'excited',
     extra: pet.id,
+    eventId: pev?.eventId || null,
+    role: 'initiator',
+    skill: sp?.skill || null,
   });
+  return pev;
 }
 
 /**
  * Handle formal Dream Fusion: create fresh independent record for new pet UID,
- * record donor lineage in birth memory without copying donor logs (Section 24).
+ * record donor lineage in birth memory & persistent event without deleting donors.
  */
 export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
-  if (!g?.sim || !newPet) return;
+  if (!g?.sim || !newPet) return null;
   const day = 1 + Math.floor((g.tick || 0) / 3);
   const phase = (g.tick || 0) % 3;
   const donorNames = [donorA?.name, donorB?.name].filter(Boolean);
+  const spNew = species[newPet.id];
+
+  let pev = null;
+  if (g.sim.events) {
+    const participants = [{ uid: newPet.uid, speciesId: newPet.id, name: newPet.name, role: 'child' }];
+    for (const d of [donorA, donorB]) {
+      if (d) participants.push({ uid: d.uid, speciesId: d.id, name: d.name, role: 'donor' });
+    }
+    pev = recordPersistentEvent(
+      g.sim.events,
+      {
+        type: 'pet:fused',
+        day,
+        phase,
+        simTime: 0,
+        scope: 'formal',
+        initiatorUid: newPet.uid,
+        participants,
+        skills: [spNew?.skill, species[donorA?.id]?.skill, species[donorB?.id]?.skill].filter(Boolean),
+        outcome: { childSpeciesId: newPet.id, donorNames },
+        importance: 5,
+        tags: ['milestone', 'fusion', newPet.id],
+        uniqueKey: `fusion:${newPet.uid}`,
+        summary: `${donorNames.join('と')}の夢が響き合い、${newPet.name}が誕生した`,
+      },
+      g.sim.seed
+    );
+  }
+
   g.sim.pets[String(newPet.uid)] = createPetSimRecord(newPet, {
     rng,
     day,
@@ -218,8 +354,9 @@ export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
     isMigration: false,
     origin: 'fusion',
     donorNames,
+    eventId: pev?.eventId || null,
   });
-  // Also record a shared pride memory on the donor pets (who remain in the lab)
+
   for (const d of [donorA, donorB]) {
     if (!d) continue;
     const dRec = g.sim.pets[String(d.uid)];
@@ -233,15 +370,18 @@ export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
         otherUid: newPet.uid,
         otherName: newPet.name,
         extra: '夢融合の誕生光',
+        eventId: pev?.eventId || null,
+        role: 'donor',
       });
     }
   }
+  return pev;
 }
 
 /**
- * Build a clean UI view-model for a Toimel's Personality, Relationships & Memories (Sections 14, 18, 25).
+ * Build a clean UI view-model for a Toimel's Personality, Relationships & Memories.
  */
-export function getPetLifeProfile(g, petUid, socialGraph = null) {
+export function getPetLifeProfile(g, petUid, socialGraph = null, labStatus = null) {
   if (!g?.sim) return null;
   const pet = (g.pets || []).find((p) => p.uid === Number(petUid));
   if (!pet) return null;
@@ -259,6 +399,8 @@ export function getPetLifeProfile(g, petUid, socialGraph = null) {
     label: r.label,
     affinity: Math.round(r.edge.affinity),
     trust: Math.round(r.edge.trust),
+    comfort: Math.round(r.edge.comfort || 0),
+    playSynergy: Math.round(r.edge.playSynergy || 0),
     interactions: r.edge.interactions,
     sharedTrips: r.edge.sharedTrips,
   }));
@@ -285,6 +427,7 @@ export function getPetLifeProfile(g, petUid, socialGraph = null) {
     relations,
     importantMemories,
     recentMemories,
+    labStatus: labStatus ? { ...labStatus } : null,
     counts: {
       important: rec.memory?.important?.length || 0,
       recent: rec.memory?.recent?.length || 0,
@@ -293,59 +436,372 @@ export function getPetLifeProfile(g, petUid, socialGraph = null) {
   };
 }
 
-/**
- * Future Story & Emergent Narrative Integration API (Sections 71 & 72).
- * Allows future story triggers to query traits, relations, memories, ecology & phenomena cleanly.
- */
-export function createStoryIntegrationInterface(getGameState, getSocialGraph, getPhenomenaManager, getEventBus) {
-  return {
+/* ==========================================================================
+   READ-ONLY IMMUTABLE STORY INTEGRATION INTERFACE (YTL-002 & Story Readiness)
+   Every return value is deeply cloned and deeply frozen — external mutations
+   CANNOT leak into g, g.sim, SocialGraph, EventBus, or active runtime state!
+   ========================================================================== */
+
+export function createStoryIntegrationInterface(
+  getGameState,
+  getSocialGraph,
+  getPhenomenaManager,
+  getEventBus,
+  getAgents = () => [],
+  getLabStatus = null
+) {
+  const toEdgeDTO = (edge) => {
+    if (!edge) return null;
+    return {
+      a: edge.a,
+      b: edge.b,
+      affinity: edge.affinity,
+      trust: edge.trust,
+      comfort: edge.comfort ?? 0,
+      playSynergy: edge.playSynergy ?? 0,
+      interactions: edge.interactions,
+      sharedPlay: edge.sharedPlay,
+      sharedRest: edge.sharedRest,
+      sharedTrips: edge.sharedTrips,
+      sharedPhenomena: edge.sharedPhenomena,
+      sharedObserve: edge.sharedObserve ?? 0,
+      compatibility: edge.compatibility,
+      lastTick: edge.lastTick,
+      lastKind: edge.lastKind,
+      recentKinds: Array.isArray(edge.recentKinds) ? edge.recentKinds.slice() : [],
+      biasAtoB: edge.biasAtoB,
+      biasBtoA: edge.biasBtoA,
+      label: deriveRelationLabel(edge),
+    };
+  };
+
+  const resolveGraph = () => {
+    const live = getSocialGraph?.();
+    if (live) return live;
+    const g = getGameState();
+    return g?.sim?.social ? new SocialGraph(g.sim.social) : null;
+  };
+
+  const api = {
     hasMetCompanion(uidA, uidB) {
-      const graph = getSocialGraph();
+      const graph = resolveGraph();
       return !!graph?.getEdge(uidA, uidB);
     },
+
     getRelationship(uidA, uidB) {
-      const edge = getSocialGraph()?.getEdge(uidA, uidB);
-      return edge ? { ...edge, label: deriveRelationLabel(edge) } : null;
+      const edge = resolveGraph()?.getEdge(uidA, uidB);
+      return edge ? deepFreeze(deepClone(toEdgeDTO(edge))) : null;
     },
-    hasMemoryKind(petUid, kind, filter = {}) {
+
+    queryRelationships(petUid = null, filter = {}) {
+      const g = getGameState();
+      const graph = resolveGraph();
+      if (!g || !graph) return deepFreeze([]);
+      const petsByUid = new Map((g.pets || []).map((p) => [p.uid, p]));
+      const f = filter || {};
+      const matchesFilter = (edge, label) => {
+        if (f.minAffinity !== undefined && edge.affinity < f.minAffinity) return false;
+        if (f.minTrust !== undefined && edge.trust < f.minTrust) return false;
+        if (f.minComfort !== undefined && (edge.comfort || 0) < f.minComfort) return false;
+        if (f.minSharedTrips !== undefined && edge.sharedTrips < f.minSharedTrips) return false;
+        if (f.label !== undefined) {
+          if (Array.isArray(f.label)) {
+            if (!f.label.includes(label)) return false;
+          } else if (label !== f.label) {
+            return false;
+          }
+        }
+        return true;
+      };
+      if (petUid === null || petUid === undefined) {
+        const all = Object.entries(graph.edges || {})
+          .map(([key, edge]) => {
+            const label = deriveRelationLabel(edge);
+            return { key, aUid: edge.a, bUid: edge.b, label, edge };
+          })
+          .filter((r) => matchesFilter(r.edge, r.label))
+          .map((r) => ({
+            key: r.key,
+            aUid: r.aUid,
+            bUid: r.bUid,
+            aName: petsByUid.get(r.aUid)?.name || '',
+            bName: petsByUid.get(r.bUid)?.name || '',
+            label: r.label,
+            edge: toEdgeDTO(r.edge),
+          }));
+        return deepFreeze(deepClone(all));
+      }
+      const list = graph.getRelationsFor(Number(petUid), petsByUid)
+        .filter((r) => matchesFilter(r.edge, r.label))
+        .map((r) => ({
+          otherUid: r.otherUid,
+          otherName: petsByUid.get(r.otherUid)?.name || '',
+          otherSpeciesId: petsByUid.get(r.otherUid)?.id || '',
+          label: r.label,
+          edge: toEdgeDTO(r.edge),
+        }));
+      return deepFreeze(deepClone(list));
+    },
+
+    queryMemories(petUid, filter = {}) {
       const g = getGameState();
       const rec = g?.sim?.pets?.[String(petUid)];
-      if (!rec) return false;
-      const all = [...(rec.memory?.important || []), ...(rec.memory?.recent || [])];
-      return all.some((m) =>
-        m.kind === kind &&
-        (filter.areaId === undefined || m.areaId === filter.areaId) &&
-        (filter.otherUid === undefined || m.otherUid === filter.otherUid) &&
-        (filter.phenomenonId === undefined || m.phenomenonId === filter.phenomenonId)
-      );
+      if (!rec) return deepFreeze([]);
+      const f = filter || {};
+      const scope = f.scope || 'all';
+      const source = scope === 'important'
+        ? (rec.memory?.important || [])
+        : scope === 'recent'
+          ? (rec.memory?.recent || [])
+          : [...(rec.memory?.important || []), ...(rec.memory?.recent || [])];
+
+      const petsByUid = new Map((g.pets || []).map((p) => [p.uid, p]));
+      const matched = source
+        .filter((m) =>
+          (f.kind === undefined || (Array.isArray(f.kind) ? f.kind.includes(m.kind) : m.kind === f.kind)) &&
+          (f.areaId === undefined || m.areaId === f.areaId) &&
+          (f.otherUid === undefined || m.otherUid === Number(f.otherUid)) &&
+          (f.objectId === undefined || m.objectId === f.objectId) &&
+          (f.phenomenonId === undefined || m.phenomenonId === f.phenomenonId) &&
+          (f.eventId === undefined || m.eventId === f.eventId) &&
+          (f.role === undefined || m.role === f.role) &&
+          (f.skill === undefined || m.skill === f.skill) &&
+          (f.minImportance === undefined || m.importance >= f.minImportance) &&
+          (f.tag === undefined || (Array.isArray(m.tags) && m.tags.includes(f.tag)))
+        )
+        .map((m) => ({
+          ...deepClone(m),
+          text: formatMemoryText(m, petsByUid),
+        }));
+      return deepFreeze(matched);
     },
+
+    hasMemoryKind(petUid, kind, filter = {}) {
+      return api.queryMemories(petUid, { ...filter, kind }).length > 0;
+    },
+
+    queryPersistentEvents(filter = {}) {
+      const g = getGameState();
+      return queryPersistentEvents(g?.sim?.events, filter);
+    },
+
     getPersonalityProfile(petUid) {
       const g = getGameState();
       const pet = g?.pets?.find((p) => p.uid === Number(petUid));
       const rec = g?.sim?.pets?.[String(petUid)];
       if (!pet || !rec) return null;
-      return {
+      return deepFreeze(deepClone({
         raw: { ...rec.personality },
         summary: derivePersonalitySummary(rec.personality, pet.id),
-      };
+      }));
     },
+
+    getPetSnapshot(petUid) {
+      const g = getGameState();
+      const pet = g?.pets?.find((p) => p.uid === Number(petUid));
+      const rec = g?.sim?.pets?.[String(petUid)];
+      if (!pet || !rec) return null;
+      const sp = species[pet.id];
+      const liveAgent = (getAgents?.() || []).find((a) => a.uid === pet.uid) || null;
+      const petsByUid = new Map((g.pets || []).map((p) => [p.uid, p]));
+      const graph = resolveGraph();
+      const relations = graph
+        ? graph.getRelationsFor(pet.uid, petsByUid).map((r) => ({
+            otherUid: r.otherUid,
+            otherName: petsByUid.get(r.otherUid)?.name || '',
+            label: r.label,
+            affinity: r.edge.affinity,
+            trust: r.edge.trust,
+            comfort: r.edge.comfort ?? 0,
+            playSynergy: r.edge.playSynergy ?? 0,
+            sharedTrips: r.edge.sharedTrips,
+          }))
+        : [];
+
+      const snapshot = {
+        uid: pet.uid,
+        speciesId: pet.id,
+        speciesName: sp?.name || pet.id,
+        name: pet.name,
+        attr: sp?.attr || '',
+        skill: sp?.skill || '',
+        formal: {
+          bond: pet.bond,
+          xp: pet.xp,
+          fatigue: pet.fatigue,
+          trips: pet.trips,
+          history: Array.isArray(pet.history) ? pet.history.slice() : [],
+          inParty: Array.isArray(g.party) ? g.party.includes(pet.uid) : false,
+        },
+        simulation: {
+          awakenedDay: rec.awakenedDay,
+          origin: rec.origin,
+          personality: { ...rec.personality },
+          personalitySummary: derivePersonalitySummary(rec.personality, pet.id),
+          needs: { ...rec.needs },
+          emotion: liveAgent?.emotion ? { ...liveAgent.emotion } : null,
+          currentAction: liveAgent?.currentAction?.type || null,
+          favorites: deriveFavorites(rec.experience, LAB_OBJECT_NAMES, ACTION_LABELS),
+          experience: deepClone(rec.experience),
+          importantMemories: (rec.memory?.important || []).map((m) => ({ ...deepClone(m), text: formatMemoryText(m, petsByUid) })),
+          recentMemories: (rec.memory?.recent || []).map((m) => ({ ...deepClone(m), text: formatMemoryText(m, petsByUid) })),
+          relations,
+          labStatus: getLabStatus ? getLabStatus(pet.uid) : null,
+        },
+      };
+      return deepFreeze(deepClone(snapshot));
+    },
+
     getRegionEcology(areaId) {
       const g = getGameState();
       const eco = g?.sim?.ecology?.[areaId];
       if (!eco) return null;
-      return {
-        state: { ...eco },
+      return deepFreeze(deepClone({
+        state: { ...eco, observedSkillInteractions: [...(eco.observedSkillInteractions || [])] },
         description: describeRegionEcology(eco, (g.tick || 0) % 3),
-      };
+      }));
     },
+
+    /**
+     * Complete region snapshot cleanly separating formal progression from simulation ecology.
+     * Masks unrevealed deep simulation details for locked regions.
+     */
+    getRegionSnapshot(areaId) {
+      const g = getGameState();
+      const area = areas[areaId];
+      const eco = g?.sim?.ecology?.[areaId];
+      if (!g || !area || !eco) return null;
+      const restored = Array.isArray(g.done) && g.done.includes(areaId);
+      const unlocked = areaId === 0 || (Array.isArray(g.done) && g.done.includes(areaId - 1));
+
+      return deepFreeze(deepClone({
+        areaId,
+        name: area.name,
+        formal: {
+          unlocked,
+          restored,
+          recordsCount: g.regions?.[areaId]?.records?.length || 0,
+          toysFoundCount: g.regions?.[areaId]?.toys?.length || 0,
+          wildObservedCount: g.regions?.[areaId]?.wild?.length || 0,
+        },
+        simulation: unlocked
+          ? {
+              ecology: { ...eco, observedSkillInteractions: [...(eco.observedSkillInteractions || [])] },
+              description: describeRegionEcology(eco, (g.tick || 0) % 3),
+              observedSkillInteractions: [...(eco.observedSkillInteractions || [])],
+            }
+          : {
+              locked: true,
+              ecology: null,
+              description: null,
+              observedSkillInteractions: [],
+            },
+      }));
+    },
+
     getActivePhenomena() {
-      return getPhenomenaManager()?.getActive().map((p) => ({
-        id: p.id, defId: p.defId, name: p.name, scope: p.scope, areaId: p.areaId,
+      const list = getPhenomenaManager()?.getActive().map((p) => ({
+        id: p.id,
+        defId: p.defId,
+        name: p.name,
+        scope: p.scope,
+        areaId: p.areaId,
+        initiatorUid: p.initiatorUid ?? null,
         participants: [...p.participants],
+        participantRoles: Array.isArray(p.participantRoles) ? deepClone(p.participantRoles) : [],
+        skills: Array.isArray(p.skills) ? p.skills.slice() : [],
+        chainId: p.chainId || null,
+        causeEventId: p.causeEventId || null,
       })) || [];
+      return deepFreeze(deepClone(list));
     },
+
     getRecentStructuredEvents(limit = 20) {
-      return getEventBus()?.getHistory(limit) || [];
+      return getEventBus()?.getHistory(limit) || deepFreeze([]);
+    },
+
+    /**
+     * Reusable read-only Story Condition Evaluator.
+     * Supports trait thresholds, relationship thresholds/labels, memory queries,
+     * region restoration, skill-region observations, persistent event checks,
+     * consumed-event duplicate-fire guards, and boolean combinators (allOf / anyOf / not).
+     */
+    evaluateStoryCondition(spec, context = {}) {
+      if (!spec || typeof spec !== 'object') return false;
+      const g = getGameState();
+      if (!g?.sim) return false;
+
+      // Combinators
+      if (Array.isArray(spec.allOf)) {
+        return spec.allOf.every((sub) => api.evaluateStoryCondition(sub, context));
+      }
+      if (Array.isArray(spec.anyOf)) {
+        return spec.anyOf.some((sub) => api.evaluateStoryCondition(sub, context));
+      }
+      if (spec.not) {
+        return !api.evaluateStoryCondition(spec.not, context);
+      }
+
+      const consumed = new Set(Array.isArray(context?.consumedEventIds) ? context.consumedEventIds : []);
+      if (spec.storyEventId && consumed.has(spec.storyEventId)) {
+        return false;
+      }
+
+      // Check pet species / trait condition
+      if (spec.petUid !== undefined) {
+        const snap = api.getPetSnapshot(spec.petUid);
+        if (!snap) return false;
+        if (spec.speciesId !== undefined && snap.speciesId !== spec.speciesId) return false;
+        if (spec.skill !== undefined && snap.skill !== spec.skill) return false;
+        if (spec.minTrait && typeof spec.minTrait === 'object') {
+          for (const [tk, minV] of Object.entries(spec.minTrait)) {
+            if ((snap.simulation.personality[tk] ?? 0) < minV) return false;
+          }
+        }
+        if (spec.hasMemory && !api.hasMemoryKind(spec.petUid, spec.hasMemory.kind, spec.hasMemory)) {
+          return false;
+        }
+      }
+
+      // Check relationship condition
+      if (spec.relationship && typeof spec.relationship === 'object') {
+        const rel = api.getRelationship(spec.relationship.uidA, spec.relationship.uidB);
+        if (!rel) return false;
+        if (spec.relationship.minAffinity !== undefined && rel.affinity < spec.relationship.minAffinity) return false;
+        if (spec.relationship.minTrust !== undefined && rel.trust < spec.relationship.minTrust) return false;
+        if (spec.relationship.minComfort !== undefined && rel.comfort < spec.relationship.minComfort) return false;
+        if (spec.relationship.minSharedTrips !== undefined && rel.sharedTrips < spec.relationship.minSharedTrips) return false;
+        if (spec.relationship.label !== undefined) {
+          const allowed = Array.isArray(spec.relationship.label) ? spec.relationship.label : [spec.relationship.label];
+          if (!allowed.includes(rel.label)) return false;
+        }
+      }
+
+      // Check formal region restoration & skill observation
+      if (spec.areaRestored !== undefined) {
+        if (!Array.isArray(g.done) || !g.done.includes(spec.areaRestored)) return false;
+      }
+      if (spec.regionSkillObserved && typeof spec.regionSkillObserved === 'object') {
+        const { areaId, reactionId } = spec.regionSkillObserved;
+        const eco = g.sim.ecology?.[areaId];
+        if (!eco || !Array.isArray(eco.observedSkillInteractions)) return false;
+        if (reactionId && !eco.observedSkillInteractions.includes(reactionId)) return false;
+        if (!reactionId && eco.observedSkillInteractions.length === 0) return false;
+      }
+
+      // Check persistent event query (with optional unconsumed filter)
+      if (spec.persistentEvent && typeof spec.persistentEvent === 'object') {
+        const matches = api.queryPersistentEvents(spec.persistentEvent);
+        const filtered = spec.requireUnconsumedEvent
+          ? matches.filter((ev) => !consumed.has(ev.eventId))
+          : matches;
+        const minCount = Number.isInteger(spec.persistentEvent.minCount) ? spec.persistentEvent.minCount : 1;
+        if (filtered.length < minCount) return false;
+      }
+
+      return true;
     },
   };
+
+  return Object.freeze(api);
 }

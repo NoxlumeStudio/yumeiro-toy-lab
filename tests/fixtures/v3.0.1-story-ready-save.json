@@ -1,0 +1,1801 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 2,
+  "serial": 7,
+  "pets": [
+    {
+      "uid": 2,
+      "id": "pors",
+      "name": "ポルル",
+      "bond": 2,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": [
+        "por"
+      ]
+    },
+    {
+      "uid": 3,
+      "id": "pap",
+      "name": "パピュロン",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 4,
+      "id": "mel",
+      "name": "メロロ",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 5,
+      "id": "cot",
+      "name": "コットンラビ",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 6,
+      "id": "lun",
+      "name": "ルナリエ",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 7,
+      "id": "fusea",
+      "name": "テスト融合体",
+      "bond": 20,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    2,
+    3,
+    4
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 2,
+    "thread": 2,
+    "dust": 1,
+    "silver": 1,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 2,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por",
+      "pap",
+      "mel",
+      "cot",
+      "lun"
+    ],
+    "toys": [
+      "rabbit"
+    ],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [
+      "por"
+    ],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": []
+  },
+  "claimed": [],
+  "done": [
+    0
+  ],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 2,
+    "seed": 5555,
+    "pets": {
+      "2": {
+        "personality": {
+          "curiosity": 0.861,
+          "sociability": 0.552,
+          "activity": 0.571,
+          "caution": 0.564,
+          "affection": 0.641,
+          "focus": 0.504,
+          "sensitivity": 0.728,
+          "independence": 0.448
+        },
+        "needs": {
+          "rest": 56.9,
+          "play": 64.5,
+          "social": 79.3,
+          "affection": 73.2,
+          "explore": 72.1,
+          "magic": 81.2,
+          "comfort": 76.6
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "awaken",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "happy",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_4ab_1",
+              "role": "initiator",
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "first_area",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": "pollen_glimmer",
+              "extra": "木漏れ日の砂糖灯り",
+              "eventId": "pe_4ab_11",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bear",
+              "eventId": "pe_4ab_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": "pollen_glimmer",
+              "extra": "木漏れ日の砂糖灯り",
+              "eventId": "pe_4ab_11",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_4ab_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "contest_win",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "0",
+              "eventId": "pe_4ab_14",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "evolve",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "pors",
+              "eventId": "pe_4ab_15",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {
+            "0": 1
+          },
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": 1,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.503,
+          "sociability": 0.85,
+          "activity": 0.95,
+          "caution": 0.403,
+          "affection": 0.648,
+          "focus": 0.467,
+          "sensitivity": 0.479,
+          "independence": 0.513
+        },
+        "needs": {
+          "rest": 71.9,
+          "play": 72.9,
+          "social": 71.7,
+          "affection": 61.8,
+          "explore": 82.1,
+          "magic": 77.6,
+          "comfort": 63
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "first_area",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bear",
+              "eventId": "pe_4ab_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_4ab_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 7,
+              "otherName": "テスト融合体",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "夢融合の誕生光",
+              "eventId": "pe_4ab_16",
+              "role": "donor",
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {
+            "0": 1
+          },
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "4": {
+        "personality": {
+          "curiosity": 0.47,
+          "sociability": 0.729,
+          "activity": 0.353,
+          "caution": 0.38,
+          "affection": 0.626,
+          "focus": 0.439,
+          "sensitivity": 0.95,
+          "independence": 0.641
+        },
+        "needs": {
+          "rest": 62.1,
+          "play": 55.8,
+          "social": 57.2,
+          "affection": 56.3,
+          "explore": 59.5,
+          "magic": 63.6,
+          "comfort": 54
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "first_area",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": null,
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bear",
+              "eventId": "pe_4ab_12",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "area_restored",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "",
+              "eventId": "pe_4ab_13",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "phenomenon",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "happy",
+              "otherUid": 7,
+              "otherName": "テスト融合体",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "夢融合の誕生光",
+              "eventId": "pe_4ab_16",
+              "role": "donor",
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {
+            "0": 1
+          },
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "5": {
+        "personality": {
+          "curiosity": 0.679,
+          "sociability": 0.552,
+          "activity": 0.426,
+          "caution": 0.74,
+          "affection": 0.64,
+          "focus": 0.657,
+          "sensitivity": 0.614,
+          "independence": 0.449
+        },
+        "needs": {
+          "rest": 79.8,
+          "play": 80.5,
+          "social": 73.5,
+          "affection": 56.6,
+          "explore": 58.5,
+          "magic": 68.7,
+          "comfort": 60.6
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "6": {
+        "personality": {
+          "curiosity": 0.607,
+          "sociability": 0.425,
+          "activity": 0.262,
+          "caution": 0.723,
+          "affection": 0.67,
+          "focus": 0.533,
+          "sensitivity": 0.855,
+          "independence": 0.501
+        },
+        "needs": {
+          "rest": 69.2,
+          "play": 63.5,
+          "social": 67.8,
+          "affection": 64.6,
+          "explore": 58.4,
+          "magic": 69.9,
+          "comfort": 71.1
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "7": {
+        "personality": {
+          "curiosity": 0.766,
+          "sociability": 0.389,
+          "activity": 0.558,
+          "caution": 0.488,
+          "affection": 0.575,
+          "focus": 0.589,
+          "sensitivity": 0.764,
+          "independence": 0.492
+        },
+        "needs": {
+          "rest": 52.7,
+          "play": 84,
+          "social": 73,
+          "affection": 56.4,
+          "explore": 72.7,
+          "magic": 73.9,
+          "comfort": 58.3
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "fusion_birth",
+              "day": 1,
+              "phase": 0,
+              "importance": 5,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": null,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "パピュロンとメロロ",
+              "eventId": "pe_4ab_16",
+              "role": "child",
+              "skill": null,
+              "tags": []
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": 1,
+        "origin": "fusion"
+      }
+    },
+    "social": {
+      "2:5": {
+        "a": 2,
+        "b": 5,
+        "affinity": 9.9,
+        "trust": 7.7,
+        "comfort": 8.7,
+        "playSynergy": 5.3,
+        "interactions": 4,
+        "sharedPlay": 0,
+        "sharedRest": 0,
+        "sharedTrips": 0,
+        "sharedPhenomena": 2,
+        "sharedObserve": 1,
+        "compatibility": 0.76,
+        "lastTick": 0,
+        "lastKind": "greet",
+        "recentKinds": [
+          "phenomenon",
+          "observe",
+          "phenomenon",
+          "greet"
+        ],
+        "biasAtoB": 1.4,
+        "biasBtoA": 0,
+        "label": "仲良くなりかけ"
+      },
+      "2:3": {
+        "a": 2,
+        "b": 3,
+        "affinity": 6.5,
+        "trust": 5.4,
+        "comfort": 5.3,
+        "playSynergy": 4.2,
+        "interactions": 1,
+        "sharedPlay": 0,
+        "sharedRest": 0,
+        "sharedTrips": 0,
+        "sharedPhenomena": 1,
+        "sharedObserve": 0,
+        "compatibility": 0.69,
+        "lastTick": 0,
+        "lastKind": "phenomenon",
+        "recentKinds": [
+          "phenomenon"
+        ],
+        "biasAtoB": 0.4,
+        "biasBtoA": 0,
+        "label": "顔なじみ"
+      },
+      "2:4": {
+        "a": 2,
+        "b": 4,
+        "affinity": 10,
+        "trust": 8,
+        "comfort": 8.9,
+        "playSynergy": 5.5,
+        "interactions": 4,
+        "sharedPlay": 0,
+        "sharedRest": 0,
+        "sharedTrips": 0,
+        "sharedPhenomena": 2,
+        "sharedObserve": 1,
+        "compatibility": 0.83,
+        "lastTick": 0,
+        "lastKind": "observe",
+        "recentKinds": [
+          "phenomenon",
+          "greet",
+          "phenomenon",
+          "observe"
+        ],
+        "biasAtoB": 0.6,
+        "biasBtoA": 0.8,
+        "label": "仲良くなりかけ"
+      },
+      "4:5": {
+        "a": 4,
+        "b": 5,
+        "affinity": 10.7,
+        "trust": 7.3,
+        "comfort": 7.6,
+        "playSynergy": 9.8,
+        "interactions": 3,
+        "sharedPlay": 2,
+        "sharedRest": 0,
+        "sharedTrips": 0,
+        "sharedPhenomena": 0,
+        "sharedObserve": 1,
+        "compatibility": 0.74,
+        "lastTick": 0,
+        "lastKind": "play",
+        "recentKinds": [
+          "play",
+          "observe",
+          "play"
+        ],
+        "biasAtoB": 1,
+        "biasBtoA": 0,
+        "label": "仲良くなりかけ"
+      },
+      "5:6": {
+        "a": 5,
+        "b": 6,
+        "affinity": 9.2,
+        "trust": 9.3,
+        "comfort": 11.2,
+        "playSynergy": 4.8,
+        "interactions": 3,
+        "sharedPlay": 0,
+        "sharedRest": 1,
+        "sharedTrips": 0,
+        "sharedPhenomena": 0,
+        "sharedObserve": 2,
+        "compatibility": 0.75,
+        "lastTick": 0,
+        "lastKind": "observe",
+        "recentKinds": [
+          "observe",
+          "rest",
+          "observe"
+        ],
+        "biasAtoB": 0.4,
+        "biasBtoA": 0.6,
+        "label": "仲良くなりかけ"
+      },
+      "3:5": {
+        "a": 3,
+        "b": 5,
+        "affinity": 12.9,
+        "trust": 10.3,
+        "comfort": 12.3,
+        "playSynergy": 9,
+        "interactions": 4,
+        "sharedPlay": 1,
+        "sharedRest": 1,
+        "sharedTrips": 0,
+        "sharedPhenomena": 0,
+        "sharedObserve": 1,
+        "compatibility": 0.81,
+        "lastTick": 0,
+        "lastKind": "rest",
+        "recentKinds": [
+          "greet",
+          "play",
+          "observe",
+          "rest"
+        ],
+        "biasAtoB": 1.2,
+        "biasBtoA": 0.4,
+        "label": "仲良くなりかけ"
+      },
+      "2:6": {
+        "a": 2,
+        "b": 6,
+        "affinity": 7.4,
+        "trust": 6.3,
+        "comfort": 6,
+        "playSynergy": 4.8,
+        "interactions": 1,
+        "sharedPlay": 0,
+        "sharedRest": 0,
+        "sharedTrips": 0,
+        "sharedPhenomena": 1,
+        "sharedObserve": 0,
+        "compatibility": 0.84,
+        "lastTick": 0,
+        "lastKind": "phenomenon",
+        "recentKinds": [
+          "phenomenon"
+        ],
+        "biasAtoB": 0.4,
+        "biasBtoA": 0,
+        "label": "顔なじみ"
+      }
+    },
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 82,
+        "magicActivity": 77.1,
+        "envStability": 85.8,
+        "resourceVitality": 83.4,
+        "wildlifeActivity": 83.6,
+        "phenomenonTendency": 78.4,
+        "signature": 92.2,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 1,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": [
+          "forest_glow"
+        ]
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 50.1,
+        "magicActivity": 50.2,
+        "envStability": 42.1,
+        "resourceVitality": 47.8,
+        "wildlifeActivity": 51.1,
+        "phenomenonTendency": 49.9,
+        "signature": 36.5,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 43.5,
+        "magicActivity": 48.9,
+        "envStability": 45.8,
+        "resourceVitality": 46.2,
+        "wildlifeActivity": 43.5,
+        "phenomenonTendency": 52.5,
+        "signature": 38.5,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 47.1,
+        "magicActivity": 46.8,
+        "envStability": 46.9,
+        "resourceVitality": 50.5,
+        "wildlifeActivity": 49.8,
+        "phenomenonTendency": 48.3,
+        "signature": 36.7,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 48.5,
+        "magicActivity": 46.2,
+        "envStability": 44.4,
+        "resourceVitality": 46,
+        "wildlifeActivity": 42,
+        "phenomenonTendency": 53.8,
+        "signature": 32.2,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 42.1,
+        "magicActivity": 46.4,
+        "envStability": 39,
+        "resourceVitality": 44.2,
+        "wildlifeActivity": 41.6,
+        "phenomenonTendency": 50.3,
+        "signature": 28.7,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      }
+    ],
+    "events": {
+      "seq": 16,
+      "items": [
+        {
+          "eventId": "pe_4ab_1",
+          "type": "pet:awakened",
+          "day": 1,
+          "phase": 0,
+          "simTime": 0,
+          "scope": "formal",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "speciesId": "por",
+            "speciesName": "ポルル"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "awaken",
+            "por",
+            "uk:awaken:2"
+          ],
+          "summary": "ポルル（ポルル）が魔法研究台で目覚めた"
+        },
+        {
+          "eventId": "pe_4ab_2",
+          "type": "phenomenon:lab",
+          "day": 1,
+          "phase": 0,
+          "simTime": 2,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": "workbench",
+          "phenomenonId": "lab_crystal_glow",
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "observer"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "observer"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": "ch_7",
+          "outcome": {
+            "phenomenonName": "宝石のやさしい光輪",
+            "triggerAction": "inspect_object",
+            "groupSize": 4
+          },
+          "importance": 4,
+          "tags": [
+            "phenomenon",
+            "lab",
+            "lab_crystal_glow"
+          ],
+          "summary": "ポルルたちの気配が共鳴し、工房で「宝石のやさしい光輪」がきらめいた"
+        },
+        {
+          "eventId": "pe_4ab_3",
+          "type": "social:first_meeting",
+          "day": 1,
+          "phase": 0,
+          "simTime": 25,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "歌唱",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_250_4_5",
+          "outcome": {
+            "kind": "play",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:4:5"
+          ],
+          "summary": "メロロとコットンラビが工房で初めて心を通わせた"
+        },
+        {
+          "eventId": "pe_4ab_4",
+          "type": "social:first_meeting",
+          "day": 1,
+          "phase": 0,
+          "simTime": 36,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 6,
+          "participants": [
+            {
+              "uid": 6,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "夢占い",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_360_6_5",
+          "outcome": {
+            "kind": "observe",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:5:6"
+          ],
+          "summary": "ルナリエとコットンラビが工房で初めて心を通わせた"
+        },
+        {
+          "eventId": "pe_4ab_5",
+          "type": "social:first_meeting",
+          "day": 1,
+          "phase": 0,
+          "simTime": 81.3,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 3,
+          "participants": [
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "飛行",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_813_3_5",
+          "outcome": {
+            "kind": "greet",
+            "label": "顔なじみ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 5,
+          "tags": [
+            "social",
+            "first_meeting",
+            "uk:first_meet:3:5"
+          ],
+          "summary": "パピュロンとコットンラビが工房で初めて心を通わせた"
+        },
+        {
+          "eventId": "pe_4ab_6",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 0,
+          "simTime": 104.3,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 5,
+          "participants": [
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "initiator"
+            },
+            {
+              "uid": 6,
+              "speciesId": "lun",
+              "name": "ルナリエ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "嗅覚",
+            "夢占い"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_1043_5_6",
+          "outcome": {
+            "kind": "rest",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:5:6:仲良くなりかけ"
+          ],
+          "summary": "コットンラビとルナリエの関係が「仲良くなりかけ」に深まった"
+        },
+        {
+          "eventId": "pe_4ab_7",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 0,
+          "simTime": 113,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "歌唱",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_1130_4_5",
+          "outcome": {
+            "kind": "observe",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:4:5:仲良くなりかけ"
+          ],
+          "summary": "メロロとコットンラビの関係が「仲良くなりかけ」に深まった"
+        },
+        {
+          "eventId": "pe_4ab_8",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 0,
+          "simTime": 134.5,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 3,
+          "participants": [
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "飛行",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_1345_3_5",
+          "outcome": {
+            "kind": "play",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:3:5:仲良くなりかけ"
+          ],
+          "summary": "パピュロンとコットンラビの関係が「仲良くなりかけ」に深まった"
+        },
+        {
+          "eventId": "pe_4ab_9",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 0,
+          "simTime": 138.8,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 4,
+          "participants": [
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "initiator"
+            },
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "歌唱",
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_1388_4_2",
+          "outcome": {
+            "kind": "greet",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:2:4:仲良くなりかけ"
+          ],
+          "summary": "メロロとポルルの関係が「仲良くなりかけ」に深まった"
+        },
+        {
+          "eventId": "pe_4ab_10",
+          "type": "social:milestone",
+          "day": 1,
+          "phase": 0,
+          "simTime": 145.3,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 5,
+              "speciesId": "cot",
+              "name": "コットンラビ",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "発光",
+            "嗅覚"
+          ],
+          "causeEventId": null,
+          "chainId": "socch_1453_2_5",
+          "outcome": {
+            "kind": "observe",
+            "label": "仲良くなりかけ",
+            "prevLabel": "顔なじみ"
+          },
+          "importance": 4,
+          "tags": [
+            "social",
+            "milestone",
+            "仲良くなりかけ",
+            "uk:soc_lbl:2:5:仲良くなりかけ"
+          ],
+          "summary": "ポルルとコットンラビの関係が「仲良くなりかけ」に深まった"
+        },
+        {
+          "eventId": "pe_4ab_11",
+          "type": "region:skill_reaction",
+          "day": 1,
+          "phase": 0,
+          "simTime": 200,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": "pollen_glimmer",
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "observer"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "observer"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": "regsk_0_forest_glow_1_0",
+          "outcome": {
+            "reactionId": "forest_glow",
+            "label": "木漏れ日の砂糖灯り",
+            "isSynergy": false,
+            "deltas": {
+              "signature": 2.2,
+              "magicActivity": 1.7,
+              "phenomenonTendency": 1.7
+            }
+          },
+          "importance": 4,
+          "tags": [
+            "region_skill",
+            "area:0",
+            "forest_glow",
+            "uk:regsk:0:forest_glow"
+          ],
+          "summary": "ポルルの発光が響き、木陰の砂糖花が淡い光に応えてほころび、金色の花粉がふわりと舞った。"
+        },
+        {
+          "eventId": "pe_4ab_12",
+          "type": "expedition:toy_found",
+          "day": 1,
+          "phase": 0,
+          "simTime": 200,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "飛行",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "toyId": "bear",
+            "toyName": "ハートのくま"
+          },
+          "importance": 4,
+          "tags": [
+            "toy_found",
+            "bear",
+            "area:0"
+          ],
+          "summary": "こんぺいとうの森で眠った玩具「ハートのくま」を見つけた"
+        },
+        {
+          "eventId": "pe_4ab_13",
+          "type": "region:restored",
+          "day": 1,
+          "phase": 0,
+          "simTime": 200,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "飛行",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "areaId": 0,
+            "areaName": "こんぺいとうの森"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "restored",
+            "area:0",
+            "uk:restored:0"
+          ],
+          "summary": "こんぺいとうの森の環境修復を完了し、夢の光を取り戻した"
+        },
+        {
+          "eventId": "pe_4ab_14",
+          "type": "contest:won",
+          "day": 1,
+          "phase": 0,
+          "simTime": 200,
+          "scope": "formal",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "contestIndex": 0,
+            "contestName": "リボンの舞踏会",
+            "score": 88
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "contest_win"
+          ],
+          "summary": "ポルルが「リボンの舞踏会」で入賞した"
+        },
+        {
+          "eventId": "pe_4ab_15",
+          "type": "pet:evolved",
+          "day": 1,
+          "phase": 0,
+          "simTime": 0,
+          "scope": "formal",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "pors",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "newSpeciesId": "pors",
+            "newSpeciesName": "ポルラステラ"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "evolve",
+            "pors",
+            "uk:evolve:2:pors"
+          ],
+          "summary": "ポルルがポルラステラへと進化した"
+        },
+        {
+          "eventId": "pe_4ab_16",
+          "type": "pet:fused",
+          "day": 1,
+          "phase": 0,
+          "simTime": 0,
+          "scope": "formal",
+          "areaId": null,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 7,
+          "participants": [
+            {
+              "uid": 7,
+              "speciesId": "fusea",
+              "name": "テスト融合体",
+              "role": "child"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "donor"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "donor"
+            }
+          ],
+          "skills": [
+            "魔法操作",
+            "飛行",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "chainId": null,
+          "outcome": {
+            "childSpeciesId": "fusea",
+            "donorNames": [
+              "パピュロン",
+              "メロロ"
+            ]
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "fusion",
+            "fusea",
+            "uk:fusion:7"
+          ],
+          "summary": "パピュロンとメロロの夢が響き合い、テスト融合体が誕生した"
+        }
+      ]
+    },
+    "rotation": {
+      "pinnedUids": [],
+      "lastShownAt": {
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 4,
+        "6": 5
+      },
+      "showCounts": {
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "turnSeq": 5
+    },
+    "migratedFromV2": true
+  }
+}

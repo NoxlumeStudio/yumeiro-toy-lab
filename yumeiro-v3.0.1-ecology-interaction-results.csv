@@ -1,0 +1,13 @@
+area_id,area_name,case_type,party_skills,leader_skill,reactions_count,synergies_count,dream_energy_before,dream_energy_after,magic_before,magic_after,signature_label,signature_before,signature_after,wildlife_species_variants_12seeds,ver21_loot_unchanged
+0,こんぺいとうの森,non_leader_order_invariance,"怪力+嗅覚",怪力,1,0,46,46,42,42,砂糖花の開花度,42,43.8,4,TRUE
+0,こんぺいとうの森,multi_skill_synergy,"嗅覚+発光",嗅覚,1,1,46,47.9,42,42,砂糖花の開花度,42,45.1,4,TRUE
+1,マシュマロ雲海,non_leader_order_invariance,"水泳+飛行",水泳,1,0,44,44,46,46,虹の輝き,34,36.8,3,TRUE
+1,マシュマロ雲海,multi_skill_synergy,"飛行+発光",飛行,1,1,44,44,46,48.1,虹の輝き,34,37.7,3,TRUE
+2,ジュエルクリスタル洞窟,non_leader_order_invariance,"嗅覚+魔法操作",嗅覚,1,0,42,43.4,50,51.9,結晶の共鳴度,38,39.9,4,TRUE
+2,ジュエルクリスタル洞窟,multi_skill_synergy,"発光+魔法操作",発光,1,1,42,42,50,52.1,結晶の共鳴度,38,41.2,4,TRUE
+3,人魚のソーダ湖,non_leader_order_invariance,"怪力+水泳",怪力,1,0,46,46,48,48,歌う貝殻の響き,36,38.4,4,TRUE
+3,人魚のソーダ湖,multi_skill_synergy,"水泳+歌唱",水泳,1,1,46,46,48,48,歌う貝殻の響き,36,39.2,4,TRUE
+4,月うさぎの花園,non_leader_order_invariance,"水泳+夢占い",水泳,1,0,48,49.8,52,52,月光花の開花度,36,38.6,4,TRUE
+4,月うさぎの花園,multi_skill_synergy,"夢占い+発光",夢占い,1,1,48,50.3,52,52,月光花の開花度,36,39.4,4,TRUE
+5,忘れられた夢の遊園地,non_leader_order_invariance,"飛行+魔法操作",飛行,1,0,38,38,46,47.9,夢の灯りと循環,28,30.9,3,TRUE
+5,忘れられた夢の遊園地,multi_skill_synergy,"魔法操作+歌唱",魔法操作,1,1,38,40.8,46,46,夢の灯りと循環,28,32,3,TRUE

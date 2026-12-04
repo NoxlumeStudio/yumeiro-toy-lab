@@ -1,12 +1,21 @@
 /* ==========================================================================
-   YUMEIRO TOY LAB Ver.3.0 — Utility AI & Finite State Machine
-   12-factor Utility evaluator + coherent 10-state FSM with safe interruption.
+   YUMEIRO TOY LAB Ver.3.0.1 — Utility AI & Finite State Machine
+   Fixes YTL-005 (individual episodic memory recall influencing Utility AI
+   independently from aggregated experience) and prevents social_play monotony.
+   Links social milestones & first meetings to Persistent Event Ledger (YTL-004).
    ========================================================================== */
 
 import { species } from '../data.mjs';
 import { UTILITY_WEIGHTS, STAGE_LOGICAL } from './simulation-config.mjs';
 import { needUrgency, satisfyNeeds, setEmotionImpulse, deriveEmotion } from './agent-needs.mjs';
-import { experienceBias, addExperience, recordMemory } from './agent-memory.mjs';
+import {
+  experienceBias,
+  recallContextualMemory,
+  formatMemoryCue,
+  addExperience,
+  recordMemory,
+} from './agent-memory.mjs';
+import { recordPersistentEvent } from './simulation-events.mjs';
 import {
   LAB_OBJECT_MAP,
   dist,
@@ -60,21 +69,21 @@ export const ACTION_LABELS = {
 const ACTION_NEED_MAP = {
   idle: { comfort: 4, rest: 4 },
   look_around: { explore: 6 },
-  wander: { explore: 12, play: 6 },
+  wander: { explore: 14, play: 8 },
   sit: { rest: 14, comfort: 12 },
   rest: { rest: 24, comfort: 18 },
   sleep: { rest: 38, comfort: 22 },
-  inspect_object: { explore: 20, magic: 8 },
-  explore_spot: { explore: 18, comfort: 10 },
-  observe_dome: { comfort: 16, magic: 10 },
-  play_toy: { play: 26, explore: 8 },
+  inspect_object: { explore: 22, magic: 10 },
+  explore_spot: { explore: 20, comfort: 12 },
+  observe_dome: { comfort: 18, magic: 12 },
+  play_toy: { play: 26, explore: 10 },
   hop: { play: 18 },
   approach_titi: { affection: 28, comfort: 18 },
   snuggle: { affection: 24, comfort: 22 },
-  social_greet: { social: 22, comfort: 10 },
-  social_play: { social: 26, play: 24 },
-  co_rest: { social: 18, rest: 22, comfort: 22 },
-  observe_friend: { social: 12, explore: 10 },
+  social_greet: { social: 22, comfort: 14 },
+  social_play: { social: 19, play: 18 },
+  co_rest: { social: 18, rest: 24, comfort: 24 },
+  observe_friend: { social: 15, explore: 16 },
   watch_phenomenon: { magic: 24, explore: 16, comfort: 12 },
   skill_glow: { magic: 22, explore: 10 },
   skill_fly: { play: 20, magic: 14 },
@@ -100,10 +109,10 @@ const ACTION_TRAIT_FIT = {
   hop: (p) => p.activity * 0.8 + p.sociability * 0.2,
   approach_titi: (p) => p.affection * 0.75 + p.sociability * 0.25,
   snuggle: (p) => p.affection * 0.65 + p.caution * 0.35,
-  social_greet: (p) => p.sociability * 0.75 + (1 - p.independence) * 0.25,
-  social_play: (p) => p.sociability * 0.55 + p.activity * 0.45,
-  co_rest: (p) => p.sociability * 0.45 + (1 - p.activity) * 0.35 + p.affection * 0.2,
-  observe_friend: (p) => p.caution * 0.55 + p.curiosity * 0.45,
+  social_greet: (p) => p.sociability * 0.7 + (1 - p.independence) * 0.3,
+  social_play: (p) => p.sociability * 0.52 + p.activity * 0.48,
+  co_rest: (p) => p.sociability * 0.4 + (1 - p.activity) * 0.35 + p.affection * 0.25,
+  observe_friend: (p) => p.caution * 0.5 + p.curiosity * 0.5,
   watch_phenomenon: (p) => p.sensitivity * 0.6 + p.curiosity * 0.4,
   skill_glow: (p) => p.sensitivity * 0.6 + p.curiosity * 0.4,
   skill_fly: (p) => p.activity * 0.7 + p.independence * 0.3,
@@ -117,14 +126,16 @@ const ACTION_TRAIT_FIT = {
 
 /**
  * Generate all valid candidate actions for a workshop agent, score each using
- * the 12-factor Utility AI function, and pick via weighted top-K softmax.
+ * the Utility AI function (with distinct Experience Bias + Episodic Memory Recall),
+ * and pick via weighted top-K softmax.
  */
 export function evaluateCandidates(agent, ctx) {
-  const { allAgents, envManager, socialGraph, activePhenomena, phase, simTime, rng } = ctx;
+  const { envManager, socialGraph, phase, simTime, rng } = ctx;
   const p = agent.personality;
   const n = agent.needs;
   const sp = species[agent.speciesId];
   const candidates = [];
+  const recentTypes = Array.isArray(agent.recentActionTypes) ? agent.recentActionTypes : [];
 
   const onCooldown = (key) => (agent.cooldowns?.[key] || 0) > simTime;
 
@@ -132,26 +143,24 @@ export function evaluateCandidates(agent, ctx) {
     const needMap = cand.satisfies || ACTION_NEED_MAP[cand.type] || { comfort: 8 };
     // 1. Need satisfaction score
     let needScore = 0;
-    let totalGain = 0;
     for (const [nk, gain] of Object.entries(needMap)) {
       needScore += needUrgency(n, nk) * (gain / 26);
-      totalGain += gain;
     }
     needScore = Math.min(1.15, needScore / Math.max(1, Object.keys(needMap).length * 0.75));
 
     // 2. Personality suitability
-    const persScore = (ACTION_TRAIT_FIT[cand.type] ? ACTION_TRAIT_FIT[cand.type](p) : 0.5);
+    const persScore = ACTION_TRAIT_FIT[cand.type] ? ACTION_TRAIT_FIT[cand.type](p) : 0.5;
 
     // 3. Species skill aptitude
     let skillScore = 0.2;
     if (cand.type === agent.locomotion?.skillAction) skillScore = 0.95;
-    else if (cand.objectId && LAB_OBJECT_MAP[cand.objectId]?.preferredSkills?.includes(sp?.skill)) skillScore = 0.78;
+    else if (cand.objectId && LAB_OBJECT_MAP[cand.objectId]?.preferredSkills?.includes(sp?.skill)) skillScore = 0.8;
     else if (cand.type === 'watch_phenomenon' && (sp?.attr === '星' || sp?.attr === '夢')) skillScore = 0.75;
 
     // 4. Social relationship factor
     let socialScore = 0.15;
     if (cand.partnerUid) {
-      socialScore = 0.35 + socialGraph.affinityScore(agent.uid, cand.partnerUid) * 0.65;
+      socialScore = 0.3 + socialGraph.affinityScore(agent.uid, cand.partnerUid) * 0.6;
     } else if (cand.objectId === 'titi_spot') {
       socialScore = 0.35 + Math.min(0.65, (agent.petBond || 2) / 100 + p.affection * 0.35);
     }
@@ -160,30 +169,42 @@ export function evaluateCandidates(agent, ctx) {
     let envScore = 0.5;
     if (phase === 2 && (cand.type === 'sleep' || cand.type === 'rest' || cand.type === 'skill_glow' || cand.type === 'skill_divine')) {
       envScore = 0.92;
-    } else if (phase === 0 && (cand.type === 'wander' || cand.type === 'play_toy' || cand.type === 'explore_spot')) {
+    } else if (phase === 0 && (cand.type === 'wander' || cand.type === 'play_toy' || cand.type === 'explore_spot' || cand.type === 'inspect_object')) {
       envScore = 0.82;
     } else if (cand.phenomenonId) {
       envScore = 0.95;
     }
 
-    // 6. Memory & Experience bias (bounded)
-    let memBias = experienceBias(agent.experience, 'actions', cand.type) * 0.6;
-    if (cand.objectId) memBias += experienceBias(agent.experience, 'objects', cand.objectId);
-    if (cand.partnerUid) memBias += experienceBias(agent.experience, 'friends', String(cand.partnerUid));
-    if (cand.objectId === 'titi_spot') memBias += experienceBias(agent.experience, 'titi', 'titi');
-    memBias = Math.min(UTILITY_WEIGHTS.experienceCap, memBias);
+    // 6a. Aggregated Experience bias (bounded at experienceCap)
+    let expBias = experienceBias(agent.experience, 'actions', cand.type) * 0.55;
+    if (cand.objectId) expBias += experienceBias(agent.experience, 'objects', cand.objectId);
+    if (cand.partnerUid) expBias += experienceBias(agent.experience, 'friends', String(cand.partnerUid)) * 0.7;
+    if (cand.objectId === 'titi_spot') expBias += experienceBias(agent.experience, 'titi', 'titi');
+    expBias = Math.min(UTILITY_WEIGHTS.experienceCap, expBias);
+
+    // 6b. Individual Episodic Memory Recall bonus (YTL-005, completely distinct from experienceBias!)
+    const recall = recallContextualMemory(agent.memory, cand, {
+      simTime,
+      cooldowns: agent.memoryRecallCooldowns,
+      speciesSkill: sp?.skill || null,
+    });
+    const memRecallBias = recall.bonus;
 
     // 7. Distance penalty (gentle preference for reachable nearby targets)
     const d = cand.target ? dist(agent.x, agent.y, cand.target.x, cand.target.y) : 0;
-    const distScore = Math.max(0.15, 1 - d / 620);
+    const distScore = Math.max(0.22, 1 - d / 700);
 
-    // 8. Continuity / Hysteresis & Anti-repetition
+    // 8. Continuity / Hysteresis, Anti-repetition & Recent-action diversity damping
     let continuity = 0;
     if (agent.currentAction?.key === cand.key && agent.fsmState === FSM.INTERACTING) {
       continuity += UTILITY_WEIGHTS.continuityBonus;
     }
     if (agent.lastActionKey === cand.key) {
       continuity -= UTILITY_WEIGHTS.sameActionPenalty;
+    }
+    const recentRepeatCount = recentTypes.filter((t) => t === cand.type).length;
+    if (recentRepeatCount > 0) {
+      continuity -= Math.min(0.24, recentRepeatCount * UTILITY_WEIGHTS.recentActionDecay);
     }
 
     // 9. Small deterministic jitter
@@ -195,20 +216,25 @@ export function evaluateCandidates(agent, ctx) {
       skillScore * UTILITY_WEIGHTS.speciesSkill +
       socialScore * UTILITY_WEIGHTS.social +
       envScore * UTILITY_WEIGHTS.environment +
-      memBias +
+      expBias +
+      memRecallBias +
       distScore * UTILITY_WEIGHTS.distance +
       continuity +
       jitter;
 
     return {
       ...cand,
+      recalledMemory: recall.memory,
+      recalledMemoryKey: recall.recallKey,
+      recalledReason: recall.reason,
       score: Math.round(Math.max(0.01, total) * 1000) / 1000,
       breakdown: {
         need: Math.round(needScore * 100) / 100,
         pers: Math.round(persScore * 100) / 100,
         skill: Math.round(skillScore * 100) / 100,
         social: Math.round(socialScore * 100) / 100,
-        mem: Math.round(memBias * 100) / 100,
+        exp: Math.round(expBias * 1000) / 1000,
+        mem: Math.round(memRecallBias * 1000) / 1000,
       },
     };
   };
@@ -238,7 +264,7 @@ export function evaluateCandidates(agent, ctx) {
     durationSec: 5.2 + (1 - p.activity) * 3.0,
   });
 
-  if (n.rest < 56 || phase === 2) {
+  if (n.rest < 58 || phase === 2) {
     candidates.push({
       key: 'sleep',
       type: 'sleep',
@@ -264,14 +290,13 @@ export function evaluateCandidates(agent, ctx) {
     });
   }
 
-  // --- Environment Object Affordances (only available, perceived objects) ---
+  // --- Environment Object Affordances (all perceived available workshop objects) ---
   const perceivedObjs = agent.perception?.nearbyObjects || [];
   for (const entry of perceivedObjs) {
     const obj = entry.obj;
     if (!envManager.isAvailable(obj.id, agent.uid, simTime)) continue;
     if (onCooldown(`obj:${obj.id}`)) continue;
 
-    // Pick best matching action on this object for this species
     let chosenAct = obj.actions[0];
     if (skillAct && obj.actions.includes(skillAct)) {
       chosenAct = skillAct;
@@ -281,6 +306,8 @@ export function evaluateCandidates(agent, ctx) {
       chosenAct = 'rest';
     } else if (n.play < 55 && obj.actions.includes('play_toy')) {
       chosenAct = 'play_toy';
+    } else if (n.explore < 60 && obj.actions.includes('inspect_object')) {
+      chosenAct = 'inspect_object';
     }
 
     const spot = obj.spots[0] || { x: obj.x, y: obj.y };
@@ -294,14 +321,13 @@ export function evaluateCandidates(agent, ctx) {
     });
   }
 
-  // --- Multi-Agent Social Interactions (with free nearby companions) ---
+  // --- Multi-Agent Social Interactions (balanced mix of greet, play, co_rest, observe) ---
   if (!socialGraph.isBusy(agent.uid)) {
     const perceivedFriends = agent.perception?.nearbyAgents || [];
     for (const f of perceivedFriends.slice(0, 3)) {
       const other = f.agent;
       if (!other || socialGraph.isBusy(other.uid)) continue;
-      if (other.fsmState === FSM.SLEEPING) {
-        // Quietly observe or rest beside a sleeping friend instead of waking them
+      if (other.fsmState === FSM.SLEEPING || other.fsmState === FSM.RESTING || (n.rest < 66 && (other.needs?.rest ?? 70) < 72)) {
         if (!onCooldown(`co_rest:${other.uid}`)) {
           candidates.push({
             key: `co_rest:${other.uid}`,
@@ -311,7 +337,7 @@ export function evaluateCandidates(agent, ctx) {
             durationSec: 6.2 + p.focus * 2.2,
           });
         }
-        continue;
+        if (other.fsmState === FSM.SLEEPING) continue;
       }
 
       if (!onCooldown(`greet:${other.uid}`)) {
@@ -323,7 +349,7 @@ export function evaluateCandidates(agent, ctx) {
           durationSec: 5.0 + p.sociability * 2.0,
         });
       }
-      if (!onCooldown(`play:${other.uid}`) && (n.play < 74 || p.activity > 0.5)) {
+      if (!onCooldown(`play:${other.uid}`) && (n.play < 62 || (p.activity > 0.62 && n.social < 72))) {
         candidates.push({
           key: `play:${other.uid}`,
           type: 'social_play',
@@ -332,7 +358,7 @@ export function evaluateCandidates(agent, ctx) {
           durationSec: 5.8 + p.activity * 2.4,
         });
       }
-      if (!onCooldown(`obs:${other.uid}`) && p.caution > 0.45) {
+      if (!onCooldown(`obs:${other.uid}`) && (p.caution > 0.35 || p.curiosity > 0.55)) {
         candidates.push({
           key: `obs:${other.uid}`,
           type: 'observe_friend',
@@ -347,7 +373,7 @@ export function evaluateCandidates(agent, ctx) {
   // --- Active Magic Phenomena (Emergent Group Gathering) ---
   for (const ph of agent.perception?.nearbyPhenomena || []) {
     if (onCooldown(`phen:${ph.id}`)) continue;
-    const angle = ((agent.uid * 1.7) % (Math.PI * 2));
+    const angle = (agent.uid * 1.7) % (Math.PI * 2);
     const gx = ph.x + Math.cos(angle) * 52;
     const gy = ph.y + Math.sin(angle) * 20;
     candidates.push({
@@ -371,7 +397,7 @@ export function evaluateCandidates(agent, ctx) {
 }
 
 /**
- * Safely release all reservations and social sessions held by an agent (Section 11 & 32).
+ * Safely release all reservations and social sessions held by an agent.
  */
 export function releaseAgentBindings(agent, envManager, socialGraph, simTime) {
   if (agent.reservedObjectId) {
@@ -402,7 +428,7 @@ export function interruptAgent(agent, envManager, socialGraph, simTime, reason =
  * environment/social reservations BEFORE movement begins.
  */
 export function startAction(agent, action, ctx) {
-  const { envManager, socialGraph, allAgents, simTime } = ctx;
+  const { envManager, socialGraph, allAgents, simTime, petsByUid } = ctx;
   releaseAgentBindings(agent, envManager, socialGraph, simTime);
 
   if (!action) {
@@ -410,6 +436,19 @@ export function startAction(agent, action, ctx) {
     agent.fsmState = FSM.IDLE;
     agent.stateEnteredAt = simTime;
     return false;
+  }
+
+  // Record contextual memory recall cue & per-memory cooldown if this action was inspired by a memory (YTL-005)
+  if (action.recalledMemory && action.recalledMemoryKey) {
+    agent.memoryRecallCooldowns = agent.memoryRecallCooldowns || {};
+    agent.memoryRecallCooldowns[action.recalledMemoryKey] = simTime + UTILITY_WEIGHTS.memoryRecallCooldownSec;
+    agent.lastRecalledMemory = {
+      kind: action.recalledMemory.kind,
+      eventId: action.recalledMemory.eventId || null,
+      reason: action.recalledReason || '',
+      cueText: formatMemoryCue(action.recalledMemory, petsByUid || null),
+      at: simTime,
+    };
   }
 
   // Acquire object reservation
@@ -457,7 +496,6 @@ export function startAction(agent, action, ctx) {
     agent.socialSessionId = session.id;
     moveTarget = clampToWalkable(session.positions[agent.uid].x, session.positions[agent.uid].y, false);
 
-    // Invite partner cleanly if not sleeping
     if (partner.fsmState !== FSM.SLEEPING) {
       releaseAgentBindings(partner, envManager, socialGraph, simTime);
       partner.socialSessionId = session.id;
@@ -494,12 +532,10 @@ export function startAction(agent, action, ctx) {
  * Step a single agent's Finite State Machine and movement kinematics.
  */
 export function stepAgentFSM(agent, dtSec, ctx) {
-  const { allAgents, envManager, socialGraph, eventBus, gameState, simTime, petsByUid } = ctx;
+  const { allAgents, envManager, socialGraph, eventBus, simTime } = ctx;
   const act = agent.currentAction;
   const elapsedInState = simTime - (agent.stateEnteredAt || 0);
 
-  // Leader inside the central Glass Bell-Jar stays gracefully framed inside the dome,
-  // yet still reacts, expresses emotions, performs species skills, and greets nearby friends!
   if (agent.isBelljarResident) {
     agent.x = 499;
     agent.y = 330;
@@ -531,7 +567,6 @@ export function stepAgentFSM(agent, dtSec, ctx) {
     }
 
     case FSM.PREPARE_MOVE: {
-      // Brief natural orientation pause before stepping out
       if (agent.targetPos) {
         agent.facing = agent.targetPos.x < agent.x ? -1 : 1;
       }
@@ -552,7 +587,6 @@ export function stepAgentFSM(agent, dtSec, ctx) {
         agent.stateEnteredAt = simTime;
         break;
       }
-      // Guard against stuck/unreachable movement timeout
       if (elapsedInState > 10.5) {
         interruptAgent(agent, envManager, socialGraph, simTime, 'move_timeout');
         break;
@@ -574,7 +608,6 @@ export function stepAgentFSM(agent, dtSec, ctx) {
     case FSM.INSPECT_TARGET: {
       agent.vx *= 0.7;
       agent.vy *= 0.7;
-      // Verify social partner didn't vanish before starting synchronized interaction
       if (agent.socialSessionId) {
         const sess = socialGraph.activeSessions.get(agent.socialSessionId);
         if (!sess) {
@@ -606,7 +639,6 @@ export function stepAgentFSM(agent, dtSec, ctx) {
       }
       agent.stateEnteredAt = simTime;
 
-      // Notify Event Bus so magic phenomena, particles, audio & nearby agents can react!
       eventBus.emit(
         'agent:action_start',
         {
@@ -632,7 +664,6 @@ export function stepAgentFSM(agent, dtSec, ctx) {
     case FSM.INTERACTING:
     case FSM.RESTING:
     case FSM.SLEEPING: {
-      // If engaged in a social session, ensure partner is still within sensible range
       if (agent.socialSessionId) {
         const sess = socialGraph.activeSessions.get(agent.socialSessionId);
         if (!sess) {
@@ -659,6 +690,7 @@ export function stepAgentFSM(agent, dtSec, ctx) {
       agent.fsmState = FSM.IDLE;
       agent.stateEnteredAt = simTime;
       agent.lastActionKey = act?.key || '';
+      agent.recentActionTypes = [...(agent.recentActionTypes || []), act?.type || 'idle'].slice(-UTILITY_WEIGHTS.recentActionWindow);
       agent.currentAction = { key: 'idle', type: 'idle', durationSec: 1.8 };
       agent.needsDecision = true;
       break;
@@ -680,14 +712,15 @@ function completeAction(agent, ctx) {
   const deltas = act.satisfies || ACTION_NEED_MAP[act.type];
   if (deltas) satisfyNeeds(agent.needs, deltas);
 
-  // 2. Apply cooldown to prevent monotonous repetition
+  // 2. Apply cooldowns to prevent monotonous repetition (especially social_play)
   agent.cooldowns = agent.cooldowns || {};
   if (act.objectId) agent.cooldowns[`obj:${act.objectId}`] = simTime + 11;
   else if (act.type) agent.cooldowns[act.type] = simTime + 9;
   if (act.partnerUid) {
-    agent.cooldowns[`greet:${act.partnerUid}`] = simTime + 14;
-    agent.cooldowns[`play:${act.partnerUid}`] = simTime + 16;
-    agent.cooldowns[`co_rest:${act.partnerUid}`] = simTime + 16;
+    agent.cooldowns[`greet:${act.partnerUid}`] = simTime + 22;
+    agent.cooldowns[`play:${act.partnerUid}`] = simTime + 34;
+    agent.cooldowns[`co_rest:${act.partnerUid}`] = simTime + 24;
+    agent.cooldowns[`obs:${act.partnerUid}`] = simTime + 20;
   }
 
   // 3. Accumulate experience
@@ -700,27 +733,112 @@ function completeAction(agent, ctx) {
     addExperience(agent.experience, 'phenomena', act.phenomenonDefId, 1);
   }
 
-  // 4. Record Social Graph update (only once per synchronized pair — by initiator to prevent double credit!)
-  if (act.partnerUid && !act.isResponder && (act.type === 'social_greet' || act.type === 'social_play' || act.type === 'co_rest')) {
+  // 4. Record Social Graph update + Persistent Event Ledger on milestones
+  if (act.partnerUid && !act.isResponder && (act.type === 'social_greet' || act.type === 'social_play' || act.type === 'co_rest' || act.type === 'observe_friend')) {
     const petA = petsByUid.get(agent.uid);
     const petB = petsByUid.get(act.partnerUid);
     const partnerAgent = ctx.allAgents.find((a) => a.uid === act.partnerUid);
     if (petA && petB && partnerAgent) {
-      const kind = act.type === 'social_play' ? 'play' : act.type === 'co_rest' ? 'rest' : 'greet';
-      const res = socialGraph.recordInteraction(petA, agent.personality, petB, partnerAgent.personality, kind, gameState?.tick || 0);
+      const kind = act.type === 'social_play' ? 'play' : act.type === 'co_rest' ? 'rest' : act.type === 'observe_friend' ? 'observe' : 'greet';
+      const socialChainId = `socch_${Math.round(simTime * 10)}_${petA.uid}_${petB.uid}`;
+      const res = socialGraph.recordInteraction(
+        petA,
+        agent.personality,
+        petB,
+        partnerAgent.personality,
+        kind,
+        gameState?.tick || 0,
+        { chainId: socialChainId, roleWeight: 1.0 }
+      );
       addExperience(agent.experience, 'friends', String(petB.uid), 1);
       addExperience(partnerAgent.experience, 'friends', String(petA.uid), 1);
 
-      if (res) {
-        const memKind = res.isFirstMeeting ? 'first_friend' : (act.type === 'co_rest' ? 'social_rest' : act.type);
-        recordMemory(agent.memory, { kind: memKind, day, phase, otherUid: petB.uid, otherName: petB.name, objectId: act.objectId || null, mood: 'happy' });
-        recordMemory(partnerAgent.memory, { kind: memKind, day, phase, otherUid: petA.uid, otherName: petA.name, objectId: act.objectId || null, mood: 'happy' });
+      if (res && !res.skippedByChain) {
+        let persistentEv = null;
+        if (gameState?.sim?.events && (res.isFirstMeeting || res.labelChanged)) {
+          const isFirst = res.isFirstMeeting;
+          const pairTag = petA.uid < petB.uid ? `${petA.uid}:${petB.uid}` : `${petB.uid}:${petA.uid}`;
+          persistentEv = recordPersistentEvent(
+            gameState.sim.events,
+            {
+              type: isFirst ? 'social:first_meeting' : 'social:milestone',
+              day,
+              phase,
+              simTime,
+              scope: 'lab',
+              objectId: act.objectId || null,
+              initiatorUid: petA.uid,
+              participants: [
+                { uid: petA.uid, speciesId: petA.id, name: petA.name, role: 'initiator' },
+                { uid: petB.uid, speciesId: petB.id, name: petB.name, role: 'partner' },
+              ],
+              skills: [species[petA.id]?.skill, species[petB.id]?.skill].filter(Boolean),
+              chainId: socialChainId,
+              outcome: { kind, label: res.label, prevLabel: res.prevLabel || null },
+              importance: isFirst ? 5 : 4,
+              tags: isFirst ? ['social', 'first_meeting'] : ['social', 'milestone', res.label],
+              uniqueKey: isFirst ? `first_meet:${pairTag}` : `soc_lbl:${pairTag}:${res.label}`,
+              summary: isFirst
+                ? `${petA.name}と${petB.name}が工房で初めて心を通わせた`
+                : `${petA.name}と${petB.name}の関係が「${res.label}」に深まった`,
+            },
+            gameState.sim.seed
+          );
+        }
+
+        const memKind = res.isFirstMeeting
+          ? 'first_friend'
+          : res.labelChanged
+            ? 'social_milestone'
+            : (act.type === 'co_rest' ? 'social_rest' : act.type === 'observe_friend' ? 'social_greet' : act.type);
+
+        recordMemory(agent.memory, {
+          kind: memKind,
+          day,
+          phase,
+          otherUid: petB.uid,
+          otherName: petB.name,
+          objectId: act.objectId || null,
+          extra: res.labelChanged ? res.label : '',
+          eventId: persistentEv?.eventId || null,
+          role: 'initiator',
+          mood: kind === 'rest' ? 'cozy' : 'happy',
+        });
+        recordMemory(partnerAgent.memory, {
+          kind: memKind,
+          day,
+          phase,
+          otherUid: petA.uid,
+          otherName: petA.name,
+          objectId: act.objectId || null,
+          extra: res.labelChanged ? res.label : '',
+          eventId: persistentEv?.eventId || null,
+          role: 'partner',
+          mood: kind === 'rest' ? 'cozy' : 'happy',
+        });
+
         setEmotionImpulse(agent, kind === 'rest' ? 'cozy' : 'happy', simTime, 5.5);
         setEmotionImpulse(partnerAgent, kind === 'rest' ? 'cozy' : 'happy', simTime, 5.5);
         eventBus.emit(
           'social:completed',
-          { uidA: petA.uid, uidB: petB.uid, kind, label: res.label, isFirstMeeting: res.isFirstMeeting, x: agent.x, y: agent.y },
-          { source: 'agent-social', agents: [petA.uid, petB.uid], simTime, dedupKey: `soc:${petA.uid}:${petB.uid}:${kind}`, dedupWindowSec: 6 }
+          {
+            uidA: petA.uid,
+            uidB: petB.uid,
+            kind,
+            label: res.label,
+            isFirstMeeting: res.isFirstMeeting,
+            x: agent.x,
+            y: agent.y,
+          },
+          {
+            source: 'agent-social',
+            agents: [petA.uid, petB.uid],
+            simTime,
+            chainId: socialChainId,
+            causeEventId: persistentEv?.eventId || null,
+            dedupKey: `soc:${petA.uid}:${petB.uid}:${kind}`,
+            dedupWindowSec: 6,
+          }
         );
         if (onDirty) onDirty();
       }

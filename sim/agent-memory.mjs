@@ -1,7 +1,7 @@
 /* ==========================================================================
-   YUMEIRO TOY LAB Ver.3.0 — Episodic Memory, Experience & Story Data Model
-   Stores structured memories (important + recent), aggregated experience,
-   and generates concise natural Japanese recollections on demand.
+   YUMEIRO TOY LAB Ver.3.0.1 — Episodic Memory, Contextual Recall & Experience
+   Connects pet memories to persistent event IDs (YTL-004) and provides bounded
+   individual memory recall influencing Utility AI decisions (YTL-005).
    ========================================================================== */
 
 import { areas, species, toys, materials, contests } from '../data.mjs';
@@ -14,8 +14,10 @@ export const IMPORTANT_MEMORY_KINDS = new Set([
   'evolve',
   'fusion_birth',
   'first_friend',
+  'social_milestone',
   'contest_win',
   'rare_phenomenon',
+  'region_skill',
   'toy_found',
 ]);
 
@@ -53,7 +55,13 @@ export function sanitizeMemoryStore(raw) {
       areaId: Number.isInteger(m.areaId) ? m.areaId : null,
       objectId: typeof m.objectId === 'string' ? m.objectId : null,
       phenomenonId: typeof m.phenomenonId === 'string' ? m.phenomenonId : null,
-      extra: typeof m.extra === 'string' ? m.extra.slice(0, 40) : '',
+      extra: typeof m.extra === 'string' ? m.extra.slice(0, 48) : '',
+      eventId: typeof m.eventId === 'string' ? m.eventId.slice(0, 48) : null,
+      role: typeof m.role === 'string' ? m.role.slice(0, 20) : null,
+      skill: typeof m.skill === 'string' ? m.skill.slice(0, 16) : null,
+      tags: Array.isArray(m.tags)
+        ? [...new Set(m.tags.filter((t) => typeof t === 'string' && t.length > 0))].slice(0, 6)
+        : [],
     };
   };
   if (Array.isArray(raw.important)) {
@@ -88,8 +96,8 @@ export function sanitizeExperienceStore(raw) {
 }
 
 /**
- * Record a structured episodic memory with deduplication and capacity control.
- * Important memories are never displaced by high-frequency everyday actions.
+ * Record a structured episodic memory with deduplication, eventId linking,
+ * and capacity control. Important memories are never displaced by recent actions.
  */
 export function recordMemory(memStore, entry) {
   if (!memStore || !entry?.kind) return false;
@@ -104,13 +112,18 @@ export function recordMemory(memStore, entry) {
     areaId: Number.isInteger(entry.areaId) ? entry.areaId : null,
     objectId: typeof entry.objectId === 'string' ? entry.objectId : null,
     phenomenonId: typeof entry.phenomenonId === 'string' ? entry.phenomenonId : null,
-    extra: typeof entry.extra === 'string' ? entry.extra.slice(0, 40) : '',
+    extra: typeof entry.extra === 'string' ? entry.extra.slice(0, 48) : '',
+    eventId: typeof entry.eventId === 'string' ? entry.eventId.slice(0, 48) : null,
+    role: typeof entry.role === 'string' ? entry.role.slice(0, 20) : null,
+    skill: typeof entry.skill === 'string' ? entry.skill.slice(0, 16) : null,
+    tags: Array.isArray(entry.tags)
+      ? [...new Set(entry.tags.filter((t) => typeof t === 'string' && t.length > 0))].slice(0, 6)
+      : [],
   };
 
   const isImportant = IMPORTANT_MEMORY_KINDS.has(item.kind) || item.importance >= 4;
   const targetList = isImportant ? memStore.important : memStore.recent;
 
-  // Deduplication: avoid identical milestones or back-to-back duplicate recent events
   const sameKey = (a, b) =>
     a.kind === b.kind &&
     a.otherUid === b.otherUid &&
@@ -120,7 +133,6 @@ export function recordMemory(memStore, entry) {
     a.extra === b.extra;
 
   if (isImportant) {
-    // Unique milestones like awaken / first_area / first_friend / area_restored are stored once
     if (['awaken', 'first_area', 'first_friend', 'area_restored', 'fusion_birth'].includes(item.kind)) {
       if (targetList.some((m) => sameKey(m, item))) return false;
     } else if (targetList.length && sameKey(targetList[targetList.length - 1], item) && targetList[targetList.length - 1].day === item.day) {
@@ -128,13 +140,11 @@ export function recordMemory(memStore, entry) {
     }
     targetList.push(item);
     if (targetList.length > SIM_LIMITS.maxImportantMemories) {
-      // Drop lowest-importance oldest item while keeping awaken/fusion_birth pinned
       let dropIdx = targetList.findIndex((m) => m.kind !== 'awaken' && m.kind !== 'fusion_birth');
       if (dropIdx < 0) dropIdx = 0;
       targetList.splice(dropIdx, 1);
     }
   } else {
-    // Recent rolling history: collapse duplicate within the last 3 items
     const tail = targetList.slice(-3);
     if (tail.some((m) => sameKey(m, item))) return false;
     targetList.push(item);
@@ -167,14 +177,133 @@ export function addExperience(expStore, category, key, amount = 1) {
 
 /**
  * Bounded Utility AI preference bonus (0..UTILITY_WEIGHTS.experienceCap)
- * so favorites form naturally without locking the agent into one eternal loop.
+ * derived solely from aggregated experience counters.
  */
 export function experienceBias(expStore, category, key) {
   if (!expStore || !key) return 0;
   const count = category === 'titi' ? (expStore.titiCount || 0) : (expStore[category]?.[String(key)] || 0);
   if (count <= 0) return 0;
-  // Asymptotic curve saturating smoothly below experienceCap
   return Math.min(UTILITY_WEIGHTS.experienceCap, (count / (count + 8)) * UTILITY_WEIGHTS.experienceCap);
+}
+
+/**
+ * Stable recall cooldown key for an individual episodic memory entry.
+ */
+export function memoryRecallKey(mem) {
+  if (!mem) return '';
+  return `${mem.kind}:${mem.eventId || ''}:${mem.otherUid ?? ''}:${mem.objectId ?? ''}:${mem.phenomenonId ?? ''}:${mem.areaId ?? ''}`;
+}
+
+/**
+ * Contextual Individual Episodic Memory Recall (YTL-005).
+ * Evaluates actual stored memories (important + recent) against a specific candidate action
+ * in the current context — completely separate from aggregated `experienceBias`.
+ * Returns { bonus, memory, recallKey, reason } with strict boundedness & cooldown support.
+ */
+export function recallContextualMemory(memStore, cand, opts = {}) {
+  if (!memStore || !cand) return { bonus: 0, memory: null, recallKey: '', reason: '' };
+  const { simTime = 0, cooldowns = null, speciesSkill = null } = opts;
+  const cap = UTILITY_WEIGHTS.memoryRecallCap;
+
+  // Scan important memories first (higher resonance), then recent episodes
+  const pool = [
+    ...(memStore.important || []).map((m) => ({ mem: m, tier: 1.0 })),
+    ...(memStore.recent || []).slice(-10).map((m) => ({ mem: m, tier: 0.58 })),
+  ];
+  if (!pool.length) return { bonus: 0, memory: null, recallKey: '', reason: '' };
+
+  let bestScore = 0;
+  let bestMem = null;
+  let bestKey = '';
+  let bestReason = '';
+
+  for (const { mem, tier } of pool) {
+    const rKey = memoryRecallKey(mem);
+    if (cooldowns && (cooldowns[rKey] || 0) > simTime) continue;
+
+    let match = 0;
+    let reason = '';
+
+    // 1. Companion-linked episodic memory (e.g., first_friend, social_milestone, shared phenomenon, co-rest, shared region_skill)
+    if (cand.partnerUid && mem.otherUid === cand.partnerUid) {
+      if (mem.kind === 'first_friend' || mem.kind === 'social_milestone') {
+        match = (cand.type === 'social_greet' || cand.type === 'social_play' || cand.type === 'co_rest') ? 0.92 : 0.65;
+        reason = 'companion_milestone';
+      } else if (mem.kind === 'social_rest' && cand.type === 'co_rest') {
+        match = 0.88;
+        reason = 'shared_rest_memory';
+      } else if (mem.kind === 'social_play' && cand.type === 'social_play') {
+        match = 0.72;
+        reason = 'shared_play_memory';
+      } else if ((mem.kind === 'phenomenon' || mem.kind === 'rare_phenomenon') && (cand.type === 'social_greet' || cand.type === 'co_rest')) {
+        match = 0.84;
+        reason = 'shared_phenomenon_bond';
+      } else if (mem.kind === 'region_skill' && (cand.type === 'social_greet' || cand.type === 'co_rest' || cand.type === 'social_play')) {
+        match = 0.86;
+        reason = 'shared_expedition_memory';
+      } else {
+        match = 0.55;
+        reason = 'companion_episode';
+      }
+    }
+
+    // 2. Object-linked episodic memory (e.g., remembered cozy/exciting experience at musicbox/workbench/window_light)
+    if (!match && cand.objectId && mem.objectId === cand.objectId) {
+      match = mem.importance >= 4 ? 0.90 : 0.74;
+      reason = 'object_episode';
+    }
+
+    // 3. Phenomenon-linked episodic memory (watches matching or resonant phenomena with heightened awe)
+    if (!match && cand.phenomenonDefId) {
+      if (mem.phenomenonId === cand.phenomenonDefId) {
+        match = 0.95;
+        reason = 'phenomenon_recollection';
+      } else if (mem.kind === 'rare_phenomenon' || mem.kind === 'region_skill' || mem.kind === 'area_restored') {
+        match = 0.72;
+        reason = 'dream_resonance_memory';
+      }
+    }
+
+    // 4. Titi / Awakening / Training / Restoration memory drawing the pet toward Titi or belljar/workbench
+    if (!match && cand.objectId === 'titi_spot') {
+      if (mem.kind === 'area_restored' || mem.kind === 'contest_win' || mem.kind === 'evolve') {
+        match = 0.85;
+        reason = 'milestone_share_titi';
+      } else if (mem.kind === 'training' || mem.kind === 'titi_interact') {
+        match = 0.68;
+        reason = 'warm_titi_memory';
+      }
+    }
+
+    // 5. Regional skill / exploration memory inspiring investigative workbench, window, or native skill reflection
+    if (!match && (mem.kind === 'region_skill' || mem.kind === 'first_area' || mem.kind === 'area_restored' || mem.kind === 'toy_found')) {
+      if (cand.objectId === 'workbench' || cand.objectId === 'magic_apparatus') {
+        match = 0.82;
+        reason = 'expedition_reflection_desk';
+      } else if (speciesSkill && mem.skill === speciesSkill && cand.type?.startsWith('skill_')) {
+        match = 0.85;
+        reason = 'skill_pride_recall';
+      }
+    }
+
+    if (match > 0) {
+      const impFactor = 0.68 + (mem.importance / 5) * 0.32;
+      const val = Math.min(cap, cap * match * tier * impFactor);
+      if (val > bestScore) {
+        bestScore = val;
+        bestMem = mem;
+        bestKey = rKey;
+        bestReason = reason;
+      }
+    }
+  }
+
+  return {
+    bonus: Math.round(bestScore * 1000) / 1000,
+    memory: bestMem,
+    recallKey: bestKey,
+    reason: bestReason,
+  };
 }
 
 /**
@@ -213,11 +342,11 @@ const OBJECT_LABEL_FALLBACK = {
 };
 
 const PHENOMENON_LABEL_FALLBACK = {
-  lab_starlight: '研究所の星粒',
+  lab_starlight: '工房の星粒めぐり',
   lab_harmony: 'オルゴールの共鳴音',
   lab_crystal_glow: '宝石のやさしい光輪',
   lab_dream_mist: 'ゆめいろの微光',
-  starfall: 'こんぺいとうの星降り',
+  starfall: '星降りのきらめき',
   pollen_glimmer: '砂糖花の花粉きらめき',
   cloud_rainbow: 'マシュマロの虹',
   crystal_resonance: '結晶柱の共鳴光',
@@ -228,7 +357,7 @@ const PHENOMENON_LABEL_FALLBACK = {
 };
 
 /**
- * Render a concise, warm Japanese recollection sentence from structured memory data (Section 25).
+ * Render a concise, warm Japanese recollection sentence from structured memory data.
  */
 export function formatMemoryText(mem, petsByUid = null) {
   if (!mem) return '';
@@ -253,6 +382,8 @@ export function formatMemoryText(mem, petsByUid = null) {
       return `${dayTag}：${areaName}を探索した`;
     case 'area_restored':
       return `${dayTag}：${areaName}の環境修復を見届けた`;
+    case 'region_skill':
+      return `${dayTag}：${areaName}で${mem.skill ? mem.skill + 'の力が響き、' : ''}${mem.extra || '地域の夢が応えてくれた'}`;
     case 'toy_found': {
       const t = toys[mem.extra];
       return `${dayTag}：${areaName}で${t ? t.name : '眠った玩具'}を見つけた`;
@@ -263,6 +394,8 @@ export function formatMemoryText(mem, petsByUid = null) {
     }
     case 'first_friend':
       return `${dayTag}：${friendName}と初めて挨拶を交わした`;
+    case 'social_milestone':
+      return `${dayTag}：${friendName}と「${mem.extra || '特別な絆'}」と呼べる関係になった`;
     case 'social_play':
       return `${dayTag}：${friendName}と一緒に楽しく遊んだ`;
     case 'social_rest':
@@ -295,4 +428,29 @@ export function formatMemoryText(mem, petsByUid = null) {
     default:
       return `${dayTag}：研究所で穏やかなひとときを過ごした`;
   }
+}
+
+/**
+ * Short Japanese recollection cue shown when an agent recalls a memory during behavior/greeting (YTL-005).
+ */
+export function formatMemoryCue(mem, petsByUid = null) {
+  if (!mem) return '';
+  const friendName = (mem.otherUid && petsByUid?.get(mem.otherUid)?.name) || mem.otherName || '仲間';
+  const areaName = Number.isInteger(mem.areaId) && areas[mem.areaId] ? areas[mem.areaId].name : '夢の世界';
+  const objName = OBJECT_LABEL_FALLBACK[mem.objectId] || '';
+  const phenName = PHENOMENON_LABEL_FALLBACK[mem.phenomenonId] || '';
+
+  if (mem.kind === 'region_skill' || mem.kind === 'area_restored') {
+    return `${areaName}での思い出をふと思い出しているみたい`;
+  }
+  if (mem.kind === 'first_friend' || mem.kind === 'social_milestone') {
+    return `${friendName}との大切な思い出を浮かべている`;
+  }
+  if (phenName) {
+    return `${phenName}のきらめきを覚えているみたい`;
+  }
+  if (objName) {
+    return `${objName}で過ごした記憶にひかれている`;
+  }
+  return 'あたたかな記憶をそっと思い出している';
 }

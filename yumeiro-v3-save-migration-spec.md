@@ -40,3 +40,19 @@ Ver.2.1 の `game.mjs`（`VERSION = 3`, `game.decode`）は一切変更してい
 - 個別上限: `maxImportantMemories = 16`, `maxRecentMemories = 20`, `maxExperienceEntries = 16`, `maxTotalSocialEdges = 120`
 - 万一上限を超えた場合は、`important` 記憶や個体性格を保護したまま、古い `recent` 記憶および低スコアの社会エッジから段階的にトリムします。
 - 実測ベンチマーク（30体・各20件記憶・経験蓄積あり）: `sim` 部 **`117,028 B`**、セーブ全体 **`122,062 B`**（予算比 65% 未満で十分な余裕を確認済み）。
+
+---
+
+## 4. Ver.3.0.1 改訂履歴（2026-12-04）— `simVersion: 2` スキーマ拡張・互換移行
+- **スキーマバージョン更新 (`SIM_VERSION = 2`)**:
+  - `g.sim.events`: Tier 3 永続重要イベント台帳 `{ seq, items: PersistentEvent[] }`（最大 `120` 件、重要度 `5` のマイルストーンを保護）。
+  - `g.sim.rotation`: 控えトイメル工房参加状態 `{ pinnedUids, showCounts, lastShownAt, turnSeq }`（最大固定枠 `4`、`g.party` とは完全分離）。
+  - `g.sim.social[key]`: `comfort`, `playSynergy`, `sharedObserve`, `recentKinds` フィールドを追加。
+  - `g.sim.ecology[i]`: `observedSkillInteractions` 配列を追加。
+- **Ver.2.1 → Ver.3.0.1 移行保証**:
+  - `g.sim` 未存在の旧セーブは `simVersion: 2` へ冪等移行し、記憶・永続イベントは一切捏造せず空配列から開始します。
+- **Ver.3.0 (`simVersion: 1`) → Ver.3.0.1 (`simVersion: 2`) 移行保証**:
+  - 既存の `affinity` / `trust`（`100/100` を含む）を減算・破壊せずそのまま保持しつつ、欠落した新フィールド（`events`, `rotation`, `comfort`, `playSynergy`, `observedSkillInteractions`）のみ安全に補完します。
+  - エクスポートファイル名を `yumeiro-toy-lab-save-v3.0.1.json` へ更新（旧バージョンのインポート互換は完全維持）。
+  - 30体規模セーブベンチマーク（`T13`）: `sim` 部 **`148,082 B`**、セーブ全体 **`153,116 B`**（180 KB 予算内・平均ステップ **`0.165 ms`**）。
+

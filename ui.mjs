@@ -314,7 +314,7 @@ function lab(){
  const fixedCount=g.toys.filter(t=>t.fixed).length;
  const partyPets=g.party.map(uid=>g.pets.find(p=>p.uid===uid)).filter(Boolean);
  const leader=partyPets[0];
- const residents=settings.simEnabled?sim.getLabResidents().slice(1).map(a=>g.pets.find(p=>p.uid===a.uid)).filter(Boolean):partyPets.slice(1);
+ const residents=settings.simEnabled?(sim.getLabResidents?.()||[]).slice(1).map(a=>g.pets.find(p=>p.uid===a.uid)).filter(Boolean):partyPets.slice(1);
  const workshopLine=labInteraction?.line||(g.done.includes(5)?'戻ってきた夢を、図鑑にもっと集めよう。':g.done.length?'次の場所にも、眠っている玩具が待ってるよ。':'最初はこんぺいとうの森へ。今日はどんな夢に会えるかな？');
  const petTapAct=settings.simEnabled?'greetLabPet':'inspectPet';
  const dockItems=[
@@ -338,7 +338,7 @@ function lab(){
   '<div class="stage-layer layer-env workshop-env" aria-hidden="true">'+(settings.simEnabled?'<canvas class="sim-fx-canvas" width="960" height="540"></canvas>':'')+'<span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span><span class="sparkle s4"></span></div>'+
   '<div class="stage-layer layer-actor workshop-actors" data-walkable-area="workbench">'+
    '<div class="workshop-actor actor-titi" data-actor="titi" data-ground-y="1" style="--actor-x:23%;--actor-y:55%;--actor-z:2">'+
-    art(claimable?'titi-smile':'titi','sprite titi-figure',false,{decorative:true,fallbackHtml:'<span class="titi-emblem" aria-hidden="true">'+svgIcon('key','ico')+'<span>Titi</span></span>'})+
+    art(unclaimed>0?'titi-smile':'titi','sprite titi-figure',false,{decorative:true,fallbackHtml:'<span class="titi-emblem" aria-hidden="true">'+svgIcon('key','ico')+'<span>Titi</span></span>'})+
    '</div>'+
    (leader?'<button type="button" class="workshop-actor actor-leader belljar-display'+(isFinal('fg-lab-belljar')?' has-belljar-img':'')+'" data-act="'+petTapAct+'" data-arg="'+leader.uid+'" data-sim-uid="'+leader.uid+'" data-actor="party-0" data-ground-y="1" style="--actor-x:52%;--actor-y:52%;--actor-z:3" title="'+escape(leader.name)+(settings.simEnabled?'に呼びかける':'の詳細を見る')+'">'+
     '<span class="belljar-halo" aria-hidden="true"></span>'+
@@ -393,6 +393,7 @@ function lab(){
     '<p class="ws-whisper"><b>'+(labInteraction?escape(labInteraction.petName):'ティティ')+'</b>'+(labInteraction?'　'+escape(labInteraction.line):'「'+workshopLine+'」')+'</p>'+
     (labInteraction?'<div class="ws-sim-actions"><small class="ws-sim-state">'+escape(labInteraction.actionLabel)+'</small><button type="button" class="ws-sim-detail-btn" data-act="inspectPet" data-arg="'+labInteraction.uid+'">詳細・思い出</button></div>':'')+
     (settings.simEnabled?'<div class="sim-phenomenon-pill" hidden></div>':'')+
+    (settings.simEnabled&&g.pets.length>5?'<div class="ws-rotate-row"><button type="button" class="ws-rotate-btn" data-act="rotateLab" data-arg="" title="控えのトイメルと工房の仲間を安全に交代します">工房の仲間を交代（控え'+(g.pets.length-Math.min(5,g.pets.length))+'体）</button></div>':'')+
     (upcoming?'<button type="button" class="ws-quest-link" data-act="nav" data-arg="quest"><span class="ws-quest-kicker">'+(unclaimed?'報酬受取可':'次の研究課題')+'</span><span class="ws-quest-title">'+upcoming.title+'</span><span class="ws-quest-prog">'+game.missionProgress(g,upcoming)+' / '+upcoming.n+'</span></button>':'<div class="ws-quest-done">現在の研究課題をすべて達成しました</div>')+
    '</aside>'+
    '<nav class="ws-bottom-dock" aria-label="研究所の施設">'+
@@ -731,6 +732,7 @@ function expeditionStage(){
  const lootCount=Object.values(t.bag).reduce((sum,v)=>sum+v,0)+t.toys.length;
  const ecoInfo=sim.getRegionEcologyInfo(a.id,t.phase);
  const activeRegPhen=sim.getActivePhenomena('region')[0];
+ const lastRegionReact=sim.getLastRegionReaction?.();
  const wildAgents=settings.simEnabled?sim.getWildlifeList():[];
  return '<main class="expedition-stage stage-root" data-phase="'+t.phase+'">'+
   '<div class="stage-layer layer-bg">'+art('area-'+a.id,'exp-bg-art',false,{decorative:true,fallbackHtml:areaBackdropSvg(a.id)})+'</div>'+
@@ -779,7 +781,7 @@ function expeditionStage(){
      '<div class="exp-journal-tags"><span class="exp-tag '+(isCurrent?'is-current':!blocked?'is-ready':'')+'">'+(isCurrent?'現在地':!blocked?'移動可能':game.adjacent(g,picked)?'障害あり':'経路外')+'</span><span class="exp-tag-type">'+destination.type+'</span></div>'+
      '<h3>'+destination.name+'</h3>'+
      '<p class="muted exp-desc">'+(picked==='goal'&&g.done.includes(a.id)?'回復した夢の流れを観察します。':destination.desc)+'</p>'+
-     (ecoInfo?'<details class="sim-eco-box"><summary>地域の夢の気配（夢エネルギー '+ecoInfo.dreamEnergy+'）</summary><div class="sim-eco-lines"><span>'+escape(ecoInfo.atmosphere)+'</span><span>'+escape(ecoInfo.signatureLabel)+'：<b>'+ecoInfo.signatureValue+'</b> ／ 魔法活性：<b>'+ecoInfo.magicActivity+'</b></span><span>野生の仲間：'+escape(ecoInfo.wildLabel)+' ／ 資源の気配：'+escape(ecoInfo.resourceLabel)+'</span><span class="sim-region-phen-live"'+(activeRegPhen?'':' hidden')+'>'+(activeRegPhen?'発生中：'+escape(activeRegPhen.name)+' — '+escape(activeRegPhen.desc):'')+'</span></div></details>':'')+
+     (ecoInfo?'<details class="sim-eco-box"><summary>地域の夢の気配（夢エネルギー '+ecoInfo.dreamEnergy+'）</summary><div class="sim-eco-lines"><span>'+escape(ecoInfo.atmosphere)+'</span><span>'+escape(ecoInfo.signatureLabel)+'：<b>'+ecoInfo.signatureValue+'</b> ／ 魔法活性：<b>'+ecoInfo.magicActivity+'</b></span><span>野生の仲間：'+escape(ecoInfo.wildLabel)+' ／ 資源の気配：'+escape(ecoInfo.resourceLabel)+'</span>'+(lastRegionReact&&lastRegionReact.areaId===a.id&&lastRegionReact.line?'<span class="sim-eco-skill-note">'+escape(lastRegionReact.line)+'</span>':'')+'<span class="sim-region-phen-live"'+(activeRegPhen?'':' hidden')+'>'+(activeRegPhen?'発生中：'+escape(activeRegPhen.name)+' — '+escape(activeRegPhen.desc):'')+'</span></div></details>':'')+
      (picked==='goal'?researchChecklist(a.id):'')+
      (regionalResearch[a.id].studies.some(s=>s.at===picked)?studyDetails(a.id,picked):'')+
      (destination.toys?'<small class="exp-hint">玩具候補：'+[...new Set(game.nextToy(g,a).rotation)].map(id=>toys[id].name).join('・')+'<br>次の発見：<b>'+toys[game.nextToy(g,a).id].name+'</b></small>':'')+
@@ -820,6 +822,7 @@ function pets(){
  const group=g.pets.filter(x=>!ownFilter||[species[x.id].attr,species[x.id].skill,String(species[x.id].rarity)].includes(ownFilter));
  group.sort((a,b)=>petSort==='level'?game.level(b)-game.level(a):petSort==='name'?a.name.localeCompare(b.name,'ja'):b.uid-a.uid);
  const inParty=g.party.includes(p.uid);
+ const labStatus=settings.simEnabled?sim.getLabParticipationStatus?.(p.uid):null;
  const canEvo=evolution.some(x=>x.from===p.id);
  const xpInLv=lv>=20?4:(p.xp%4);
  return heading('トイメル交流サロン','仲間たちと触れ合い、育成や探索パーティーの編成を行います。',
@@ -831,11 +834,15 @@ function pets(){
     select('pet-sort',[['recent','入手順'],['level','レベル順'],['name','名前順']],petSort,'並び替え')+
    '</div>'+
    '<div class="pet-list stack" role="region" aria-label="所持トイメル">'+
-    (group.length?group.map(x=>'<button type="button" class="roster-card'+(x.uid===p.uid?' is-active':'')+'" data-act="pet" data-arg="'+x.uid+'">'+
+    (group.length?group.map(x=>{
+     const xPin=settings.simEnabled&&sim.getLabParticipationStatus?.(x.uid)?.isPinned;
+     return '<button type="button" class="roster-card'+(x.uid===p.uid?' is-active':'')+'" data-act="pet" data-arg="'+x.uid+'">'+
      '<div class="roster-thumb">'+art(species[x.id].assetId,'sprite',false,{lazy:true,decorative:true})+'</div>'+
      '<div class="roster-meta"><b>'+escape(x.name)+'</b><small>Lv.'+game.level(x)+' · '+species[x.id].skill+'</small></div>'+
      (g.party.includes(x.uid)?'<span class="roster-party-badge" title="編成中">編成</span>':'')+
-    '</button>').join(''):none('条件に合うトイメルがいません。'))+
+     (xPin&&!g.party.includes(x.uid)?'<span class="roster-lab-badge" title="工房で観察中">観察</span>':'')+
+    '</button>';
+    }).join(''):none('条件に合うトイメルがいません。'))+
    '</div>'+
   '</section>'+
   '<section class="salon-stage ornate-panel pet-detail">'+filigreeCorners()+
@@ -858,6 +865,7 @@ function pets(){
      '<div class="salon-sub-meta"><span>有効探索 '+p.trips+'回</span>'+(p.legacyTrips?'<span>· 旧探索 '+p.legacyTrips+'回</span>':'')+(p.history.length?'<span>· 進化歴 '+p.history.map(id=>species[id].name).join('→')+'</span>':'')+'</div>'+
      '<div class="row salon-utility-row">'+
       button(inParty?'編成から外す':'パーティーに加える','equip',p.uid,inParty?'brass-btn':'violet',inParty?g.party.length===1:g.party.length===3)+
+      (settings.simEnabled&&p.uid!==g.party[0]?button(labStatus?.isPinned?'工房で観察中':'工房に呼ぶ','toggleLabPin',p.uid,labStatus?.isPinned?'brass-btn':'plain'):'')+
       button('名前をつける','rename',p.uid,'plain')+
       button(svgIcon('rest','ico')+'<span>一緒に休む</span>','restLab','','plain')+
       (canEvo?button(svgIcon('evolve','ico')+'<span>進化を確認</span>','nav','evolve','primary'):'')+
@@ -1304,7 +1312,7 @@ function render(preserveScroll=true){
   [...app.querySelectorAll('[data-act]')].find(el=>el.dataset.act===focusAction&&el.dataset.arg===focusArg&&!el.disabled)?.focus({preventScroll:true});
  }
  const simScreen=awakenAnim?'awaken':(screen==='map'&&g?.trip?'expedition':screen);
- sim.syncContext(g,simScreen,app);
+ try{sim.syncContext(g,simScreen,app);}catch(err){console.error('[sim.syncContext]',err);}
  ensureDebugDrawer();
 }
 
@@ -1315,7 +1323,7 @@ function ensureDebugDrawer(){
   el=document.createElement('aside');
   el.id='sim-debug';
   el.className='sim-debug-drawer';
-  el.innerHTML='<div class="sim-debug-bar"><strong>Ver.3.0 Sim Debug</strong><div class="sim-debug-btns"><button type="button" data-simdbg="pause">一時停止/再開</button><button type="button" data-simdbg="step">+1秒</button><button type="button" data-simdbg="seed">Seed=42</button><button type="button" data-simdbg="phenom">現象発生</button><button type="button" data-simdbg="close">閉じる</button></div></div><pre class="sim-debug-pre"></pre>';
+  el.innerHTML='<div class="sim-debug-bar"><strong>Ver.3.0.1 Sim Debug</strong><div class="sim-debug-btns"><button type="button" data-simdbg="pause">一時停止/再開</button><button type="button" data-simdbg="step">+1秒</button><button type="button" data-simdbg="seed">Seed=42</button><button type="button" data-simdbg="phenom">現象発生</button><button type="button" data-simdbg="close">閉じる</button></div></div><pre class="sim-debug-pre"></pre>';
   el.addEventListener('click',e=>{
    const cmd=e.target.closest('[data-simdbg]')?.dataset.simdbg;
    if(!cmd)return;
@@ -1460,6 +1468,24 @@ const actions={
  restLab(){game.restLab(g);sim.onGameEvent('restLab');sound('rest',settings);changed();toast(phases[game.phase(g)]+'になりました。トイメルの疲労が回復しました。');},
  pet(id){petId=id;render();resetScroll('.pet-detail');},
  equip(id){if(game.equip(g,Number(id))){sound('slot',settings);changed();}},
+ toggleLabPin(id){
+  const res=sim.togglePinLabPet?.(Number(id));
+  if(!res?.ok)return;
+  const p=g.pets.find(x=>x.uid===Number(id));
+  sound('slot',settings);changed();
+  toast(p?(res.pinned?p.name+'を工房の観察枠に呼びました。':p.name+'の観察枠固定を解除しました。'):'工房の観察設定を更新しました。');
+ },
+ rotateLab(){
+  const res=sim.rotateLabResidents?.({count:1,forceSafe:true,reason:'manual_button'});
+  if(res?.rotated){
+   labInteraction=null;
+   sound('page',settings);changed();
+   const inPet=g.pets.find(x=>x.uid===res.inUids[0]);
+   toast(inPet?inPet.name+'が工房へ遊びに来ました。':'工房の仲間を交代しました。');
+  }else{
+   toast('いま交代できる控えのトイメルがいません。');
+  }
+ },
  rename(id){const p=g.pets.find(p=>p.uid===Number(id));if(p)popup('名前をつける','<label>トイメルの名前<input maxlength="20" type="text" id="newName" value="'+escape(p.name)+'"></label>',button('キャンセル','close')+button('名前を保存','renameSave',id,'primary'));},
  renameSave(id){const p=g.pets.find(p=>p.uid===Number(id)),name=document.querySelector('#newName')?.value.trim().slice(0,20);if(!p||!name){sound('notice',settings);toast('名前を入力してください。');return;}p.name=name;sound('care',settings);close();changed();},
  trainAsk(id){selectedFood=game.recommendedFood(g,pickedPet(),id)??'';showTraining(id);},
@@ -1488,7 +1514,7 @@ const actions={
    announce(r.won?'入賞しました':'審査結果',game.contests[index].name+' ／ '+r.score+' 点（最高 '+r.best+' 点）'+(r.prize?'。初回合格報酬を獲得しました。':''),r.won?'goal':'care');
   }
  },
- export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.0.json');}},
+ export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.0.1.json');}},
  exportLegacy(version){const old=storageGet(version==='2'?game.VERSION2_BACKUP:game.LEGACY_BACKUP);if(old)downloadSave(old,'yumeiro-toy-lab-legacy-'+version+'.json');},
  import(){imports.value='';imports.click();},
  importConfirm(){
@@ -1509,7 +1535,7 @@ function reloadIfChanged(){
  const raw=storageGet(game.SAVE);
  if(raw===lastSave)return false;
  lastSave=raw;pendingImport=null;invalidSave=false;
- try{g=raw?game.decode(raw):null;}catch{g=null;invalidSave=true;}
+ try{g=raw?game.decode(raw):null;if(g){ensureSimState(g);sim.bindGameState(g);}}catch{g=null;invalidSave=true;}
  close();
  if(g&&screen!=='title')resume();else route('title');
  toast('別のタブのセーブに切り替えました。');

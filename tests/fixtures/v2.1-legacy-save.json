@@ -1,0 +1,155 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 2,
+  "serial": 2,
+  "pets": [
+    {
+      "uid": 2,
+      "id": "por",
+      "name": "ポルル",
+      "bond": 2,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    2
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 2,
+    "thread": 2,
+    "dust": 1,
+    "silver": 1,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 2,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por"
+    ],
+    "toys": [
+      "rabbit"
+    ],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [
+      "por"
+    ],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": []
+  },
+  "claimed": [],
+  "done": [],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null
+}

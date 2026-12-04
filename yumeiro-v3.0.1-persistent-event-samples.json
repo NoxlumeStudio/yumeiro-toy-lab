@@ -1,0 +1,697 @@
+{
+  "generatedAt": "2026-12-04T01:15:02.801Z",
+  "simVersion": 2,
+  "totalRecorded": 16,
+  "typesRecorded": [
+    "pet:awakened",
+    "phenomenon:lab",
+    "social:first_meeting",
+    "social:milestone",
+    "region:skill_reaction",
+    "expedition:toy_found",
+    "region:restored",
+    "contest:won",
+    "pet:evolved",
+    "pet:fused"
+  ],
+  "samples": [
+    {
+      "eventId": "pe_4ab_1",
+      "type": "pet:awakened",
+      "day": 1,
+      "phase": 0,
+      "simTime": 0,
+      "scope": "formal",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        }
+      ],
+      "skills": [
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": null,
+      "outcome": {
+        "speciesId": "por",
+        "speciesName": "ポルル"
+      },
+      "importance": 5,
+      "tags": [
+        "milestone",
+        "awaken",
+        "por",
+        "uk:awaken:2"
+      ],
+      "summary": "ポルル（ポルル）が魔法研究台で目覚めた"
+    },
+    {
+      "eventId": "pe_4ab_2",
+      "type": "phenomenon:lab",
+      "day": 1,
+      "phase": 0,
+      "simTime": 2,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": "workbench",
+      "phenomenonId": "lab_crystal_glow",
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "observer"
+        },
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "observer"
+        },
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "observer"
+        }
+      ],
+      "skills": [
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": "ch_7",
+      "outcome": {
+        "phenomenonName": "宝石のやさしい光輪",
+        "triggerAction": "inspect_object",
+        "groupSize": 4
+      },
+      "importance": 4,
+      "tags": [
+        "phenomenon",
+        "lab",
+        "lab_crystal_glow"
+      ],
+      "summary": "ポルルたちの気配が共鳴し、工房で「宝石のやさしい光輪」がきらめいた"
+    },
+    {
+      "eventId": "pe_4ab_3",
+      "type": "social:first_meeting",
+      "day": 1,
+      "phase": 0,
+      "simTime": 25,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 4,
+      "participants": [
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "歌唱",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_250_4_5",
+      "outcome": {
+        "kind": "play",
+        "label": "顔なじみ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 5,
+      "tags": [
+        "social",
+        "first_meeting",
+        "uk:first_meet:4:5"
+      ],
+      "summary": "メロロとコットンラビが工房で初めて心を通わせた"
+    },
+    {
+      "eventId": "pe_4ab_4",
+      "type": "social:first_meeting",
+      "day": 1,
+      "phase": 0,
+      "simTime": 36,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 6,
+      "participants": [
+        {
+          "uid": 6,
+          "speciesId": "lun",
+          "name": "ルナリエ",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "夢占い",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_360_6_5",
+      "outcome": {
+        "kind": "observe",
+        "label": "顔なじみ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 5,
+      "tags": [
+        "social",
+        "first_meeting",
+        "uk:first_meet:5:6"
+      ],
+      "summary": "ルナリエとコットンラビが工房で初めて心を通わせた"
+    },
+    {
+      "eventId": "pe_4ab_5",
+      "type": "social:first_meeting",
+      "day": 1,
+      "phase": 0,
+      "simTime": 81.3,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 3,
+      "participants": [
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "飛行",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_813_3_5",
+      "outcome": {
+        "kind": "greet",
+        "label": "顔なじみ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 5,
+      "tags": [
+        "social",
+        "first_meeting",
+        "uk:first_meet:3:5"
+      ],
+      "summary": "パピュロンとコットンラビが工房で初めて心を通わせた"
+    },
+    {
+      "eventId": "pe_4ab_6",
+      "type": "social:milestone",
+      "day": 1,
+      "phase": 0,
+      "simTime": 104.3,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 5,
+      "participants": [
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "initiator"
+        },
+        {
+          "uid": 6,
+          "speciesId": "lun",
+          "name": "ルナリエ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "嗅覚",
+        "夢占い"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_1043_5_6",
+      "outcome": {
+        "kind": "rest",
+        "label": "仲良くなりかけ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 4,
+      "tags": [
+        "social",
+        "milestone",
+        "仲良くなりかけ",
+        "uk:soc_lbl:5:6:仲良くなりかけ"
+      ],
+      "summary": "コットンラビとルナリエの関係が「仲良くなりかけ」に深まった"
+    },
+    {
+      "eventId": "pe_4ab_7",
+      "type": "social:milestone",
+      "day": 1,
+      "phase": 0,
+      "simTime": 113,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 4,
+      "participants": [
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "歌唱",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_1130_4_5",
+      "outcome": {
+        "kind": "observe",
+        "label": "仲良くなりかけ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 4,
+      "tags": [
+        "social",
+        "milestone",
+        "仲良くなりかけ",
+        "uk:soc_lbl:4:5:仲良くなりかけ"
+      ],
+      "summary": "メロロとコットンラビの関係が「仲良くなりかけ」に深まった"
+    },
+    {
+      "eventId": "pe_4ab_8",
+      "type": "social:milestone",
+      "day": 1,
+      "phase": 0,
+      "simTime": 134.5,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 3,
+      "participants": [
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "飛行",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_1345_3_5",
+      "outcome": {
+        "kind": "play",
+        "label": "仲良くなりかけ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 4,
+      "tags": [
+        "social",
+        "milestone",
+        "仲良くなりかけ",
+        "uk:soc_lbl:3:5:仲良くなりかけ"
+      ],
+      "summary": "パピュロンとコットンラビの関係が「仲良くなりかけ」に深まった"
+    },
+    {
+      "eventId": "pe_4ab_9",
+      "type": "social:milestone",
+      "day": 1,
+      "phase": 0,
+      "simTime": 138.8,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 4,
+      "participants": [
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "initiator"
+        },
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "歌唱",
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_1388_4_2",
+      "outcome": {
+        "kind": "greet",
+        "label": "仲良くなりかけ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 4,
+      "tags": [
+        "social",
+        "milestone",
+        "仲良くなりかけ",
+        "uk:soc_lbl:2:4:仲良くなりかけ"
+      ],
+      "summary": "メロロとポルルの関係が「仲良くなりかけ」に深まった"
+    },
+    {
+      "eventId": "pe_4ab_10",
+      "type": "social:milestone",
+      "day": 1,
+      "phase": 0,
+      "simTime": 145.3,
+      "scope": "lab",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        },
+        {
+          "uid": 5,
+          "speciesId": "cot",
+          "name": "コットンラビ",
+          "role": "partner"
+        }
+      ],
+      "skills": [
+        "発光",
+        "嗅覚"
+      ],
+      "causeEventId": null,
+      "chainId": "socch_1453_2_5",
+      "outcome": {
+        "kind": "observe",
+        "label": "仲良くなりかけ",
+        "prevLabel": "顔なじみ"
+      },
+      "importance": 4,
+      "tags": [
+        "social",
+        "milestone",
+        "仲良くなりかけ",
+        "uk:soc_lbl:2:5:仲良くなりかけ"
+      ],
+      "summary": "ポルルとコットンラビの関係が「仲良くなりかけ」に深まった"
+    },
+    {
+      "eventId": "pe_4ab_11",
+      "type": "region:skill_reaction",
+      "day": 1,
+      "phase": 0,
+      "simTime": 200,
+      "scope": "region",
+      "areaId": 0,
+      "objectId": null,
+      "phenomenonId": "pollen_glimmer",
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        },
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "observer"
+        },
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "observer"
+        }
+      ],
+      "skills": [
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": "regsk_0_forest_glow_1_0",
+      "outcome": {
+        "reactionId": "forest_glow",
+        "label": "木漏れ日の砂糖灯り",
+        "isSynergy": false,
+        "deltas": {
+          "signature": 2.2,
+          "magicActivity": 1.7,
+          "phenomenonTendency": 1.7
+        }
+      },
+      "importance": 4,
+      "tags": [
+        "region_skill",
+        "area:0",
+        "forest_glow",
+        "uk:regsk:0:forest_glow"
+      ],
+      "summary": "ポルルの発光が響き、木陰の砂糖花が淡い光に応えてほころび、金色の花粉がふわりと舞った。"
+    },
+    {
+      "eventId": "pe_4ab_12",
+      "type": "expedition:toy_found",
+      "day": 1,
+      "phase": 0,
+      "simTime": 200,
+      "scope": "region",
+      "areaId": 0,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        },
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "co_participant"
+        },
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "co_participant"
+        }
+      ],
+      "skills": [
+        "発光",
+        "飛行",
+        "歌唱"
+      ],
+      "causeEventId": null,
+      "chainId": null,
+      "outcome": {
+        "toyId": "bear",
+        "toyName": "ハートのくま"
+      },
+      "importance": 4,
+      "tags": [
+        "toy_found",
+        "bear",
+        "area:0"
+      ],
+      "summary": "こんぺいとうの森で眠った玩具「ハートのくま」を見つけた"
+    },
+    {
+      "eventId": "pe_4ab_13",
+      "type": "region:restored",
+      "day": 1,
+      "phase": 0,
+      "simTime": 200,
+      "scope": "region",
+      "areaId": 0,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        },
+        {
+          "uid": 3,
+          "speciesId": "pap",
+          "name": "パピュロン",
+          "role": "co_participant"
+        },
+        {
+          "uid": 4,
+          "speciesId": "mel",
+          "name": "メロロ",
+          "role": "co_participant"
+        }
+      ],
+      "skills": [
+        "発光",
+        "飛行",
+        "歌唱"
+      ],
+      "causeEventId": null,
+      "chainId": null,
+      "outcome": {
+        "areaId": 0,
+        "areaName": "こんぺいとうの森"
+      },
+      "importance": 5,
+      "tags": [
+        "milestone",
+        "restored",
+        "area:0",
+        "uk:restored:0"
+      ],
+      "summary": "こんぺいとうの森の環境修復を完了し、夢の光を取り戻した"
+    },
+    {
+      "eventId": "pe_4ab_14",
+      "type": "contest:won",
+      "day": 1,
+      "phase": 0,
+      "simTime": 200,
+      "scope": "formal",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "por",
+          "name": "ポルル",
+          "role": "initiator"
+        }
+      ],
+      "skills": [
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": null,
+      "outcome": {
+        "contestIndex": 0,
+        "contestName": "リボンの舞踏会",
+        "score": 88
+      },
+      "importance": 5,
+      "tags": [
+        "milestone",
+        "contest_win"
+      ],
+      "summary": "ポルルが「リボンの舞踏会」で入賞した"
+    },
+    {
+      "eventId": "pe_4ab_15",
+      "type": "pet:evolved",
+      "day": 1,
+      "phase": 0,
+      "simTime": 0,
+      "scope": "formal",
+      "areaId": null,
+      "objectId": null,
+      "phenomenonId": null,
+      "initiatorUid": 2,
+      "participants": [
+        {
+          "uid": 2,
+          "speciesId": "pors",
+          "name": "ポルル",
+          "role": "initiator"
+        }
+      ],
+      "skills": [
+        "発光"
+      ],
+      "causeEventId": null,
+      "chainId": null,
+      "outcome": {
+        "newSpeciesId": "pors",
+        "newSpeciesName": "ポルラステラ"
+      },
+      "importance": 5,
+      "tags": [
+        "milestone",
+        "evolve",
+        "pors",
+        "uk:evolve:2:pors"
+      ],
+      "summary": "ポルルがポルラステラへと進化した"
+    }
+  ]
+}

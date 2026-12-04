@@ -1,0 +1,34 @@
+category,metric,v3.0_baseline_100h,v3.0.1_10h,v3.0.1_100h,v3.0.1_100h_share_pct,notes
+summary,total_actions,N/A,13049,131463,100.00,5-pet lab fixed seed=3001 stepDt=0.5s
+summary,social_play_share_pct,40.4,18.17,17.73,17.73,Reduced from 40.4% monotony
+summary,lab_phenomena_count,22342,251,2504,N/A,Controlled via cooldowns + lower base probability
+summary,pairs_at_100_100_count,10,0,0,N/A,Was 10/10 at 10h in Ver.3.0
+action,approach_titi,N/A,1180,11159,8.49,autonomous action count
+action,co_rest,N/A,1487,15588,11.86,autonomous action count
+action,explore_spot,N/A,557,5396,4.10,autonomous action count
+action,hop,N/A,2,63,0.05,autonomous action count
+action,inspect_object,N/A,1388,13296,10.11,autonomous action count
+action,observe_friend,N/A,1057,11489,8.74,autonomous action count
+action,play_toy,N/A,589,6128,4.66,autonomous action count
+action,rest,N/A,1,91,0.07,autonomous action count
+action,skill_divine,N/A,273,2392,1.82,autonomous action count
+action,skill_fly,N/A,477,4465,3.40,autonomous action count
+action,skill_glow,N/A,862,8400,6.39,autonomous action count
+action,skill_magic,N/A,371,3492,2.66,autonomous action count
+action,skill_sing,N/A,186,1580,1.20,autonomous action count
+action,skill_sniff,N/A,215,2075,1.58,autonomous action count
+action,sleep,N/A,193,2032,1.55,autonomous action count
+action,social_greet,N/A,1628,18542,14.10,autonomous action count
+action,social_play,40.4%,2371,23314,17.73,autonomous action count
+action,wander,N/A,6,34,0.03,autonomous action count
+action,watch_phenomenon,N/A,206,1927,1.47,autonomous action count
+object,belljar,N/A,502,4749,8.89,workshop furniture usage
+object,workbench,1,580,5986,11.20,workshop furniture usage
+object,cushion,N/A,9,353,0.66,workshop furniture usage
+object,toyshelf,N/A,512,5156,9.65,workshop furniture usage
+object,musicbox,N/A,210,1624,3.04,workshop furniture usage
+object,window_light,N/A,966,8649,16.18,workshop furniture usage
+object,magic_apparatus,N/A,1056,10379,19.42,workshop furniture usage
+object,crystal_dish,N/A,398,4120,7.71,workshop furniture usage
+object,lantern,N/A,159,1271,2.38,workshop furniture usage
+object,titi_spot,N/A,1180,11159,20.88,workshop furniture usage

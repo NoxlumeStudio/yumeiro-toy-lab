@@ -1,0 +1,413 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 2,
+  "serial": 4,
+  "pets": [
+    {
+      "uid": 2,
+      "id": "por",
+      "name": "ポルル",
+      "bond": 2,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 3,
+      "id": "pap",
+      "name": "パピュロン",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 4,
+      "id": "mel",
+      "name": "メロロ",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    2,
+    3,
+    4
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 2,
+    "thread": 2,
+    "dust": 1,
+    "silver": 1,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 2,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por",
+      "pap",
+      "mel"
+    ],
+    "toys": [
+      "rabbit"
+    ],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [
+      "por"
+    ],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": []
+  },
+  "claimed": [],
+  "done": [],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 1,
+    "seed": 3000,
+    "pets": {
+      "2": {
+        "personality": {
+          "curiosity": 0.764,
+          "sociability": 0.464,
+          "activity": 0.471,
+          "caution": 0.447,
+          "affection": 0.566,
+          "focus": 0.529,
+          "sensitivity": 0.663,
+          "independence": 0.512
+        },
+        "needs": {
+          "rest": 53.4,
+          "play": 76.8,
+          "social": 65.3,
+          "affection": 82.8,
+          "explore": 60,
+          "magic": 72.3,
+          "comfort": 62.5
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.577,
+          "sociability": 0.622,
+          "activity": 0.774,
+          "caution": 0.274,
+          "affection": 0.576,
+          "focus": 0.549,
+          "sensitivity": 0.529,
+          "independence": 0.615
+        },
+        "needs": {
+          "rest": 82.4,
+          "play": 57,
+          "social": 69.5,
+          "affection": 57.3,
+          "explore": 55.3,
+          "magic": 62.9,
+          "comfort": 58.2
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "4": {
+        "personality": {
+          "curiosity": 0.565,
+          "sociability": 0.686,
+          "activity": 0.172,
+          "caution": 0.42,
+          "affection": 0.536,
+          "focus": 0.746,
+          "sensitivity": 0.806,
+          "independence": 0.448
+        },
+        "needs": {
+          "rest": 77.9,
+          "play": 52.4,
+          "social": 58.1,
+          "affection": 80.8,
+          "explore": 52.3,
+          "magic": 58.1,
+          "comfort": 61
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      }
+    },
+    "social": {
+      "2:3": {
+        "a": 2,
+        "b": 3,
+        "affinity": 100,
+        "trust": 100,
+        "interactions": 420,
+        "lastAt": 36000,
+        "sharedMemories": 12,
+        "compatibility": 0.72
+      }
+    },
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 46,
+        "magicActivity": 42,
+        "envStability": 48,
+        "resourceVitality": 52,
+        "wildlifeActivity": 50,
+        "phenomenonTendency": 44,
+        "signature": 42,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 44,
+        "magicActivity": 46,
+        "envStability": 42,
+        "resourceVitality": 48,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 50,
+        "signature": 34,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 42,
+        "magicActivity": 50,
+        "envStability": 45,
+        "resourceVitality": 46,
+        "wildlifeActivity": 42,
+        "phenomenonTendency": 52,
+        "signature": 38,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 46,
+        "magicActivity": 48,
+        "envStability": 46,
+        "resourceVitality": 50,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 48,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 48,
+        "magicActivity": 52,
+        "envStability": 44,
+        "resourceVitality": 46,
+        "wildlifeActivity": 44,
+        "phenomenonTendency": 54,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 38,
+        "magicActivity": 46,
+        "envStability": 38,
+        "resourceVitality": 44,
+        "wildlifeActivity": 40,
+        "phenomenonTendency": 50,
+        "signature": 28,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      }
+    ],
+    "migratedFromV2": true
+  }
+}

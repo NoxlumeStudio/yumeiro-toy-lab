@@ -22,3 +22,17 @@
   - 同時発生上限: `SIM_LIMITS.maxActivePhenomena = 2`（スコープ別）
   - 同一現象クールダウン: 各現象 `cooldownSec` で再発間隔を制限
   - 連鎖深度上限: `SIM_LIMITS.maxChainDepth = 3`（`SimulationEventBus` および `MagicPhenomenonManager` の双方で検証し、イベント無限再帰を確実に遮断）
+
+---
+
+## 3. Ver.3.0.1 改訂履歴（2026-12-04）— YTL-003 / YTL-004 / YTL-006 / 現象飽和是正
+- **役割ベース帰属と配列順バイアス完全撤廃（YTL-003）**:
+  - `maybeTriggerFromLabEvent` における参加者の役割（`initiator` / `partner` / `co_participant` / `observer`）を発火元イベントの `uid`/`partnerUid`/`uidA`/`uidB` から厳密に決定し、近傍エージェントは距離と UID で決定論的にソートする設計へ刷新。`agents` 配列の並び順に依存するバイアスを排除しました。
+  - 社会エッジ更新は役割重み付け（`SOCIAL_CONFIG.phenomenonRoleWeights`）かつ `chainId` 重複加算防止（`hasCreditedChain`）付きで適用されます。
+- **現象飽和の是正（`PHENOMENON_CONFIG`）**:
+  - 工房全体のグローバルクールダウン（`globalLabCooldownSec = 130s`）、記念現象クールダウン（`memorableEventCooldownSec = 260s`）、および基礎確率引き下げ（`labBaseProbGroup = 0.12`, `labBaseProbSolo = 0.05`, `labSynergyBonus = 0.07`）を `sim/simulation-config.mjs` に一元化。100時間実測で工房現象発生数を Ver.3.0 の 22,342回 → 2,504回（約88.8%削減）へ適正化しました。
+- **永続重要イベント台帳への記録（YTL-004）**:
+  - 記念性の高い工房現象（`phenomenon:lab`）を `g.sim.events` へ安定 `eventId`・参加者役割・`causeEventId`・`chainId` 付きで記録し、参加個体の記憶へ `eventId` を相互リンクします。
+- **探索パーティ全員スキル連動（YTL-006）**:
+  - `maybeTriggerForRegion` が同行パーティ全員のスキルと地域反応（`reaction.phenomenonId`）を評価し、対応する地域魔法現象を自然に誘発するよう拡張しました。
+
