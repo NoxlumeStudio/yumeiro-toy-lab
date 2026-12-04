@@ -1,0 +1,8 @@
+sim/simulation-config.mjs
+sim/simulation-events.mjs
+sim/magic-phenomena.mjs
+sim/agent-ai.mjs
+sim/simulation-save.mjs
+sim/simulation-manager.mjs
+ui.mjs
+yumeiro-v3-story-integration-interface.md

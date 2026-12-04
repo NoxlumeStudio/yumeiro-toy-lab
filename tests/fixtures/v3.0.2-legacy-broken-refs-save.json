@@ -1,0 +1,493 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 2,
+  "serial": 4,
+  "pets": [
+    {
+      "uid": 2,
+      "id": "por",
+      "name": "ポルル",
+      "bond": 2,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 3,
+      "id": "pap",
+      "name": "パピュロン",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 4,
+      "id": "mel",
+      "name": "メロロ",
+      "bond": 10,
+      "xp": 0,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    2,
+    3,
+    4
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 2,
+    "thread": 2,
+    "dust": 1,
+    "silver": 1,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 2,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por",
+      "pap",
+      "mel"
+    ],
+    "toys": [
+      "rabbit"
+    ],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [
+      "por"
+    ],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": []
+  },
+  "claimed": [],
+  "done": [],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 2,
+    "seed": 3904,
+    "pets": {
+      "2": {
+        "personality": {
+          "curiosity": 0.866,
+          "sociability": 0.589,
+          "activity": 0.507,
+          "caution": 0.544,
+          "affection": 0.601,
+          "focus": 0.515,
+          "sensitivity": 0.767,
+          "independence": 0.571
+        },
+        "needs": {
+          "rest": 76.7,
+          "play": 61.3,
+          "social": 53.1,
+          "affection": 53.9,
+          "explore": 60.3,
+          "magic": 73.2,
+          "comfort": 73.4
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "first_friend",
+              "day": 3,
+              "phase": 1,
+              "otherUid": 3,
+              "otherName": "パピュロン",
+              "eventId": "pe_30d_2",
+              "importance": 4
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.48,
+          "sociability": 0.567,
+          "activity": 0.927,
+          "caution": 0.362,
+          "affection": 0.545,
+          "focus": 0.519,
+          "sensitivity": 0.42,
+          "independence": 0.553
+        },
+        "needs": {
+          "rest": 52.4,
+          "play": 70.3,
+          "social": 77.6,
+          "affection": 74,
+          "explore": 61.2,
+          "magic": 65.7,
+          "comfort": 73
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "4": {
+        "personality": {
+          "curiosity": 0.368,
+          "sociability": 0.711,
+          "activity": 0.206,
+          "caution": 0.563,
+          "affection": 0.649,
+          "focus": 0.585,
+          "sensitivity": 0.931,
+          "independence": 0.399
+        },
+        "needs": {
+          "rest": 67.3,
+          "play": 61.7,
+          "social": 63.1,
+          "affection": 53.7,
+          "explore": 73.5,
+          "magic": 74.9,
+          "comfort": 76.2
+        },
+        "memory": {
+          "important": [
+            {
+              "kind": "phenomenon",
+              "day": 42,
+              "phase": 2,
+              "otherUid": 2,
+              "otherName": "ポルル",
+              "phenomenonId": "lab_starlight",
+              "eventId": "pe_2bd_1270",
+              "importance": 4
+            }
+          ],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      }
+    },
+    "social": {},
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 46,
+        "magicActivity": 42,
+        "envStability": 48,
+        "resourceVitality": 52,
+        "wildlifeActivity": 50,
+        "phenomenonTendency": 44,
+        "signature": 42,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 44,
+        "magicActivity": 46,
+        "envStability": 42,
+        "resourceVitality": 48,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 50,
+        "signature": 34,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 42,
+        "magicActivity": 50,
+        "envStability": 45,
+        "resourceVitality": 46,
+        "wildlifeActivity": 42,
+        "phenomenonTendency": 52,
+        "signature": 38,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 46,
+        "magicActivity": 48,
+        "envStability": 46,
+        "resourceVitality": 50,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 48,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 48,
+        "magicActivity": 52,
+        "envStability": 44,
+        "resourceVitality": 46,
+        "wildlifeActivity": 44,
+        "phenomenonTendency": 54,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 38,
+        "magicActivity": 46,
+        "envStability": 38,
+        "resourceVitality": 44,
+        "wildlifeActivity": 40,
+        "phenomenonTendency": 50,
+        "signature": 28,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      }
+    ],
+    "events": {
+      "seq": 0,
+      "items": [
+        {
+          "eventId": "pe_30d_3",
+          "type": "phenomenon:lab",
+          "simTime": 240,
+          "day": 3,
+          "phase": 1,
+          "areaId": null,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "partner"
+            }
+          ],
+          "skills": [
+            "発光",
+            "飛行"
+          ],
+          "tags": [
+            "lab_starlight"
+          ],
+          "causeEventId": "pe_30d_2",
+          "relatedEventIds": [],
+          "chainId": "chain_30d",
+          "importance": 4,
+          "summary": "星明かりの共鳴が灯った"
+        },
+        {
+          "eventId": "pe_orphan_99",
+          "type": "phenomenon:lab",
+          "simTime": 300,
+          "day": 4,
+          "phase": 0,
+          "areaId": null,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "tags": [],
+          "causeEventId": "pe_vanished_404",
+          "relatedEventIds": [],
+          "chainId": null,
+          "importance": 3,
+          "summary": "旧版で原因履歴が消失した現象"
+        }
+      ]
+    },
+    "rotation": {
+      "pinnedUids": [],
+      "lastShownAt": {},
+      "showCounts": {},
+      "turnSeq": 0
+    },
+    "migratedFromV2": true
+  }
+}

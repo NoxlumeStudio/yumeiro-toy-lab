@@ -10,7 +10,11 @@ import { species } from '../data.mjs';
 import { SIM_LIMITS, SOCIAL_CONFIG, PHENOMENON_CONFIG } from './simulation-config.mjs';
 import { recordMemory, addExperience } from './agent-memory.mjs';
 import { setEmotionImpulse } from './agent-needs.mjs';
-import { recordPersistentEvent } from './simulation-events.mjs';
+import {
+  recordPersistentEvent,
+  recordCausalOriginEvent,
+  findPersistentEventRaw,
+} from './simulation-events.mjs';
 
 export const PHENOMENON_DEFS = {
   // ---- Workshop Resonant Phenomena (Emergent from Toimel skills & lab objects) ----
@@ -416,6 +420,50 @@ export class MagicPhenomenonManager {
       if (gameState?.sim?.events && isMemorable) {
         this.lastMemorableLabAt = simTime;
         const initName = participantRoles.find((r) => r.role === 'initiator')?.name || participantRoles[0]?.name || '仲間たち';
+
+        // YTL-004 (Ver.3.0.2 Section 08): preserve causal origin for persistent emergent phenomena.
+        // If event.causeEventId already exists in the persistent ledger/archive, link it directly;
+        // otherwise, if triggered by a real short-term action, persist a compact causal:action_origin
+        // record in the lightweight archive so causality is always resolvable (never fabricating causes
+        // for genuinely spontaneous phenomena).
+        let resolvedCauseId = null;
+        let causeKind = 'spontaneous';
+        if (event.causeEventId && findPersistentEventRaw(gameState.sim.events, event.causeEventId)) {
+          resolvedCauseId = event.causeEventId;
+          causeKind = 'persistent_event';
+        } else if (actionType) {
+          const originParticipants = participantRoles
+            .filter((r) => r.role === 'initiator' || r.role === 'partner' || r.role === 'co_participant')
+            .map(({ uid, speciesId, name, role }) => ({ uid, speciesId, name, role }));
+          const originEv = recordCausalOriginEvent(
+            gameState.sim.events,
+            {
+              actionType,
+              sourceEventType: event.type || 'agent:action_start',
+              sourceEventId: event.id || null,
+              label: event.payload?.label || null,
+              day,
+              phase,
+              simTime: Number.isFinite(event.simTime) ? event.simTime : simTime,
+              scope: 'lab',
+              objectId: event.payload?.objectId || null,
+              initiatorUid,
+              participants: originParticipants.length
+                ? originParticipants
+                : participantRoles.slice(0, 2).map(({ uid, speciesId, name, role }) => ({ uid, speciesId, name, role })),
+              skills: skillsInvolved,
+              chainId: ph.chainId,
+              summary: `${initName}の行動（${actionType}）が工房の共鳴のきっかけになった`,
+            },
+            gameState.sim.seed,
+            gameState
+          );
+          if (originEv) {
+            resolvedCauseId = originEv.eventId;
+            causeKind = 'action_origin';
+          }
+        }
+
         persistentEv = recordPersistentEvent(
           gameState.sim.events,
           {
@@ -429,14 +477,16 @@ export class MagicPhenomenonManager {
             initiatorUid,
             participants: participantRoles.map(({ uid, speciesId, name, role }) => ({ uid, speciesId, name, role })),
             skills: skillsInvolved,
-            causeEventId: event.causeEventId || null,
+            causeEventId: resolvedCauseId,
+            causeKind,
             chainId: ph.chainId,
             outcome: { phenomenonName: def.name, triggerAction: actionType, groupSize: group.length },
             importance: group.length >= 3 || hasSkillSynergy ? 4 : 3,
             tags: ['phenomenon', 'lab', def.id],
             summary: `${initName}たちの気配が共鳴し、工房で「${def.name}」がきらめいた`,
           },
-          gameState.sim.seed
+          gameState.sim.seed,
+          gameState
         );
       }
 

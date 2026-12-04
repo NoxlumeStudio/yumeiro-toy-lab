@@ -62,6 +62,7 @@ const sim=new SimulationManager({
 });
 sim.configure(settings);
 if(g)sim.bindGameState(g);
+sim.eventBus.on('lab:residents_rotated',()=>{syncLabResidentNodes();});
 if(typeof window!=='undefined')window.__yumeiroSim=sim;
 
 let screen='title', choiceId=null, slots={}, petId=null, selection='', bookTab='species', bookSelected='', ownFilter='', petSort='recent', fusionId='fusea', donors=['',''], fusionToy='', exploredSelection=null, contestPet='', settingsParent=false;
@@ -168,6 +169,7 @@ function resetScroll(selector){
  if(pane)pane.scrollTop=0;
 }
 function route(next,selected=''){
+ if(next!=='lab')sim.setObservedLabPet?.(null);
  screen=next;choiceId=null;slots={};selection=selected;exploredSelection=null;
  render(false);
 }
@@ -301,6 +303,91 @@ function shell(content,sceneId=''){
  '</div>';
 }
 
+function labLeaderHtml(leader,petTapAct){
+ return '<button type="button" class="workshop-actor actor-leader belljar-display'+(isFinal('fg-lab-belljar')?' has-belljar-img':'')+'" data-act="'+petTapAct+'" data-arg="'+leader.uid+'" data-sim-uid="'+leader.uid+'" data-actor="party-0" data-ground-y="1" style="--actor-x:52%;--actor-y:52%;--actor-z:3" title="'+escape(leader.name)+(settings.simEnabled?'に呼びかける':'の詳細を見る')+'">'+
+  '<span class="belljar-halo" aria-hidden="true"></span>'+
+  (isFinal('fg-lab-belljar')?optionalArt('fg-lab-belljar','belljar-img-back'):'')+
+  art(species[leader.id].assetId,'sprite leader-sprite sim-anim-sprite',false,{decorative:true})+
+  (isFinal('fg-lab-belljar')?optionalArt('fg-lab-belljar','belljar-img-overlay'):'<span class="belljar-glass" aria-hidden="true"></span><span class="belljar-base" aria-hidden="true"></span>')+
+  (settings.simEnabled?'<span class="sim-emotion-badge" aria-hidden="true">✦</span>':'')+
+  '<span class="actor-nameplate">'+escape(leader.name)+' <small>Lv.'+game.level(leader)+'</small></span>'+
+ '</button>';
+}
+function labCompanionHtml(p,idx,petTapAct){
+ const fallbackPos=['--actor-x:68%;--actor-y:69%;--actor-z:14','--actor-x:36%;--actor-y:71%;--actor-z:15','--actor-x:60%;--actor-y:74%;--actor-z:16','--actor-x:28%;--actor-y:72%;--actor-z:15'][idx]||'--actor-x:50%;--actor-y:72%;--actor-z:14';
+ return '<button type="button" class="workshop-actor actor-companion sim-roamer" data-act="'+petTapAct+'" data-arg="'+p.uid+'" data-sim-uid="'+p.uid+'" data-actor="party-'+(idx+1)+'" data-ground-y="1" style="'+fallbackPos+'" title="'+escape(p.name)+(settings.simEnabled?'に呼びかける':'の詳細を見る')+'">'+
+  art(species[p.id].assetId,'sprite companion-sprite sim-anim-sprite',false,{decorative:true})+
+  '<span class="actor-shadow" aria-hidden="true"></span>'+
+  (settings.simEnabled?'<span class="sim-emotion-badge" aria-hidden="true">✦</span>':'')+
+  '<span class="actor-nameplate">'+escape(p.name)+'</span>'+
+ '</button>';
+}
+function syncLabResidentNodes(){
+ if(!g||screen!=='lab'||awakenAnim||!settings.simEnabled)return;
+ const actorLayer=app.querySelector('.workshop-actors');
+ if(!actorLayer)return;
+ let liveAgents=[];
+ try{liveAgents=sim.getLabResidents?.()||[];}catch{return;}
+ const activePets=liveAgents.map(a=>g.pets.find(p=>p.uid===a.uid)).filter(Boolean);
+ if(!activePets.length)return;
+ const activeUidSet=new Set(activePets.map(p=>p.uid));
+ const petTapAct=settings.simEnabled?'greetLabPet':'inspectPet';
+
+ const existingByUid=new Map();
+ const existingNodes=[...actorLayer.querySelectorAll('[data-sim-uid]')];
+ for(const node of existingNodes){
+  const uid=Number(node.getAttribute?.('data-sim-uid')??node.dataset?.simUid);
+  if(!activeUidSet.has(uid)||existingByUid.has(uid)){
+   node.remove();
+  }else{
+   existingByUid.set(uid,node);
+  }
+ }
+
+ const createNodeFromHtml=html=>{
+  const wrap=document.createElement('div');
+  wrap.innerHTML=html;
+  return wrap.firstElementChild;
+ };
+ activePets.forEach((p,idx)=>{
+  const isLeader=p.uid===g.party?.[0]||idx===0;
+  const existing=existingByUid.get(p.uid);
+  if(existing){
+   const wasLeader=existing.classList?.contains('actor-leader');
+   if(Boolean(wasLeader)===isLeader){
+    existing.dataset.actor='party-'+idx;
+    existing.dataset.act=petTapAct;
+    existing.dataset.arg=String(p.uid);
+    return;
+   }
+   existing.remove();
+  }
+  const html=isLeader?labLeaderHtml(p,petTapAct):labCompanionHtml(p,idx-1,petTapAct);
+  const node=createNodeFromHtml(html);
+  if(node)actorLayer.appendChild(node);
+ });
+
+ if(labInteraction&&!activeUidSet.has(labInteraction.uid)){
+  labInteraction=null;
+  sim.setObservedLabPet?.(null);
+  const card=app.querySelector('.ws-note-card');
+  if(card){
+   const w=card.querySelector('.ws-whisper');
+   const defaultLine=g.done.includes(5)?'戻ってきた夢を、図鑑にもっと集めよう。':g.done.length?'次の場所にも、眠っている玩具が待ってるよ。':'最初はこんぺいとうの森へ。今日はどんな夢に会えるかな？';
+   if(w)w.innerHTML='<b>ティティ</b>「'+defaultLine+'」';
+   card.querySelector('.ws-sim-actions')?.remove();
+  }
+ }
+
+ const rotBtn=app.querySelector('.ws-rotate-btn');
+ if(rotBtn){
+  const benchCount=Math.max(0,g.pets.length-activePets.length);
+  rotBtn.textContent='工房の仲間を交代（控え'+benchCount+'体）';
+ }
+
+ try{sim.syncLabDOMNow?.(settings.reduce);}catch(err){console.error('[sim.syncLabDOMNow]',err);}
+}
+
 /* ==========================================================================
    4. LIVING MAGICAL WORKSHOP HOME (lab)
    ========================================================================== */
@@ -314,7 +401,12 @@ function lab(){
  const fixedCount=g.toys.filter(t=>t.fixed).length;
  const partyPets=g.party.map(uid=>g.pets.find(p=>p.uid===uid)).filter(Boolean);
  const leader=partyPets[0];
- const residents=settings.simEnabled?(sim.getLabResidents?.()||[]).slice(1).map(a=>g.pets.find(p=>p.uid===a.uid)).filter(Boolean):partyPets.slice(1);
+ let residents=partyPets.slice(1);
+ if(settings.simEnabled){
+  try{
+   residents=(sim.getLabResidents?.()||[]).slice(1).map(a=>g.pets.find(p=>p.uid===a.uid)).filter(Boolean);
+  }catch{residents=partyPets.slice(1);}
+ }
  const workshopLine=labInteraction?.line||(g.done.includes(5)?'戻ってきた夢を、図鑑にもっと集めよう。':g.done.length?'次の場所にも、眠っている玩具が待ってるよ。':'最初はこんぺいとうの森へ。今日はどんな夢に会えるかな？');
  const petTapAct=settings.simEnabled?'greetLabPet':'inspectPet';
  const dockItems=[
@@ -340,23 +432,8 @@ function lab(){
    '<div class="workshop-actor actor-titi" data-actor="titi" data-ground-y="1" style="--actor-x:23%;--actor-y:55%;--actor-z:2">'+
     art(unclaimed>0?'titi-smile':'titi','sprite titi-figure',false,{decorative:true,fallbackHtml:'<span class="titi-emblem" aria-hidden="true">'+svgIcon('key','ico')+'<span>Titi</span></span>'})+
    '</div>'+
-   (leader?'<button type="button" class="workshop-actor actor-leader belljar-display'+(isFinal('fg-lab-belljar')?' has-belljar-img':'')+'" data-act="'+petTapAct+'" data-arg="'+leader.uid+'" data-sim-uid="'+leader.uid+'" data-actor="party-0" data-ground-y="1" style="--actor-x:52%;--actor-y:52%;--actor-z:3" title="'+escape(leader.name)+(settings.simEnabled?'に呼びかける':'の詳細を見る')+'">'+
-    '<span class="belljar-halo" aria-hidden="true"></span>'+
-    (isFinal('fg-lab-belljar')?optionalArt('fg-lab-belljar','belljar-img-back'):'')+
-    art(species[leader.id].assetId,'sprite leader-sprite sim-anim-sprite',false,{decorative:true})+
-    (isFinal('fg-lab-belljar')?optionalArt('fg-lab-belljar','belljar-img-overlay'):'<span class="belljar-glass" aria-hidden="true"></span><span class="belljar-base" aria-hidden="true"></span>')+
-    (settings.simEnabled?'<span class="sim-emotion-badge" aria-hidden="true">✦</span>':'')+
-    '<span class="actor-nameplate">'+escape(leader.name)+' <small>Lv.'+game.level(leader)+'</small></span>'+
-   '</button>':'')+
-   residents.map((p,idx)=>{
-    const fallbackPos=['--actor-x:68%;--actor-y:69%;--actor-z:14','--actor-x:36%;--actor-y:71%;--actor-z:15','--actor-x:60%;--actor-y:74%;--actor-z:16','--actor-x:28%;--actor-y:72%;--actor-z:15'][idx]||'--actor-x:50%;--actor-y:72%;--actor-z:14';
-    return '<button type="button" class="workshop-actor actor-companion sim-roamer" data-act="'+petTapAct+'" data-arg="'+p.uid+'" data-sim-uid="'+p.uid+'" data-actor="party-'+(idx+1)+'" data-ground-y="1" style="'+fallbackPos+'" title="'+escape(p.name)+(settings.simEnabled?'に呼びかける':'の詳細を見る')+'">'+
-     art(species[p.id].assetId,'sprite companion-sprite sim-anim-sprite',false,{decorative:true})+
-     '<span class="actor-shadow" aria-hidden="true"></span>'+
-     (settings.simEnabled?'<span class="sim-emotion-badge" aria-hidden="true">✦</span>':'')+
-     '<span class="actor-nameplate">'+escape(p.name)+'</span>'+
-    '</button>';
-   }).join('')+
+   (leader?labLeaderHtml(leader,petTapAct):'')+
+   residents.map((p,idx)=>labCompanionHtml(p,idx,petTapAct)).join('')+
   '</div>'+
   '<div class="stage-layer layer-fg" aria-hidden="true">'+optionalArt('fg-lab-lantern','fg-lantern-layer')+'</div>'+
   '<div class="stage-layer layer-hud workshop-hud">'+
@@ -1313,6 +1390,7 @@ function render(preserveScroll=true){
  }
  const simScreen=awakenAnim?'awaken':(screen==='map'&&g?.trip?'expedition':screen);
  try{sim.syncContext(g,simScreen,app);}catch(err){console.error('[sim.syncContext]',err);}
+ if(simScreen==='lab'&&settings.simEnabled)syncLabResidentNodes();
  ensureDebugDrawer();
 }
 
@@ -1323,7 +1401,7 @@ function ensureDebugDrawer(){
   el=document.createElement('aside');
   el.id='sim-debug';
   el.className='sim-debug-drawer';
-  el.innerHTML='<div class="sim-debug-bar"><strong>Ver.3.0.1 Sim Debug</strong><div class="sim-debug-btns"><button type="button" data-simdbg="pause">一時停止/再開</button><button type="button" data-simdbg="step">+1秒</button><button type="button" data-simdbg="seed">Seed=42</button><button type="button" data-simdbg="phenom">現象発生</button><button type="button" data-simdbg="close">閉じる</button></div></div><pre class="sim-debug-pre"></pre>';
+  el.innerHTML='<div class="sim-debug-bar"><strong>Ver.3.0.2 Sim Debug</strong><div class="sim-debug-btns"><button type="button" data-simdbg="pause">一時停止/再開</button><button type="button" data-simdbg="step">+1秒</button><button type="button" data-simdbg="seed">Seed=42</button><button type="button" data-simdbg="phenom">現象発生</button><button type="button" data-simdbg="close">閉じる</button></div></div><pre class="sim-debug-pre"></pre>';
   el.addEventListener('click',e=>{
    const cmd=e.target.closest('[data-simdbg]')?.dataset.simdbg;
    if(!cmd)return;
@@ -1352,7 +1430,7 @@ function settingsDialog(){
  popup('設定',body);
 }
 function newGame(){
- close();g=game.fresh();ensureSimState(g);sim.bindGameState(g);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';save();resume();
+ close();g=game.fresh();ensureSimState(g);sim.bindGameState(g);sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';save();resume();
 }
 function changed(){save();render();}
 function celebration(p,verb){
@@ -1479,6 +1557,7 @@ const actions={
   const res=sim.rotateLabResidents?.({count:1,forceSafe:true,reason:'manual_button'});
   if(res?.rotated){
    labInteraction=null;
+   sim.setObservedLabPet?.(null);
    sound('page',settings);changed();
    const inPet=g.pets.find(x=>x.uid===res.inUids[0]);
    toast(inPet?inPet.name+'が工房へ遊びに来ました。':'工房の仲間を交代しました。');
@@ -1514,7 +1593,7 @@ const actions={
    announce(r.won?'入賞しました':'審査結果',game.contests[index].name+' ／ '+r.score+' 点（最高 '+r.best+' 点）'+(r.prize?'。初回合格報酬を獲得しました。':''),r.won?'goal':'care');
   }
  },
- export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.0.1.json');}},
+ export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.0.2.json');}},
  exportLegacy(version){const old=storageGet(version==='2'?game.VERSION2_BACKUP:game.LEGACY_BACKUP);if(old)downloadSave(old,'yumeiro-toy-lab-legacy-'+version+'.json');},
  import(){imports.value='';imports.click();},
  importConfirm(){
@@ -1523,7 +1602,7 @@ const actions={
   ensureSimState(g);
   sim.bindGameState(g);
   if(pendingImport.settings){settings=pendingImport.settings;sim.configure(settings);persistSettings();music(audioScreen,settings);}
-  pendingImport=null;labInteraction=null;close();save();resume();toast('セーブを読み込みました。');
+  pendingImport=null;labInteraction=null;sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
  }
 };
 function downloadSave(raw,name){
@@ -1534,7 +1613,7 @@ let pendingImport=null;
 function reloadIfChanged(){
  const raw=storageGet(game.SAVE);
  if(raw===lastSave)return false;
- lastSave=raw;pendingImport=null;invalidSave=false;
+ lastSave=raw;pendingImport=null;invalidSave=false;labInteraction=null;sim.setObservedLabPet?.(null);
  try{g=raw?game.decode(raw):null;if(g){ensureSimState(g);sim.bindGameState(g);}}catch{g=null;invalidSave=true;}
  close();
  if(g&&screen!=='title')resume();else route('title');
@@ -1599,7 +1678,7 @@ document.addEventListener('change',evt=>{
   sim.configure(settings);
   persistSettings();
   if(id==='debugPanel')ensureDebugDrawer();
-  if(id==='simEnabled'){labInteraction=null;render();}
+  if(id==='simEnabled'){labInteraction=null;sim.setObservedLabPet?.(null);render();}
   return;
  }else if(id==='envIntensity'||id==='particleDensity'){
   settings[id]=value;

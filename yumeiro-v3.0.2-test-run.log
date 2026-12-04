@@ -1,0 +1,13 @@
+PASS [T01] YTL-004: Seed 3901 + 140 normal event flood preserves causeEventId & important memory targets (27.40ms) — active=120/120, archive=0, causeStatus=active, brokenRefs=0
+PASS [T02] YTL-004: 250 equal-priority (importance=5) event flood never drops core milestones (28.48ms) — all 5 core milestones preserved after 250 importance=5 events, active=120, archive=0
+PASS [T03] YTL-004: Short-term action origin persisted cleanly via MagicPhenomenonManager; spontaneous stays causeEventId=null (7.10ms) — actionOrigin=pe_30f_1 (chainLen=2), spontaneousCause=null (spontaneous)
+PASS [T04] YTL-004: Legacy Ver.3.0.1 broken refs safely recovered from facts or marked missing_legacy_history (0 fabrication) (4.54ms) — recovered=2 (simTime=null), unrecoverableLegacy=1 (pe_vanished_404), newBrokenRefs=0, migratedSimTime=300
+PASS [T05] YTL-004: 100-hour (360,000s) long-term simulation & save/load round-trip has 0 broken references (27639.21ms) — 100h (360,000s) complete: active=64, archive=167, saveBytes=259050B, brokenRefs=0
+PASS [T06] YTL-008: sinceSimTime exact repro (3s & 9s with sinceSimTime=6), boundaries, omitted, invalid & legacy null (4.97ms) — 12 time-query matrix cases + 4 StoryCondition checks passed
+PASS [T07] YTL-008: Compound filters, includeArchived, filter-before-limit, consumedEventIds & zero mutation (YTL-002) (2.37ms) — filter-before-limit=OK, archiveToggle=(1 vs 0), consumedEventIds=OK, stateImmutable=OK
+PASS [T08] YTL-008: Logical simTime stays monotonic across screen transitions, save/load, evolve & fuse (32.26ms) — tBefore=45.0s -> reload=50.0s -> later=65.0s, evolve/fuse monotonic=OK
+PASS [T09] YTL-009: Real ui.mjs synchronizes .workshop-actors DOM on auto-rotation for 6-pet & 10-pet rosters (1108.52ms) — roster_6_pets(5->7), roster_10_pets(6->7)
+PASS [T10] YTL-009: Observed protection, stale greeting clear, manual swap, pin, nav/settings/reload & 0 listener leaks (200.72ms) — protected=OK, staleClear=OK, manualSwap=OK, pin=OK, navCycles=3, simToggle=OK, reload=OK, listeners=1
+====================================================================
+VER.3.0.2 TARGETED VERIFICATION SUMMARY: 10/10 PASSED, 0 FAILED
+====================================================================

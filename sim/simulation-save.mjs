@@ -1,9 +1,9 @@
 /* ==========================================================================
-   YUMEIRO TOY LAB Ver.3.0.1 — Persistent Save Schema, Ver.2.1 & Ver.3.0 Migration
-   & Read-Only Immutable Story Integration Query Interface
-   Fixes YTL-002 (deeply cloned & frozen DTOs), YTL-004 (persistent event ledger
-   persistence & budget), YTL-007 (lab rotation state persistence), and completes
-   the Story Integration API.
+   YUMEIRO TOY LAB Ver.3.0.2 — Persistent Save Schema, Ver.2.1 / Ver.3.0 /
+   Ver.3.0.1 Migration & Read-Only Immutable Story Integration Interface
+   Fixes YTL-002 (deeply cloned & frozen DTOs), YTL-004 (reference-safe
+   persistent ledger + lightweight archive + legacy reconciliation),
+   YTL-007 (lab rotation state), and YTL-008 (monotonic simTime & sinceSimTime).
    ========================================================================== */
 
 import { species, areas } from '../data.mjs';
@@ -15,6 +15,13 @@ import {
   createPersistentEventStore,
   sanitizePersistentEventStore,
   enforcePersistentEventCap,
+  enforceArchiveCap,
+  collectActiveEventReferences,
+  reconcilePersistentEventReferences,
+  resolvePersistentEvent,
+  getEventCausalChain,
+  auditPersistentEventIntegrity,
+  findPersistentEventRaw,
   recordPersistentEvent,
   queryPersistentEvents,
 } from './simulation-events.mjs';
@@ -91,6 +98,7 @@ export function createEmptySimState(seed = null, doneAreas = []) {
   return {
     simVersion: SIM_VERSION,
     seed: (Number(seed) >>> 0) || ((Date.now() ^ 0x9e3779b9) >>> 0),
+    simTime: 0,
     pets: {},
     social: {},
     ecology: createInitialEcology(doneAreas),
@@ -186,10 +194,13 @@ export function ensureSimState(g, fixedSeed = null) {
   const sim = {
     simVersion: SIM_VERSION,
     seed,
+    simTime: Number.isFinite(Number(raw.simTime)) && Number(raw.simTime) >= 0
+      ? Math.round(Number(raw.simTime) * 10) / 10
+      : 0,
     pets: {},
     social: {},
     ecology: sanitizeEcology(raw.ecology, doneAreas),
-    events: sanitizePersistentEventStore(raw.events),
+    events: createPersistentEventStore(),
     rotation: sanitizeRotationState(raw.rotation, validUids),
     migratedFromV2: isNewMigration ? (g.pets?.length > 0 || g.tick > 0) : Boolean(raw.migratedFromV2),
   };
@@ -217,20 +228,38 @@ export function ensureSimState(g, fixedSeed = null) {
     }
   }
 
+  // Sanitize persistent events AFTER pets are populated so reference-aware cap knows all memories!
+  const memoryRefs = collectActiveEventReferences({ sim });
+  sim.events = sanitizePersistentEventStore(raw.events, memoryRefs);
+
+  // Preserve monotonic simTime floor across Ver.3.0.1 -> Ver.3.0.2 migration and reloads (Section 12)
+  let maxEventTime = sim.simTime;
+  for (const ev of [...sim.events.items, ...sim.events.archive]) {
+    if (typeof ev.simTime === 'number' && Number.isFinite(ev.simTime) && ev.simTime > maxEventTime) {
+      maxEventTime = ev.simTime;
+    }
+  }
+  sim.simTime = Math.round(maxEventTime * 10) / 10;
+
   // Reconcile sparse Social Graph (preserving Ver.3.0 values untouched) and prune orphaned UIDs
   const graph = new SocialGraph(raw.social || {});
   graph.prune(validUids);
   sim.social = graph.serialize();
 
   g.sim = sim;
-  enforceSaveSizeBudget(g.sim);
+
+  // Reconcile any pre-existing broken references from legacy Ver.3.0.1 saves without fabricating facts
+  reconcilePersistentEventReferences(g);
+
+  enforceSaveSizeBudget(g.sim, g);
   return g.sim;
 }
 
 /**
- * Guardrail ensuring g.sim stays well under localStorage limits even after long play.
+ * Guardrail ensuring g.sim stays well under localStorage limits even after long play,
+ * while preserving core milestones and active event references (Section 09).
  */
-export function enforceSaveSizeBudget(sim) {
+export function enforceSaveSizeBudget(sim, gameState = null) {
   if (!sim) return;
   let size = JSON.stringify(sim).length;
   if (size <= SIM_LIMITS.maxSimSaveBytes) return;
@@ -244,9 +273,18 @@ export function enforceSaveSizeBudget(sim) {
   size = JSON.stringify(sim).length;
   if (size <= SIM_LIMITS.maxSimSaveBytes) return;
 
-  // 2. Trim lower-priority persistent events while protecting milestones
+  // 2. Compact lower-priority persistent events reference-safely (moving referenced/milestones to archive)
   if (sim.events?.items?.length > SIM_LIMITS.protectedMilestoneEvents) {
-    enforcePersistentEventCap(sim.events, SIM_LIMITS.protectedMilestoneEvents);
+    const refs = collectActiveEventReferences(gameState || { sim });
+    enforcePersistentEventCap(sim.events, SIM_LIMITS.protectedMilestoneEvents, refs);
+  }
+  size = JSON.stringify(sim).length;
+  if (size <= SIM_LIMITS.maxSimSaveBytes) return;
+
+  // 2b. Trim unreferenced non-core archive entries (core_milestone & referenced entries stay protected)
+  if (sim.events?.archive?.length > 40) {
+    const refs = collectActiveEventReferences(gameState || { sim });
+    enforceArchiveCap(sim.events, 40, refs);
   }
   size = JSON.stringify(sim).length;
   if (size <= SIM_LIMITS.maxSimSaveBytes) return;
@@ -263,7 +301,7 @@ export function enforceSaveSizeBudget(sim) {
  * Handle formal Evolution: preserve UID, personality, memory, social edges, experience,
  * append an important evolution milestone memory, and record persistent event.
  */
-export function recordEvolutionInSim(g, pet) {
+export function recordEvolutionInSim(g, pet, simTime = null) {
   if (!g?.sim || !pet) return null;
   const key = String(pet.uid);
   const rec = g.sim.pets[key];
@@ -271,6 +309,7 @@ export function recordEvolutionInSim(g, pet) {
   const day = 1 + Math.floor((g.tick || 0) / 3);
   const phase = (g.tick || 0) % 3;
   const sp = species[pet.id];
+  const evTime = Number.isFinite(simTime) ? simTime : (Number.isFinite(g.sim.simTime) ? g.sim.simTime : 0);
 
   let pev = null;
   if (g.sim.events) {
@@ -280,7 +319,7 @@ export function recordEvolutionInSim(g, pet) {
         type: 'pet:evolved',
         day,
         phase,
-        simTime: 0,
+        simTime: evTime,
         scope: 'formal',
         initiatorUid: pet.uid,
         participants: [{ uid: pet.uid, speciesId: pet.id, name: pet.name, role: 'initiator' }],
@@ -291,7 +330,8 @@ export function recordEvolutionInSim(g, pet) {
         uniqueKey: `evolve:${pet.uid}:${pet.id}`,
         summary: `${pet.name}が${sp?.name || pet.id}へと進化した`,
       },
-      g.sim.seed
+      g.sim.seed,
+      g
     );
   }
 
@@ -313,12 +353,13 @@ export function recordEvolutionInSim(g, pet) {
  * Handle formal Dream Fusion: create fresh independent record for new pet UID,
  * record donor lineage in birth memory & persistent event without deleting donors.
  */
-export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
+export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null, simTime = null) {
   if (!g?.sim || !newPet) return null;
   const day = 1 + Math.floor((g.tick || 0) / 3);
   const phase = (g.tick || 0) % 3;
   const donorNames = [donorA?.name, donorB?.name].filter(Boolean);
   const spNew = species[newPet.id];
+  const evTime = Number.isFinite(simTime) ? simTime : (Number.isFinite(g.sim.simTime) ? g.sim.simTime : 0);
 
   let pev = null;
   if (g.sim.events) {
@@ -332,7 +373,7 @@ export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
         type: 'pet:fused',
         day,
         phase,
-        simTime: 0,
+        simTime: evTime,
         scope: 'formal',
         initiatorUid: newPet.uid,
         participants,
@@ -343,7 +384,8 @@ export function recordFusionBirthInSim(g, newPet, donorA, donorB, rng = null) {
         uniqueKey: `fusion:${newPet.uid}`,
         summary: `${donorNames.join('と')}の夢が響き合い、${newPet.name}が誕生した`,
       },
-      g.sim.seed
+      g.sim.seed,
+      g
     );
   }
 
@@ -448,7 +490,8 @@ export function createStoryIntegrationInterface(
   getPhenomenaManager,
   getEventBus,
   getAgents = () => [],
-  getLabStatus = null
+  getLabStatus = null,
+  getSimTime = null
 ) {
   const toEdgeDTO = (edge) => {
     if (!edge) return null;
@@ -583,6 +626,36 @@ export function createStoryIntegrationInterface(
     queryPersistentEvents(filter = {}) {
       const g = getGameState();
       return queryPersistentEvents(g?.sim?.events, filter);
+    },
+
+    getPersistentEventById(eventId) {
+      const g = getGameState();
+      const raw = findPersistentEventRaw(g?.sim?.events, eventId);
+      return raw ? deepFreeze(deepClone(raw)) : null;
+    },
+
+    resolvePersistentEvent(eventId) {
+      const g = getGameState();
+      return resolvePersistentEvent(g?.sim?.events, eventId);
+    },
+
+    getEventCausalChain(eventId, maxDepth = 6) {
+      const g = getGameState();
+      return getEventCausalChain(g?.sim?.events, eventId, maxDepth);
+    },
+
+    getEventIntegrityReport() {
+      const g = getGameState();
+      return auditPersistentEventIntegrity(g);
+    },
+
+    getCurrentSimTime() {
+      const live = typeof getSimTime === 'function' ? getSimTime() : null;
+      if (typeof live === 'number' && Number.isFinite(live)) {
+        return Math.round(live * 10) / 10;
+      }
+      const g = getGameState();
+      return Number.isFinite(g?.sim?.simTime) ? g.sim.simTime : 0;
     },
 
     getPersonalityProfile(petUid) {
@@ -789,9 +862,13 @@ export function createStoryIntegrationInterface(
         if (!reactionId && eco.observedSkillInteractions.length === 0) return false;
       }
 
-      // Check persistent event query (with optional unconsumed filter)
+      // Check persistent event query (with time bounds, archive search, and filter-before-limit!)
       if (spec.persistentEvent && typeof spec.persistentEvent === 'object') {
-        const matches = api.queryPersistentEvents(spec.persistentEvent);
+        const queryFilter = { ...spec.persistentEvent };
+        // Always evaluate all matches BEFORE applying consumed filter & minCount (Section 13)
+        delete queryFilter.limit;
+        delete queryFilter.minCount;
+        const matches = api.queryPersistentEvents(queryFilter);
         const filtered = spec.requireUnconsumedEvent
           ? matches.filter((ev) => !consumed.has(ev.eventId))
           : matches;

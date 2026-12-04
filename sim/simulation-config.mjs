@@ -1,10 +1,10 @@
 /* ==========================================================================
-   YUMEIRO TOY LAB Ver.3.0.1 — Centralized Simulation Configuration
+   YUMEIRO TOY LAB Ver.3.0.2 — Centralized Simulation Configuration
    All weights, caps, cadences, social diminishing-return curves, rotation rules,
    and phenomenon pacing are data-driven here.
    ========================================================================== */
 
-export const SIM_VERSION = 2;
+export const SIM_VERSION = 3;
 
 export const simSettingsDefaults = {
   simEnabled: true,
@@ -25,8 +25,9 @@ export const SIM_LIMITS = {
   maxChainDepth: 3,          // Max emergent event chain hops
   maxEventHistory: 80,       // Short-term event bus ring buffer
 
-  // Persistent important event ledger (YTL-004)
+  // Persistent important event ledger & lightweight archive (YTL-004 Ver.3.0.2)
   maxPersistentEvents: 120,
+  maxArchivedEvents: 320,
   protectedMilestoneEvents: 64,
 
   // Save & memory capacity caps (prevents localStorage bloat)
@@ -106,9 +107,10 @@ export const PHENOMENON_CONFIG = {
 };
 
 export const ROTATION_CONFIG = {
-  // Safe bench participation rotation when g.pets.length > SIM_LIMITS.maxLabAgents (YTL-007)
+  // Safe bench participation rotation when g.pets.length > SIM_LIMITS.maxLabAgents (YTL-007 / YTL-009)
   autoRotateIntervalSec: 75,
   minStaySec: 42,
+  playerInteractGraceSec: 18,
 };
 
 export const NEED_RATES = {

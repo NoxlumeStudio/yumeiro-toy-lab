@@ -89,6 +89,8 @@ export class SimulationManager {
     this._lastSoundAt = -10;
     this._lastAutoRotateAt = 0;
     this._lastRegionReaction = null;
+    this._lastPlayerInteractByUid = new Map(); // uid -> simTime (protects greeted pet from immediate auto-eviction)
+    this._observedLabUid = null;
     this._dirty = false;
     this._saveTimer = null;
     this._lastUpdateMs = 0;
@@ -100,7 +102,8 @@ export class SimulationManager {
       () => this.phenomena,
       () => this.eventBus,
       () => this.agents,
-      (uid) => this.getLabParticipationStatus(uid)
+      (uid) => this.getLabParticipationStatus(uid),
+      () => this.clock.elapsedSec
     );
 
     this._bindInternalEvents();
@@ -189,11 +192,19 @@ export class SimulationManager {
     this.socialGraph.clearAllSessions();
     this.phenomena.clearAll();
     this.wildlife.clear();
-    this._lastAutoRotateAt = 0;
     this._lastRegionReaction = null;
+    this._lastPlayerInteractByUid.clear();
+    this._observedLabUid = null;
 
-    if (!g) return;
+    if (!g) {
+      this.clock.elapsedSec = 0;
+      this._lastAutoRotateAt = 0;
+      return;
+    }
     const sim = ensureSimState(g, fixedSeed);
+    // Restore monotonic logical simTime across save/load & screen transitions (YTL-008 Section 12)
+    this.clock.elapsedSec = Number.isFinite(sim.simTime) && sim.simTime >= 0 ? sim.simTime : 0;
+    this._lastAutoRotateAt = this.clock.elapsedSec;
     this.rng.reseed(fixedSeed !== null ? fixedSeed : sim.seed);
     this.socialGraph.load(sim.social || {});
   }
@@ -217,8 +228,9 @@ export class SimulationManager {
   flushSave() {
     if (!this._dirty || !this.gameState?.sim) return;
     this._dirty = false;
+    this.gameState.sim.simTime = Math.round(this.clock.elapsedSec * 10) / 10;
     this.gameState.sim.social = this.socialGraph.serialize();
-    enforceSaveSizeBudget(this.gameState.sim);
+    enforceSaveSizeBudget(this.gameState.sim, this.gameState);
     if (this.onPersist) this.onPersist();
   }
 
@@ -323,21 +335,53 @@ export class SimulationManager {
     if (!g.pets.some((p) => p.uid === nUid)) return { ok: false, reason: 'not_found' };
     if (g.party?.[0] === nUid) return { ok: false, pinned: true, reason: 'is_leader' };
 
+    const prevUids = this.agents.map((a) => a.uid);
     const rot = g.sim.rotation;
     const idx = rot.pinnedUids.indexOf(nUid);
+    let pinned = false;
     if (idx >= 0) {
       rot.pinnedUids.splice(idx, 1);
-      this._syncLabAgents(g);
-      this.markDirty();
-      return { ok: true, pinned: false, uid: nUid };
+      pinned = false;
+    } else {
+      if (rot.pinnedUids.length >= SIM_LIMITS.maxPinnedLabPets) {
+        rot.pinnedUids.shift(); // Evict oldest pin cleanly so new invitation always succeeds
+      }
+      rot.pinnedUids.push(nUid);
+      pinned = true;
     }
-    if (rot.pinnedUids.length >= SIM_LIMITS.maxPinnedLabPets) {
-      rot.pinnedUids.shift(); // Evict oldest pin cleanly so new invitation always succeeds
-    }
-    rot.pinnedUids.push(nUid);
     this._syncLabAgents(g);
+    const nextUids = this.agents.map((a) => a.uid);
+    const prevSet = new Set(prevUids);
+    const nextSet = new Set(nextUids);
+    const inUids = nextUids.filter((u) => !prevSet.has(u));
+    const outUids = prevUids.filter((u) => !nextSet.has(u));
+    if (inUids.length > 0 || outUids.length > 0) {
+      this.eventBus.emit(
+        'lab:residents_rotated',
+        { reason: 'pin_toggle', inUids, outUids, activeUids: nextUids },
+        { source: 'lab-rotation', agents: [...inUids, ...outUids], simTime: this.clock.elapsedSec }
+      );
+    }
     this.markDirty();
-    return { ok: true, pinned: true, uid: nUid };
+    return { ok: true, pinned, uid: nUid };
+  }
+
+  /**
+   * Mark or clear the currently observed/focused workshop pet UID so live auto-rotation
+   * never evicts the pet the player is actively watching (YTL-009 Section 16).
+   */
+  setObservedLabPet(uid = null) {
+    this._observedLabUid = Number.isInteger(Number(uid)) && uid !== null ? Number(uid) : null;
+  }
+
+  /**
+   * Immediately apply live DOM positions, poses, shadows, emotions & action states.
+   */
+  syncLabDOMNow(reducedMotion = null) {
+    const rm = reducedMotion !== null
+      ? Boolean(reducedMotion)
+      : Boolean(this.settings.reduce || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
+    this._applyLabDOM(rm);
   }
 
   /**
@@ -351,6 +395,12 @@ export class SimulationManager {
     if (this.socialGraph.isBusy(agent.uid)) return false;
     if (agent.reactUntil > simTime) return false;
     if (!forceSafe) {
+      if (this._observedLabUid !== null && agent.uid === this._observedLabUid) return false;
+      if (agent.reservedObjectId) return false;
+      const lastPlayerAt = this._lastPlayerInteractByUid.get(agent.uid);
+      if (lastPlayerAt !== undefined && simTime - lastPlayerAt < (ROTATION_CONFIG.playerInteractGraceSec ?? 18)) {
+        return false;
+      }
       const staySec = simTime - (agent.joinedLabAt || 0);
       if (staySec < ROTATION_CONFIG.minStaySec) return false;
       // Only rotate at a safe idle/finish boundary during live workshop play!
@@ -610,6 +660,9 @@ export class SimulationManager {
   _tick(dtSec, simTime) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (!this.settings.simEnabled || !this.gameState) return;
+    if (this.gameState.sim) {
+      this.gameState.sim.simTime = Math.round(simTime * 10) / 10;
+    }
 
     const reducedMotion = Boolean(
       this.settings.reduce ||
@@ -869,6 +922,8 @@ export class SimulationManager {
     const sp = species[pet.id];
 
     agent.reactUntil = simTime + 2.4;
+    this._lastPlayerInteractByUid.set(pet.uid, simTime);
+    this._observedLabUid = pet.uid;
     satisfyNeeds(agent.needs, { affection: 18, comfort: 12 });
     addExperience(agent.experience, 'titi', 'titi', 1);
     recordMemory(agent.memory, { kind: 'titi_interact', day, phase, objectId: 'titi_spot', mood: 'happy' });
@@ -981,7 +1036,8 @@ export class SimulationManager {
           uniqueKey: `wild:${areaId}:${res.wild.speciesId}`,
           summary: `${areas[areaId]?.name || ''}で野生の${res.wild.name}と心を通わせた`,
         },
-        g.sim.seed
+        g.sim.seed,
+        g
       );
     }
 
@@ -1057,7 +1113,8 @@ export class SimulationManager {
           uniqueKey: `regsk:${areaId}:${reaction.reactionId}`,
           summary: reaction.text,
         },
-        g.sim.seed
+        g.sim.seed,
+        g
       );
     }
 
@@ -1180,7 +1237,8 @@ export class SimulationManager {
               uniqueKey: `awaken:${pet.uid}`,
               summary: `${pet.name}（${sp?.name || pet.id}）が魔法研究台で目覚めた`,
             },
-            g.sim.seed
+            g.sim.seed,
+            g
           );
           g.sim.pets[String(pet.uid)] = createPetSimRecord(pet, {
             rng: this.rng,
@@ -1197,7 +1255,7 @@ export class SimulationManager {
 
       case 'evolve': {
         if (payload.pet) {
-          recordEvolutionInSim(g, payload.pet);
+          recordEvolutionInSim(g, payload.pet, simTime);
           this.markDirty();
         }
         break;
@@ -1205,7 +1263,7 @@ export class SimulationManager {
 
       case 'fuse': {
         if (payload.pet) {
-          recordFusionBirthInSim(g, payload.pet, payload.donorA, payload.donorB, this.rng);
+          recordFusionBirthInSim(g, payload.pet, payload.donorA, payload.donorB, this.rng, simTime);
           this.markDirty();
         }
         break;
@@ -1238,6 +1296,36 @@ export class SimulationManager {
         const areaId = payload.areaId;
         const tripPhase = g.trip?.phase ?? phase;
         const partyPets = g.party.map((uid) => g.pets.find((p) => p.uid === uid)).filter(Boolean);
+        let firstVisitEv = null;
+        const anyFirstVisit = partyPets.some((p) => (g.sim.pets[String(p.uid)]?.experience?.areas?.[String(areaId)] || 0) === 0);
+        if (anyFirstVisit && Number.isInteger(areaId) && g.sim.events) {
+          firstVisitEv = recordPersistentEvent(
+            g.sim.events,
+            {
+              type: 'region:first_visit',
+              day,
+              phase: tripPhase,
+              simTime,
+              scope: 'region',
+              areaId,
+              initiatorUid: partyPets[0]?.uid ?? null,
+              participants: partyPets.map((p, idx) => ({
+                uid: p.uid,
+                speciesId: p.id,
+                name: p.name,
+                role: idx === 0 ? 'initiator' : 'co_participant',
+              })),
+              skills: [...new Set(partyPets.map((p) => species[p.id]?.skill).filter(Boolean))],
+              outcome: { areaId, areaName: areas[areaId]?.name || '' },
+              importance: 5,
+              tags: ['milestone', 'first_visit', `area:${areaId}`],
+              uniqueKey: `first_visit:${areaId}`,
+              summary: `${areas[areaId]?.name || ''}へ初めて足を踏み入れた`,
+            },
+            g.sim.seed,
+            g
+          );
+        }
         for (const p of partyPets) {
           const rec = g.sim.pets[String(p.uid)];
           if (!rec) continue;
@@ -1248,6 +1336,7 @@ export class SimulationManager {
             day,
             phase: tripPhase,
             areaId,
+            eventId: prevVisits === 0 ? (firstVisitEv?.eventId || null) : null,
             mood: 'excited',
           });
         }
@@ -1285,7 +1374,8 @@ export class SimulationManager {
               tags: ['toy_found', result.toy.id, `area:${areaId}`],
               summary: `${areas[areaId]?.name || ''}で眠った玩具「${toys[result.toy.id]?.name || result.toy.id}」を見つけた`,
             },
-            g.sim.seed
+            g.sim.seed,
+            g
           );
           for (const p of partyPets) {
             const rec = g.sim.pets[String(p.uid)];
@@ -1362,7 +1452,8 @@ export class SimulationManager {
               uniqueKey: `restored:${areaId}`,
               summary: `${areas[areaId]?.name || ''}の環境修復を完了し、夢の光を取り戻した`,
             },
-            g.sim.seed
+            g.sim.seed,
+            g
           );
           for (const p of partyPets) {
             const rec = g.sim.pets[String(p.uid)];
@@ -1420,7 +1511,8 @@ export class SimulationManager {
                 tags: ['milestone', 'contest_win'],
                 summary: `${pet.name}が「${cName}」で入賞した`,
               },
-              g.sim.seed
+              g.sim.seed,
+              g
             );
           }
           recordMemory(rec.memory, {
@@ -1524,6 +1616,7 @@ export class SimulationManager {
       socialSessions: this.socialGraph.activeSessions.size,
       socialEdgesCount: Object.keys(this.socialGraph.edges).length,
       persistentEventsCount: this.gameState?.sim?.events?.items?.length || 0,
+      archivedEventsCount: this.gameState?.sim?.events?.archive?.length || 0,
       pinnedLabUids: [...(this.gameState?.sim?.rotation?.pinnedUids || [])],
       phenomena: this.phenomena.getActive().map((p) => ({ id: p.defId, name: p.name, scope: p.scope })),
       agents: this.agents.map((a) => ({

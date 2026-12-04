@@ -1,0 +1,4 @@
+scenario,rosterSize,beforeUids,afterInternalUids,afterDomUids,departedRemoved,enteredRendered,duplicateNodes,partyUntouched,result
+roster_6_pets,6,2;3;4;5;6,2;3;4;7;6,2;3;4;6;7,5,7,0,true,PASS
+roster_10_pets,10,2;3;4;5;6,2;3;4;5;7,2;3;4;5;7,6,7,0,true,PASS
+lifecycle_protect_manual_pin_nav_settings_reload,8,8-pet-roster,2;3;4;7;9,2;3;4;7;9,5,5,0,true,PASS

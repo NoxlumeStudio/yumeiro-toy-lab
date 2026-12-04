@@ -782,7 +782,8 @@ function completeAction(agent, ctx) {
                 ? `${petA.name}と${petB.name}が工房で初めて心を通わせた`
                 : `${petA.name}と${petB.name}の関係が「${res.label}」に深まった`,
             },
-            gameState.sim.seed
+            gameState.sim.seed,
+            gameState
           );
         }
 
