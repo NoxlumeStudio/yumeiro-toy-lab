@@ -248,18 +248,6 @@ dialog select {
   display: none !important;
 }
 
-.fg-lantern-layer {
-  left: -6px;
-  bottom: -6px;
-  width: 320px;
-  height: 320px;
-}
-
-.fg-lantern-layer img {
-  object-fit: contain;
-  object-position: left bottom;
-}
-
 .belljar-img-back,
 .belljar-img-overlay {
   inset: -36px -34px -18px;
@@ -732,6 +720,23 @@ select {
 .art.has-art > .scene-fallback-svg,
 .art.has-art > .titi-emblem,
 .art.has-art > .ws-portrait-crest { display: none; }
+
+/* Scoped foreground lantern positioning (defined after .art / .art img to prevent cascade/specificity override) */
+.art.optional-art.fg-lantern-layer {
+  position: absolute;
+  top: auto;
+  right: auto;
+  left: 0;
+  bottom: 0;
+  width: 320px;
+  height: 320px;
+  overflow: visible;
+}
+
+.art.optional-art.fg-lantern-layer img {
+  object-fit: contain;
+  object-position: left bottom;
+}
 
 /* Transparent Sprites placed directly in scenic layers (no dark box / no clipping) */
 .art.sprite {

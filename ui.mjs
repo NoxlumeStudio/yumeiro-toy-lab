@@ -305,7 +305,6 @@ function title(){
    '<div class="cast-figure cast-por" data-ground-y="1">'+art('species-por','sprite',false,{decorative:true})+'</div>'+
    '<div class="cast-figure cast-mel" data-ground-y="1">'+art('species-mel','sprite',false,{decorative:true})+'</div>'+
   '</div>'+
-  '<div class="stage-layer layer-fg" aria-hidden="true">'+optionalArt('fg-lab-lantern','fg-lantern-layer')+'</div>'+
   '<div class="stage-layer layer-hud title-hud">'+
    '<div class="title-frame">'+filigreeCorners()+
     '<div class="title-crest" aria-hidden="true">'+svgIcon('key','ico ico-crest')+'</div>'+
