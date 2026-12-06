@@ -34,30 +34,67 @@ function matchScalarOrList(actual, expected) {
   return Array.isArray(expected) ? expected.includes(actual) : actual === expected;
 }
 
-function hasResearchRecord(g, areaId, recordId, includePending = true) {
-  const reg = g?.regions?.[areaId];
-  if (reg?.research?.includes(recordId)) return true;
-  if (includePending && g?.trip?.index === areaId && g?.trip?.research?.includes(recordId)) return true;
+function isValidAreaId(areaId) {
+  return Number.isInteger(areaId) && areaId >= 0 && areaId < regionalResearch.length;
+}
+
+function isValidResearchId(areaId, recordId) {
+  if (!isValidAreaId(areaId) || typeof recordId !== 'string' || !recordId) return false;
+  const req = regionalResearch[areaId]?.required;
+  return Array.isArray(req) && req.some(r => r.id === recordId);
+}
+
+function hasResearchRecord(g, areaId, recordId, includePending = false) {
+  if (!g || !isValidResearchId(areaId, recordId)) return false;
+  const reg = g.regions?.[areaId];
+  if (Array.isArray(reg?.records) && reg.records.includes(recordId)) return true;
+  if (includePending === true && g.trip?.index === areaId && Array.isArray(g.trip.research) && g.trip.research.includes(recordId)) {
+    return true;
+  }
   return false;
 }
 
-function hasAllRegionResearch(g, areaId, includePending = true) {
+function hasAllRegionResearch(g, areaId, includePending = false) {
+  if (!g || !isValidAreaId(areaId)) return false;
   const req = regionalResearch[areaId]?.required ?? [];
   return req.length > 0 && req.every(r => hasResearchRecord(g, areaId, r.id, includePending));
 }
 
 function hasVisitedArea(g, areaId) {
-  if (!g) return false;
-  if (g.done?.includes(areaId)) return true;
+  if (!g || !isValidAreaId(areaId)) return false;
+  if (Array.isArray(g.done) && g.done.includes(areaId)) return true;
   if (g.trip?.index === areaId) return true;
+  if (Array.isArray(g.visits) && (g.visits[areaId] ?? 0) > 0) return true;
   const reg = g.regions?.[areaId];
   if (!reg) return false;
   return Boolean(
-    (reg.research && reg.research.length > 0) ||
-    (reg.toys && reg.toys.length > 0) ||
-    (reg.materials && reg.materials.length > 0) ||
-    (reg.wild && reg.wild.length > 0)
+    (Array.isArray(reg.records) && reg.records.length > 0) ||
+    (Array.isArray(reg.toys) && reg.toys.length > 0) ||
+    (Array.isArray(reg.materials) && reg.materials.length > 0) ||
+    (Array.isArray(reg.wild) && reg.wild.length > 0)
   );
+}
+
+function isValidRelationshipMatch(rec, g, queryPetUid, minAffinity) {
+  if (!rec || typeof rec !== 'object' || !Array.isArray(g?.pets)) return false;
+  const edge = rec.edge && typeof rec.edge === 'object' ? rec.edge : null;
+  let uidA = Number.isInteger(rec.aUid) ? rec.aUid
+    : (Number.isInteger(rec.uidA) ? rec.uidA : (Number.isInteger(edge?.a) ? edge.a : null));
+  let uidB = Number.isInteger(rec.bUid) ? rec.bUid
+    : (Number.isInteger(rec.uidB) ? rec.uidB : (Number.isInteger(edge?.b) ? edge.b : null));
+  if ((uidA === null || uidB === null) && Number.isInteger(queryPetUid) && Number.isInteger(rec.otherUid)) {
+    uidA = queryPetUid;
+    uidB = rec.otherUid;
+  }
+  if (!Number.isInteger(uidA) || !Number.isInteger(uidB) || uidA === uidB) return false;
+  const hasA = g.pets.some(p => p.uid === uidA);
+  const hasB = g.pets.some(p => p.uid === uidB);
+  if (!hasA || !hasB) return false;
+  const aff = typeof edge?.affinity === 'number'
+    ? edge.affinity
+    : (typeof rec.affinity === 'number' ? rec.affinity : null);
+  if (typeof minAffinity === 'number' && (aff === null || aff < minAffinity)) return false;
+  return true;
 }
 
 function evalSingleKey(key, val, ctx) {
@@ -91,13 +128,16 @@ function evalSingleKey(key, val, ctx) {
       return hasVisitedArea(g, val);
 
     case 'researchHas': {
-      if (!g || !val || !Number.isInteger(val.areaId) || typeof val.id !== 'string') return false;
-      return hasResearchRecord(g, val.areaId, val.id, val.includePending !== false);
+      if (!g || !val || typeof val !== 'object') return false;
+      if (!Number.isInteger(val.areaId) || typeof val.id !== 'string') return false;
+      // Defaults to formal confirmed research (`regions[].records`).
+      // Pass `includePending: true` explicitly to include provisional in-trip research (`trip.research`).
+      return hasResearchRecord(g, val.areaId, val.id, val.includePending === true);
     }
     case 'researchAllDone': {
-      if (!g || !val) return false;
-      const areaId = typeof val === 'number' ? val : val.areaId;
-      const includePending = typeof val === 'object' ? val.includePending !== false : true;
+      if (!g || val === null || val === undefined) return false;
+      const areaId = typeof val === 'number' ? val : (typeof val === 'object' ? val.areaId : null);
+      const includePending = typeof val === 'object' && val !== null ? val.includePending === true : false;
       return Number.isInteger(areaId) && hasAllRegionResearch(g, areaId, includePending);
     }
     case 'rankMin':
@@ -180,8 +220,11 @@ function evalSingleKey(key, val, ctx) {
     case 'simRelationship': {
       if (!simEnabled || !simStory?.queryRelationships) return false;
       try {
-        const list = simStory.queryRelationships(val?.petUid ?? null, val || {});
-        return Array.isArray(list) && list.length >= (val?.minCount ?? 1);
+        const queryPetUid = Number.isInteger(val?.petUid) ? val.petUid : null;
+        const list = simStory.queryRelationships(queryPetUid, val || {});
+        if (!Array.isArray(list)) return false;
+        const valid = list.filter(rec => isValidRelationshipMatch(rec, g, queryPetUid, val?.minAffinity));
+        return valid.length >= (val?.minCount ?? 1);
       } catch {
         return false;
       }

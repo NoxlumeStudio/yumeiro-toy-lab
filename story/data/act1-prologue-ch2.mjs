@@ -537,7 +537,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 0,
       areaNotDone: 0,
-      anyOf: [{tripAt: ['gather', 'dark', 'bridge']}, {researchHas: {areaId: 0, id: 'forest-material'}}]
+      anyOf: [{tripAt: ['gather', 'dark', 'bridge']}, {researchHas: {areaId: 0, id: 'forest-material', includePending: true}}]
     },
     replayable: true,
     steps: [
@@ -602,7 +602,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 0,
       areaNotDone: 0,
-      anyOf: [{tripAt: 'wild'}, {justObservedWild: true}, {researchHas: {areaId: 0, id: 'forest-ecology'}}]
+      anyOf: [{tripAt: 'wild'}, {justObservedWild: true}, {researchHas: {areaId: 0, id: 'forest-ecology', includePending: true}}]
     },
     replayable: true,
     steps: [
@@ -657,7 +657,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 0,
       areaNotDone: 0,
-      anyOf: [{tripAt: 'goal'}, {researchAllDone: 0}]
+      anyOf: [{tripAt: 'goal'}, {researchAllDone: {areaId: 0, includePending: true}}]
     },
     preferredSkills: ['発光', '飛行', '歌唱'],
     replayable: true,
@@ -853,7 +853,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 1,
       areaNotDone: 1,
-      anyOf: [{tripAt: ['gather', 'bridge', 'wild']}, {researchHas: {areaId: 1, id: 'cloud-wind'}}]
+      anyOf: [{tripAt: ['gather', 'bridge', 'wild']}, {researchHas: {areaId: 1, id: 'cloud-wind', includePending: true}}]
     },
     replayable: true,
     steps: [
@@ -893,7 +893,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 1,
       areaNotDone: 1,
-      anyOf: [{researchHas: {areaId: 1, id: 'cloud-wind'}}, {partyHasSkill: '飛行'}]
+      anyOf: [{researchHas: {areaId: 1, id: 'cloud-wind', includePending: true}}, {partyHasSkill: '飛行'}]
     },
     preferredSkills: ['飛行', '魔法操作'],
     replayable: true,
@@ -967,7 +967,7 @@ export const ACT1_EVENTS = [
     conditions: {
       tripArea: 1,
       areaNotDone: 1,
-      anyOf: [{tripAt: 'goal'}, {researchHas: {areaId: 1, id: 'cloud-rainbow'}}]
+      anyOf: [{tripAt: 'goal'}, {researchHas: {areaId: 1, id: 'cloud-rainbow', includePending: true}}]
     },
     preferredSkills: ['飛行', '魔法操作'],
     replayable: true,

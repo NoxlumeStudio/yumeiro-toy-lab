@@ -5,10 +5,18 @@ import {
   markStoryCompleted,
   setStoryFlag,
   recordStoryChoice,
-  consumeSimEventsForStory
+  consumeSimEventsForStory,
+  recordEventHistory,
+  normalizeQueueEntry,
+  sanitizeTriggerPayloadForQueue
 } from './story-save.mjs';
 import {evaluateCondition} from './story-conditions.mjs';
-import {resolveStoryCast, interpolateText, buildEndingMemoryMontage} from './story-cast.mjs';
+import {
+  resolveStoryCast,
+  buildHistoricalReplayCast,
+  interpolateText,
+  buildEndingMemoryMontage
+} from './story-cast.mjs';
 import {CHAPTER_MAP, CELESTIA_ARCHIVES} from './story-chapters.mjs';
 
 /* ==========================================================================
@@ -69,6 +77,7 @@ export class StoryEngine {
     this._tempReplayFlags = {};
     this._tempReplayChoices = {};
     this._contextAreaId = null;
+    this._currentScreen = null;
     this._locked = false;
   }
 
@@ -95,11 +104,18 @@ export class StoryEngine {
     return this.eventList.filter(ev => ev.chapterId === chapterId);
   }
 
-  bindContext({g, simStory = null, simEnabled = true}) {
+  bindContext({g, simStory = null, simEnabled = true, screen = undefined}) {
     this.g = g;
     this.simStory = simStory;
     this.simEnabled = Boolean(simEnabled);
+    if (typeof screen === 'string' && screen) this._currentScreen = screen;
     if (this.g) ensureStoryState(this.g);
+  }
+
+  setCurrentScreen(screen) {
+    if (typeof screen === 'string' && screen) {
+      this._currentScreen = screen;
+    }
   }
 
   isActive() {
@@ -145,6 +161,76 @@ export class StoryEngine {
      SCHEDULER & TRIGGER EVALUATION
      ------------------------------------------------------------------------ */
 
+  _isEventQueued(eventId) {
+    return this.queue.some(item => (typeof item === 'string' ? item : item?.eventId) === eventId);
+  }
+
+  _inferLiveScreen(fallbackScreen = null) {
+    if (this._currentScreen) return this._currentScreen;
+    if (fallbackScreen) return fallbackScreen;
+    if (!this.g) return 'lab';
+    if (this.g.stage === 'lab') return this.g.trip ? 'map' : 'lab';
+    return this.g.stage || 'lab';
+  }
+
+  _canStartQueuedEntry(ev, entry) {
+    if (!ev || !this.g) return false;
+    if (ev.developerSampleOnly) return false;
+    if (ev.repeatable !== true && isStoryCompleted(this.g, ev.id)) return false;
+
+    const storyState = ensureStoryState(this.g);
+    const trigger = entry.isChain
+      ? 'chain'
+      : (entry.trigger || (Array.isArray(ev.triggers) && ev.triggers[0]) || 'screen');
+
+    // Legacy suppression guards (unchanged from findMatchingEvents)
+    if (storyState.flags.legacyMigratedLab && ev.chapterId === 'ch0' && trigger !== 'manual') {
+      return false;
+    }
+    if (
+      Array.isArray(storyState.flags.legacyClearedAreas)
+      && Number.isInteger(ev.areaId)
+      && storyState.flags.legacyClearedAreas.includes(ev.areaId)
+      && trigger !== 'manual'
+    ) {
+      return false;
+    }
+
+    // Re-check prerequisites
+    if (Array.isArray(ev.requires) && ev.requires.some(reqId => !isStoryCompleted(this.g, reqId))) {
+      return false;
+    }
+
+    // Re-check screen gating against current live screen
+    const liveScreen = this._inferLiveScreen(entry.screen);
+    if (Array.isArray(ev.allowedScreens) && ev.allowedScreens.length) {
+      if (entry.isChain) {
+        if (!ev.allowedScreens.includes('story') && !ev.allowedScreens.includes(liveScreen)) {
+          return false;
+        }
+      } else if (!ev.allowedScreens.includes(liveScreen)) {
+        return false;
+      }
+    }
+
+    // Re-check trigger compatibility
+    if (Array.isArray(ev.triggers) && ev.triggers.length && !ev.triggers.includes(trigger)) {
+      return false;
+    }
+
+    // Re-evaluate declarative conditions against current live game/story/sim state
+    const ctx = {
+      g: this.g,
+      simStory: this.simStory,
+      screen: entry.isChain ? 'story' : liveScreen,
+      trigger,
+      triggerPayload: entry.triggerPayload ?? null,
+      storyState,
+      simEnabled: this.simEnabled
+    };
+    return evaluateCondition(ev.conditions, ctx);
+  }
+
   findMatchingEvents({screen = 'lab', trigger = 'screen', triggerPayload = null} = {}) {
     if (!this.g) return [];
     const storyState = ensureStoryState(this.g);
@@ -163,7 +249,7 @@ export class StoryEngine {
       if (ev.developerSampleOnly) continue;
       if (ev.repeatable !== true && isStoryCompleted(this.g, ev.id)) continue;
       // Avoid queuing already-active or already-queued event
-      if (this.activeEvent?.id === ev.id || this.queue.includes(ev.id)) continue;
+      if (this.activeEvent?.id === ev.id || this._isEventQueued(ev.id)) continue;
 
       // Safe screen gating
       if (Array.isArray(ev.allowedScreens) && ev.allowedScreens.length && !ev.allowedScreens.includes(screen)) {
@@ -205,20 +291,30 @@ export class StoryEngine {
 
   evaluateTriggers({screen = 'lab', trigger = 'screen', triggerPayload = null, autoStart = true} = {}) {
     if (!this.g || this._locked) return null;
+    if (typeof screen === 'string' && screen) this._currentScreen = screen;
     if (this.mode === 'replay' && this.isActive()) return null;
 
     const matches = this.findMatchingEvents({screen, trigger, triggerPayload});
     if (!matches.length) return null;
 
+    const safePayload = sanitizeTriggerPayloadForQueue(triggerPayload);
     for (const ev of matches) {
-      if (!this.queue.includes(ev.id) && this.activeEvent?.id !== ev.id) {
-        this.queue.push(ev.id);
+      if (!this._isEventQueued(ev.id) && this.activeEvent?.id !== ev.id) {
+        this.queue.push({
+          eventId: ev.id,
+          screen,
+          trigger,
+          triggerPayload: safePayload,
+          isChain: false
+        });
       }
     }
 
     if (autoStart && !this.isActive() && this.queue.length > 0) {
-      const nextId = this.queue.shift();
-      return this.startEvent(nextId, {triggerPayload, mode: 'live'});
+      const nextEntry = normalizeQueueEntry(this.queue.shift());
+      if (!nextEntry) return null;
+      // Use the original rich triggerPayload for immediate start so Pet objects & results are preserved
+      return this.startEvent(nextEntry.eventId, {triggerPayload, mode: 'live'});
     }
     return matches[0];
   }
@@ -243,14 +339,27 @@ export class StoryEngine {
     this._tempReplayChoices = {};
     this._contextAreaId = Number.isInteger(ev.areaId) ? ev.areaId : (this.g.trip?.index ?? null);
 
-    // Resolve cast (reuse saved snapshot on resume if valid)
-    this.cast = savedCast || resolveStoryCast(this.g, {
-      simStory: this.simStory,
-      simEnabled: this.simEnabled,
-      areaId: this._contextAreaId,
-      preferredSkills: ev.preferredSkills ?? [],
-      triggerPayload
-    });
+    // Resolve cast:
+    // - Replay mode uses historical event/area snapshot or common historical fallback (NEVER live g.party — YTL-014)
+    // - Live mode uses explicit repair/research actor when applicable (YTL-010)
+    if (this.mode === 'replay') {
+      this.cast = savedCast || buildHistoricalReplayCast(this.g, ev, {
+        simStory: this.simStory,
+        simEnabled: this.simEnabled
+      });
+    } else {
+      const requireExplicitActor = Boolean(
+        ev.requireExplicitActor || ev.conditions?.justRepairedProvisional
+      );
+      this.cast = savedCast || resolveStoryCast(this.g, {
+        simStory: this.simStory,
+        simEnabled: this.simEnabled,
+        areaId: this._contextAreaId,
+        preferredSkills: ev.preferredSkills ?? [],
+        triggerPayload,
+        requireExplicitActor
+      });
+    }
 
     // Reset visual stage defaults
     const defaultBg = ev.defaultBg || (Number.isInteger(ev.areaId) ? `area-${ev.areaId}` : 'scene-lab');
@@ -318,7 +427,14 @@ export class StoryEngine {
       this.onPersist();
       return false;
     }
-    this.queue = Array.isArray(sess.queue) ? sess.queue.filter(id => this.events.has(id) && !isStoryCompleted(this.g, id)) : [];
+    if (sess.screen && !this._currentScreen) {
+      this._currentScreen = sess.screen;
+    }
+    this.queue = Array.isArray(sess.queue)
+      ? sess.queue
+          .map(normalizeQueueEntry)
+          .filter(entry => entry && this.events.has(entry.eventId) && !isStoryCompleted(this.g, entry.eventId))
+      : [];
     return this.startEvent(ev.id, {
       mode: 'live',
       resumeStepId: sess.stepId,
@@ -359,8 +475,14 @@ export class StoryEngine {
     if (!ref) return null;
     if (ref === '$starter') return this.cast?.starter?.assetId ?? 'species-por';
     if (ref === '$starterToy') return this.cast?.starterToy?.assetId ?? 'toy-rabbit';
-    if (ref === '$leader') return this.cast?.leader?.assetId ?? 'species-por';
-    if (ref === '$helper') return this.cast?.helper?.assetId ?? this.cast?.leader?.assetId ?? 'species-por';
+    if (ref === '$leader') {
+      if (this.cast?.leader?.isCommonFallback) return null;
+      return this.cast?.leader?.assetId ?? 'species-por';
+    }
+    if (ref === '$helper') {
+      if (this.cast?.helper?.isCommonFallback) return null;
+      return this.cast?.helper?.assetId ?? null;
+    }
     if (ref === '$companion') return this.cast?.companion?.assetId ?? null;
     if (ref === '$wild') return this.cast?.wild?.assetId ?? null;
     if (ref === '$friendA') return this.cast?.friendPair?.petA?.assetId ?? null;
@@ -512,12 +634,21 @@ export class StoryEngine {
 
         if (step.type === 'memoryMontage') {
           const savedSnap = this.g?.story?.endingSnapshot;
-          if (this.mode === 'replay' && savedSnap?.cards?.length) {
-            this.montageData = savedSnap;
+          if (this.mode === 'replay') {
+            if (savedSnap?.cards?.length) {
+              this.montageData = JSON.parse(JSON.stringify(savedSnap));
+            } else {
+              // Historical replay on legacy cleared save: NEVER read live g.party (YTL-014)
+              this.montageData = buildEndingMemoryMontage(this.g, this.simStory, this.simEnabled, {
+                isHistoricalReplay: true
+              });
+            }
           } else {
-            const built = buildEndingMemoryMontage(this.g, this.simStory, this.simEnabled);
+            const built = buildEndingMemoryMontage(this.g, this.simStory, this.simEnabled, {
+              isHistoricalReplay: false
+            });
             this.montageData = built;
-            if (this.mode === 'live' && !this.g.story.endingSnapshot) {
+            if (!this.g.story.endingSnapshot) {
               this.g.story.endingSnapshot = built;
             }
           }
@@ -687,9 +818,13 @@ export class StoryEngine {
     this.clearTimers();
     const finishedEv = this.activeEvent;
     const finishedMode = this.mode;
+    const finishedCast = this.cast;
 
     if (finishedMode === 'live' && finishedEv && this.g) {
       markStoryCompleted(this.g, finishedEv.id);
+      if (finishedCast) {
+        recordEventHistory(this.g, finishedEv.id, finishedCast);
+      }
       if (finishedEv.onCompleteFlags) {
         for (const [k, v] of Object.entries(finishedEv.onCompleteFlags)) {
           setStoryFlag(this.g, k, v);
@@ -706,17 +841,15 @@ export class StoryEngine {
       // Enqueue explicit chain next event if condition holds
       if (finishedEv.chainNext && this.events.has(finishedEv.chainNext) && !isStoryCompleted(this.g, finishedEv.chainNext)) {
         const nextEv = this.events.get(finishedEv.chainNext);
-        const canChain = evaluateCondition(nextEv.conditions, {
-          g: this.g,
-          simStory: this.simStory,
+        const chainEntry = {
+          eventId: nextEv.id,
           screen: 'story',
           trigger: 'chain',
           triggerPayload: {previousEventId: finishedEv.id},
-          storyState: this.g.story,
-          simEnabled: this.simEnabled
-        });
-        if (canChain && !this.queue.includes(nextEv.id)) {
-          this.queue.unshift(nextEv.id);
+          isChain: true
+        };
+        if (this._canStartQueuedEntry(nextEv, chainEntry) && !this._isEventQueued(nextEv.id)) {
+          this.queue.unshift(chainEntry);
         }
       }
     }
@@ -727,16 +860,24 @@ export class StoryEngine {
     this.autoMode = false;
     this.fastForward = false;
 
-    // In live mode, pull next queued event if its conditions still hold
+    // In live mode, pull next queued event ONLY if its conditions/screen/requires still hold (YTL-013)
     if (finishedMode === 'live' && this.queue.length > 0 && this.g) {
+      const tried = new Set();
       while (this.queue.length > 0) {
-        const nextId = this.queue.shift();
-        const cand = this.events.get(nextId);
+        const rawEntry = this.queue.shift();
+        const entry = normalizeQueueEntry(rawEntry);
+        if (!entry || tried.has(entry.eventId)) continue;
+        tried.add(entry.eventId);
+
+        const cand = this.events.get(entry.eventId);
         if (!cand) continue;
-        if (cand.repeatable !== true && isStoryCompleted(this.g, cand.id)) continue;
-        // Re-check conditions for queued events (except direct chain triggers which already validated)
+        if (!this._canStartQueuedEntry(cand, entry)) continue;
+
         this.status = 'idle';
-        const started = this.startEvent(cand.id, {mode: 'live'});
+        const started = this.startEvent(cand.id, {
+          mode: 'live',
+          triggerPayload: entry.triggerPayload
+        });
         if (started) {
           this.onComplete({event: finishedEv, mode: finishedMode, chainedTo: cand.id});
           return;
@@ -763,9 +904,10 @@ export class StoryEngine {
         eventId: this.activeEvent.id,
         stepId: this.currentStep?.id ?? null,
         stepIndex: this.stepIndex,
-        queue: [...this.queue],
+        queue: this.queue.map(normalizeQueueEntry).filter(Boolean),
         castSnapshot: this.cast,
-        contextAreaId: this._contextAreaId
+        contextAreaId: this._contextAreaId,
+        screen: this._currentScreen
       };
     } else {
       st.activeSession = null;

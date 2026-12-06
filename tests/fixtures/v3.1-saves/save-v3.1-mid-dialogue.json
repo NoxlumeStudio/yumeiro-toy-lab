@@ -133,6 +133,8 @@
     "consumedSimEvents": {},
     "unlockedReplays": [],
     "endingSnapshot": null,
+    "areaHistory": {},
+    "eventHistory": {},
     "activeSession": {
       "eventId": "ch0_01_grandmothers_letter",
       "stepId": "c0_01_2",
@@ -161,23 +163,25 @@
         },
         "leader": {
           "uid": null,
-          "id": "por",
+          "id": null,
           "name": "仲間",
           "speciesName": "トイメル",
-          "attr": "星",
+          "attr": null,
           "skill": "発光",
-          "assetId": "species-por",
-          "inParty": false
+          "assetId": null,
+          "inParty": false,
+          "isCommonFallback": true
         },
         "helper": {
           "uid": null,
-          "id": "por",
+          "id": null,
           "name": "仲間たち",
           "speciesName": "トイメル",
-          "attr": "星",
+          "attr": null,
           "skill": "探索能力",
-          "assetId": "species-por",
-          "inParty": false
+          "assetId": null,
+          "inParty": false,
+          "isCommonFallback": true
         },
         "companion": null,
         "party": [],
@@ -191,7 +195,8 @@
         "petCount": 0,
         "doneCount": 0
       },
-      "contextAreaId": null
+      "contextAreaId": null,
+      "screen": "opening"
     },
     "migratedFrom": null
   }

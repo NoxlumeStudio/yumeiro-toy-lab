@@ -6,6 +6,9 @@
    - Never marks unread stories as completed or fabricates pet memories.
    ========================================================================== */
 
+import {species} from '../data.mjs';
+import * as game from '../game.mjs';
+
 export const STORY_SAVE_VERSION = 1;
 
 // Ordered map of which events correspond to already-cleared milestones on legacy saves
@@ -93,6 +96,8 @@ export function createFreshStoryState() {
     consumedSimEvents: {},
     unlockedReplays: [],
     endingSnapshot: null,
+    areaHistory: {},
+    eventHistory: {},
     activeSession: null,
     migratedFrom: null
   };
@@ -136,15 +141,154 @@ function sanitizeConsumedMap(obj) {
   return out;
 }
 
+function sanitizePetSnapshot(p) {
+  if (!p || typeof p !== 'object') return null;
+  const uid = Number.isInteger(p.uid) ? p.uid : null;
+  const id = typeof p.id === 'string' && p.id ? p.id : null;
+  const sp = id ? species[id] : null;
+  const name = typeof p.name === 'string' && p.name ? p.name : (sp?.name ?? null);
+  if (!name) return null;
+  return {
+    uid,
+    id,
+    name,
+    speciesName: typeof p.speciesName === 'string' && p.speciesName ? p.speciesName : (sp?.name ?? name),
+    assetId: typeof p.assetId === 'string' && p.assetId ? p.assetId : (sp?.assetId ?? null),
+    skill: typeof p.skill === 'string' && p.skill ? p.skill : (sp?.skill ?? null)
+  };
+}
+
+function sanitizeAreaHistory(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const areaId = Number.isInteger(v.areaId) ? v.areaId : Number(k);
+    if (!Number.isInteger(areaId) || areaId < 0) continue;
+    const party = Array.isArray(v.party)
+      ? v.party.map(sanitizePetSnapshot).filter(Boolean).slice(0, 6)
+      : [];
+    out[String(areaId)] = {
+      areaId,
+      restoredAtDay: Number.isInteger(v.restoredAtDay) && v.restoredAtDay > 0 ? v.restoredAtDay : null,
+      repairUser: sanitizePetSnapshot(v.repairUser),
+      party
+    };
+  }
+  return out;
+}
+
+function cloneJsonSafe(value) {
+  if (value === null || value === undefined) return null;
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeEventHistory(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+  const out = {};
+  for (const [eventId, rec] of Object.entries(obj)) {
+    if (typeof eventId !== 'string' || !eventId || !rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+    if (!rec.cast || typeof rec.cast !== 'object' || Array.isArray(rec.cast)) continue;
+    const safeCast = cloneJsonSafe(rec.cast);
+    if (!safeCast) continue;
+    out[eventId] = {
+      recordedAtDay: Number.isInteger(rec.recordedAtDay) && rec.recordedAtDay > 0 ? rec.recordedAtDay : null,
+      cast: safeCast
+    };
+  }
+  return out;
+}
+
+function extractUidFromAny(val) {
+  if (Number.isInteger(val)) return val;
+  if (val && typeof val === 'object' && Number.isInteger(val.uid)) return val.uid;
+  return null;
+}
+
+export function sanitizeTriggerPayloadForQueue(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  const out = {};
+  if (Number.isInteger(payload.areaId)) out.areaId = payload.areaId;
+  if (typeof payload.nodeId === 'string' && payload.nodeId) out.nodeId = payload.nodeId;
+  if (typeof payload.isStarter === 'boolean') out.isStarter = payload.isStarter;
+  if (typeof payload.starterId === 'string' && payload.starterId) out.starterId = payload.starterId;
+  if (typeof payload.previousEventId === 'string' && payload.previousEventId) out.previousEventId = payload.previousEventId;
+
+  const repairUserUid = extractUidFromAny(payload.repairUserUid);
+  if (repairUserUid !== null) out.repairUserUid = repairUserUid;
+
+  const choicePetUid = extractUidFromAny(payload.choicePetUid ?? payload.choice?.pet ?? payload.choice?.pets?.[0]);
+  if (choicePetUid !== null) out.choicePetUid = choicePetUid;
+
+  if (Array.isArray(payload.tripPartyUids)) {
+    out.tripPartyUids = payload.tripPartyUids.filter(Number.isInteger).slice(0, 6);
+  }
+
+  if (payload.result && typeof payload.result === 'object') {
+    const r = payload.result;
+    const safeRes = {};
+    if (r.a && Number.isInteger(r.a.id)) safeRes.a = {id: r.a.id};
+    if (typeof r.newGoal === 'boolean') safeRes.newGoal = r.newGoal;
+    if (typeof r.ending === 'boolean') safeRes.ending = r.ending;
+    if (typeof r.goal === 'boolean') safeRes.goal = r.goal;
+    if (typeof r.observed === 'string' && r.observed) safeRes.observed = r.observed;
+    if (Array.isArray(r.records)) safeRes.records = r.records.filter(x => typeof x === 'string');
+    if (Object.keys(safeRes).length > 0) out.result = safeRes;
+  }
+
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+export function normalizeQueueEntry(entry) {
+  if (typeof entry === 'string' && entry) {
+    return {
+      eventId: entry,
+      screen: null,
+      trigger: null,
+      triggerPayload: null,
+      isChain: false
+    };
+  }
+  if (entry && typeof entry === 'object' && typeof entry.eventId === 'string' && entry.eventId) {
+    return {
+      eventId: entry.eventId,
+      screen: typeof entry.screen === 'string' && entry.screen ? entry.screen : null,
+      trigger: typeof entry.trigger === 'string' && entry.trigger ? entry.trigger : null,
+      triggerPayload: sanitizeTriggerPayloadForQueue(entry.triggerPayload),
+      isChain: Boolean(entry.isChain)
+    };
+  }
+  return null;
+}
+
+function sanitizeQueueList(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of list) {
+    const norm = normalizeQueueEntry(raw);
+    if (norm && !seen.has(norm.eventId)) {
+      seen.add(norm.eventId);
+      out.push(norm);
+    }
+  }
+  return out;
+}
+
 function sanitizeActiveSession(sess) {
   if (!sess || typeof sess !== 'object' || typeof sess.eventId !== 'string' || !sess.eventId) return null;
   return {
     eventId: sess.eventId,
     stepId: typeof sess.stepId === 'string' && sess.stepId ? sess.stepId : null,
     stepIndex: Number.isInteger(sess.stepIndex) && sess.stepIndex >= 0 ? sess.stepIndex : 0,
-    queue: uniqueStrings(sess.queue),
+    queue: sanitizeQueueList(sess.queue),
     castSnapshot: sess.castSnapshot && typeof sess.castSnapshot === 'object' ? sess.castSnapshot : null,
-    contextAreaId: Number.isInteger(sess.contextAreaId) ? sess.contextAreaId : null
+    contextAreaId: Number.isInteger(sess.contextAreaId) ? sess.contextAreaId : null,
+    screen: typeof sess.screen === 'string' && sess.screen ? sess.screen : null
   };
 }
 
@@ -175,11 +319,14 @@ export function ensureStoryState(g) {
     consumedSimEvents: sanitizeConsumedMap(raw?.consumedSimEvents),
     unlockedReplays: uniqueStrings(raw?.unlockedReplays),
     endingSnapshot: raw?.endingSnapshot && typeof raw.endingSnapshot === 'object' ? raw.endingSnapshot : null,
+    areaHistory: sanitizeAreaHistory(raw?.areaHistory),
+    eventHistory: sanitizeEventHistory(raw?.eventHistory),
     activeSession: sanitizeActiveSession(raw?.activeSession),
     migratedFrom: typeof raw?.migratedFrom === 'string' ? raw.migratedFrom : legacyFrom
   };
 
-  // Legacy migration: unlock replay for already-cleared milestones WITHOUT marking unread events as completed!
+  // Legacy migration: unlock replay for already-cleared milestones WITHOUT marking unread events as completed
+  // and WITHOUT fabricating historical area/event participant snapshots!
   if (legacyFrom) {
     const unlocks = new Set(state.unlockedReplays);
     if (g.stage === 'lab' || (Array.isArray(g.pets) && g.pets.length > 0)) {
@@ -234,4 +381,65 @@ export function consumeSimEventsForStory(g, storyEventId, simEventIds) {
     if (typeof id === 'string' && id) prev.add(id);
   }
   st.consumedSimEvents[storyEventId] = [...prev].slice(-60);
+}
+
+function buildPetSnapshotFromUid(g, uid) {
+  if (!Number.isInteger(uid) || !Array.isArray(g?.pets)) return null;
+  const p = g.pets.find(x => x.uid === uid);
+  if (!p) return null;
+  const sp = species[p.id];
+  return {
+    uid: p.uid,
+    id: p.id,
+    name: p.name || sp?.name || '仲間',
+    speciesName: sp?.name || '',
+    assetId: sp?.assetId || null,
+    skill: sp?.skill || null
+  };
+}
+
+export function recordAreaRestorationHistory(g, {areaId, repairUserUid = null, tripPartyUids = null} = {}) {
+  if (!g || !Number.isInteger(areaId) || areaId < 0) return null;
+  const st = ensureStoryState(g);
+  const key = String(areaId);
+  const existing = st.areaHistory[key];
+
+  const resolvedRepairUid = extractUidFromAny(repairUserUid);
+  const repairSnap = resolvedRepairUid !== null ? buildPetSnapshotFromUid(g, resolvedRepairUid) : null;
+  const partyUids = Array.isArray(tripPartyUids) && tripPartyUids.length
+    ? tripPartyUids
+    : (Array.isArray(g.party) ? g.party : []);
+  const partySnaps = partyUids
+    .map(uid => buildPetSnapshotFromUid(g, extractUidFromAny(uid)))
+    .filter(Boolean);
+
+  if (existing) {
+    // Preserve original historical record; only backfill missing repairUser if newly provided
+    if (!existing.repairUser && repairSnap) existing.repairUser = repairSnap;
+    return existing;
+  }
+
+  const record = {
+    areaId,
+    restoredAtDay: game.day(g),
+    repairUser: repairSnap,
+    party: partySnaps
+  };
+  st.areaHistory[key] = record;
+  return record;
+}
+
+export function recordEventHistory(g, eventId, castSnapshot) {
+  if (!g || typeof eventId !== 'string' || !eventId || !castSnapshot || typeof castSnapshot !== 'object') return null;
+  const st = ensureStoryState(g);
+  // Preserve first live historical record so subsequent renames/evolutions/party swaps cannot alter past replay
+  if (st.eventHistory[eventId]) return st.eventHistory[eventId];
+  const safeCast = cloneJsonSafe(castSnapshot);
+  if (!safeCast) return null;
+  const rec = {
+    recordedAtDay: game.day(g),
+    cast: safeCast
+  };
+  st.eventHistory[eventId] = rec;
+  return rec;
 }

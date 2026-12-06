@@ -7,7 +7,7 @@ import {svgIcon,nodeIcon,trainingIcon,phaseIcon,filigreeCorners,titleBackdropSvg
 import {SimulationManager} from './sim/simulation-manager.mjs';
 import {simSettingsDefaults} from './sim/simulation-config.mjs';
 import {ensureSimState} from './sim/simulation-save.mjs';
-import {ensureStoryState} from './story/story-save.mjs';
+import {ensureStoryState,recordAreaRestorationHistory} from './story/story-save.mjs';
 import {createMainStoryEngine} from './story/story-registry.mjs';
 import {getCurrentStoryObjective} from './story/story-chapters.mjs';
 import {renderStoryOverlay,renderStoryJournalScreen} from './story/story-ui.mjs';
@@ -278,6 +278,7 @@ function resetScroll(selector){
 function route(next,selected=''){
  if(next!=='lab')sim.setObservedLabPet?.(null);
  screen=next;choiceId=null;slots={};selection=selected;exploredSelection=null;
+ storyEngine?.setCurrentScreen?.(next);
  render(false);
 }
 function resume(){
@@ -1562,12 +1563,28 @@ function celebration(p,verb){
 }
 function finishExpedition(forced=false){
  close();
+ const preReturnContext=g?.trip?{
+  areaId:g.trip.index,
+  repairUserUid:g.trip.repairUser??null,
+  tripPartyUids:Array.isArray(g.party)?[...g.party]:[]
+ }:null;
  const result=game.returnLab(g,forced);
  if(!result)return;
+ if(result.newGoal&&preReturnContext){
+  recordAreaRestorationHistory(g,preReturnContext);
+ }
  sim.onGameEvent('returnLab',{result});
  save();route('lab');
- storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
- const storyStarted=storyEngine.evaluateTriggers({screen:'lab',trigger:'returnLab',triggerPayload:{result}});
+ storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled,screen:'lab'});
+ const storyStarted=storyEngine.evaluateTriggers({
+  screen:'lab',
+  trigger:'returnLab',
+  triggerPayload:{
+   result,
+   repairUserUid:preReturnContext?.repairUserUid??null,
+   tripPartyUids:preReturnContext?.tripPartyUids??null
+  }
+ });
  if(storyStarted){
   const records=result.records.map(id=>regionalResearch[result.a.id].required.find(r=>r.id===id).name);
   pendingReturnToast=result.ending

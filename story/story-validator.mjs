@@ -66,6 +66,17 @@ function validateConditionObject(cond, path, errors, allEventIds) {
       if (!reg || !reg.required.some(r => r.id === v?.id)) {
         errors.push(`${path}.researchHas: invalid areaId/id (${v?.areaId}/${v?.id})`);
       }
+      if (v?.includePending !== undefined && typeof v.includePending !== 'boolean') {
+        errors.push(`${path}.researchHas.includePending: must be boolean`);
+      }
+    } else if (k === 'researchAllDone') {
+      const areaId = typeof v === 'number' ? v : v?.areaId;
+      if (!Number.isInteger(areaId) || areaId < 0 || areaId >= areas.length) {
+        errors.push(`${path}.researchAllDone: invalid areaId (${areaId})`);
+      }
+      if (typeof v === 'object' && v !== null && v.includePending !== undefined && typeof v.includePending !== 'boolean') {
+        errors.push(`${path}.researchAllDone.includePending: must be boolean`);
+      }
     } else if (k === 'hasSpecies' && !Object.hasOwn(species, v)) {
       errors.push(`${path}.hasSpecies: unknown species "${v}"`);
     } else if ((k === 'hasSkill' || k === 'partyHasSkill') && !skills.includes(v)) {

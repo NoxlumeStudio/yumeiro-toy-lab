@@ -3,15 +3,52 @@ import * as game from '../game.mjs';
 
 /* ==========================================================================
    STORY CAST RESOLVER, TEMPLATE INTERPOLATOR & ENDING MONTAGE BUILDER
+   (Ver.3.1.1 — YTL-010, YTL-011, YTL-014 fixes)
    - Tracks concrete individuals by `uid` (including evolved starter pets).
+   - Correctly extracts Pet objects or integer UIDs for actual repair/research
+     participants; falls back to common expression (never starter/leader) when
+     an explicit repair actor cannot be identified.
+   - Correctly reads Ver.3.0.2 relationship DTOs (`aUid`/`bUid`/`edge.affinity`)
+     and persistent phenomenon events (`phenomenon:lab`, `phenomenon:region`)
+     across both active ledger and lightweight archive.
+   - Replay mode uses saved historical snapshots or verifiable historical records
+     / common fallback — NEVER reconstructs past companions from live `g.party`.
    - Never fabricates friendships, memories, or party members.
-   - Safe template interpolation: never emits `undefined` or `null`.
    ========================================================================== */
+
+export const PHENOMENON_EVENT_TYPES = Object.freeze([
+  'phenomenon:lab',
+  'phenomenon:region',
+  'phenomenon:triggered'
+]);
+
+const PHENOMENON_NAME_BY_ID = Object.freeze({
+  lab_starlight: '星屑の共鳴光',
+  lab_harmony: '工房の小さな合唱',
+  lab_crystal_glow: '結晶ランプのきらめき',
+  lab_dream_mist: 'ゆめいろの微光',
+  starfall: '星くずの降り注ぐ時間',
+  pollen_glimmer: '砂糖花粉のきらめき',
+  cloud_rainbow: '二重の虹の架け橋',
+  crystal_resonance: '青晶の共鳴',
+  singing_bubbles: '歌う泡の群れ',
+  moonlight_bloom: '月光花の一斉開花',
+  dream_carousel: '幻の回転木馬の光',
+  dream_halo: '夢の光輪'
+});
 
 export function escapeStoryHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+}
+
+export function extractPetUid(candidate) {
+  if (Number.isInteger(candidate)) return candidate;
+  if (candidate && typeof candidate === 'object' && Number.isInteger(candidate.uid)) {
+    return candidate.uid;
+  }
+  return null;
 }
 
 function summarizePet(p, g) {
@@ -36,6 +73,20 @@ function summarizePet(p, g) {
   };
 }
 
+function makeCommonActor(name = '仲間たち', skill = '探索能力') {
+  return {
+    uid: null,
+    id: null,
+    name,
+    speciesName: 'トイメル',
+    attr: null,
+    skill,
+    assetId: null,
+    inParty: false,
+    isCommonFallback: true
+  };
+}
+
 export function findStarterPet(g) {
   if (!g?.pets?.length) return null;
   if (g.starter) {
@@ -45,8 +96,194 @@ export function findStarterPet(g) {
   return g.pets[0];
 }
 
+/* --------------------------------------------------------------------------
+   YTL-011: READ-ONLY VER.3.0.2 FRIENDSHIP & PHENOMENON ADAPTERS
+   -------------------------------------------------------------------------- */
+
+export function normalizeRelationshipRecord(rec, g, queryPetUid = null) {
+  if (!rec || typeof rec !== 'object' || !Array.isArray(g?.pets)) return null;
+  const edge = rec.edge && typeof rec.edge === 'object' ? rec.edge : null;
+
+  let uidA = Number.isInteger(rec.aUid) ? rec.aUid
+    : (Number.isInteger(rec.uidA) ? rec.uidA : (Number.isInteger(edge?.a) ? edge.a : null));
+  let uidB = Number.isInteger(rec.bUid) ? rec.bUid
+    : (Number.isInteger(rec.uidB) ? rec.uidB : (Number.isInteger(edge?.b) ? edge.b : null));
+
+  if ((uidA === null || uidB === null) && Number.isInteger(queryPetUid) && Number.isInteger(rec.otherUid)) {
+    uidA = queryPetUid;
+    uidB = rec.otherUid;
+  }
+  if (!Number.isInteger(uidA) || !Number.isInteger(uidB) || uidA === uidB) return null;
+
+  const pA = g.pets.find(p => p.uid === uidA);
+  const pB = g.pets.find(p => p.uid === uidB);
+  if (!pA || !pB) return null;
+
+  const affinity = typeof edge?.affinity === 'number'
+    ? edge.affinity
+    : (typeof rec.affinity === 'number' ? rec.affinity : 0);
+
+  const label = (typeof rec.label === 'string' && rec.label.trim())
+    ? rec.label.trim()
+    : '仲良しの仲間';
+
+  return {
+    uidA,
+    uidB,
+    petA: summarizePet(pA, g),
+    petB: summarizePet(pB, g),
+    label,
+    affinity
+  };
+}
+
+export function findBestFriendshipPair(g, simStory, simEnabled, {minAffinity = 55} = {}) {
+  if (!simEnabled || !simStory?.queryRelationships || !Array.isArray(g?.pets)) return null;
+  try {
+    const rawEdges = simStory.queryRelationships(null, {minAffinity});
+    if (!Array.isArray(rawEdges) || rawEdges.length === 0) return null;
+    const normalized = rawEdges
+      .map(rec => normalizeRelationshipRecord(rec, g, null))
+      .filter(pair => pair && pair.petA && pair.petB && pair.affinity >= minAffinity);
+    if (!normalized.length) return null;
+    normalized.sort((a, b) => {
+      if (b.affinity !== a.affinity) return b.affinity - a.affinity;
+      if (a.uidA !== b.uidA) return a.uidA - b.uidA;
+      return a.uidB - b.uidB;
+    });
+    return normalized[0];
+  } catch {
+    return null;
+  }
+}
+
+export function findLatestVerifiedPhenomenon(simStory, simEnabled, g = null) {
+  if (!simEnabled || !simStory?.queryPersistentEvents) return null;
+  try {
+    const rawEvents = simStory.queryPersistentEvents({
+      type: [...PHENOMENON_EVENT_TYPES],
+      includeArchived: true
+    });
+    if (!Array.isArray(rawEvents) || rawEvents.length === 0) return null;
+
+    // Prefer the most recent resolvable event (active or archived/recovered)
+    for (let i = rawEvents.length - 1; i >= 0; i--) {
+      const ev = rawEvents[i];
+      if (!ev?.eventId) continue;
+      const resolved = simStory.resolvePersistentEvent
+        ? simStory.resolvePersistentEvent(ev.eventId)
+        : {found: true, status: ev.isArchived ? 'archived' : 'active', event: ev};
+      if (!resolved?.found) continue;
+      const src = resolved.event || ev;
+      const phenomenonId = src.phenomenonId || null;
+      const phenomenonName = src.outcome?.phenomenonName
+        || (phenomenonId ? PHENOMENON_NAME_BY_ID[phenomenonId] : null)
+        || null;
+      const areaId = Number.isInteger(src.areaId) ? src.areaId : null;
+
+      // Determine grounded participant asset if available
+      let participantAssetId = null;
+      if (Array.isArray(src.participants)) {
+        for (const pt of src.participants) {
+          const spId = pt?.speciesId || (Number.isInteger(pt?.uid) ? g?.pets?.find(x => x.uid === pt.uid)?.id : null);
+          if (spId && species[spId]?.assetId) {
+            participantAssetId = species[spId].assetId;
+            break;
+          }
+        }
+      }
+
+      const rawSummary = typeof src.summary === 'string' && src.summary.trim() ? src.summary.trim() : '';
+      let captionBody = rawSummary;
+      if (!captionBody || captionBody.startsWith('旧セーブの記憶記録から復元された出来事')) {
+        if (phenomenonName) {
+          const placeLabel = Number.isInteger(areaId) && areas[areaId] ? areas[areaId].name : '星屑工房';
+          captionBody = `${placeLabel}で特別な魔法現象「${phenomenonName}」が観測された。`;
+        } else {
+          captionBody = '仲間たちの行動と夢の環境が共鳴し、特別な魔法現象が観測された。';
+        }
+      } else if (!/[。！？!?]$/.test(captionBody)) {
+        captionBody += '。';
+      }
+
+      return {
+        eventId: src.eventId,
+        type: src.type,
+        status: resolved.status || (resolved.isArchived ? 'archived' : 'active'),
+        areaId,
+        phenomenonId,
+        phenomenonName,
+        summary: captionBody,
+        participantAssetId
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   LIVE CAST RESOLVER (YTL-010 & YTL-011)
+   -------------------------------------------------------------------------- */
+
+function resolveExplicitActorPet(g, triggerPayload, resolvedAreaId, requireExplicitActor) {
+  const candidates = [
+    triggerPayload?.repairUserUid,
+    triggerPayload?.choice?.pet,
+    triggerPayload?.choice?.pets?.[0],
+    triggerPayload?.choicePetUid
+  ];
+
+  const isRepairContext = Boolean(
+    requireExplicitActor
+    || triggerPayload?.result?.goal
+    || triggerPayload?.result?.newGoal
+  );
+
+  if (isRepairContext) {
+    if (g?.trip && (resolvedAreaId === null || g.trip.index === resolvedAreaId)) {
+      candidates.push(g.trip.repairUser);
+    }
+    if (Number.isInteger(resolvedAreaId)) {
+      const areaRec = g?.story?.areaHistory?.[String(resolvedAreaId)];
+      if (areaRec?.repairUser) candidates.push(areaRec.repairUser);
+    }
+  }
+
+  for (const cand of candidates) {
+    const uid = extractPetUid(cand);
+    if (uid !== null) {
+      const pet = g?.pets?.find(p => p.uid === uid);
+      if (pet) return summarizePet(pet, g);
+    }
+    // If areaHistory stored a pet snapshot whose uid no longer exists in g.pets, use snapshot fields cleanly
+    if (cand && typeof cand === 'object' && typeof cand.name === 'string' && cand.name && !Number.isInteger(cand.uid)) {
+      const sp = cand.id ? species[cand.id] : null;
+      return {
+        uid: null,
+        id: cand.id ?? null,
+        name: cand.name,
+        speciesName: cand.speciesName || sp?.name || 'トイメル',
+        attr: sp?.attr ?? null,
+        skill: cand.skill || sp?.skill || '探索能力',
+        assetId: cand.assetId || sp?.assetId || null,
+        inParty: false
+      };
+    }
+  }
+  return null;
+}
+
 export function resolveStoryCast(g, options = {}) {
-  const {simStory = null, simEnabled = false, areaId = null, preferredSkills = [], triggerPayload = null} = options;
+  const {
+    simStory = null,
+    simEnabled = false,
+    areaId = null,
+    preferredSkills = [],
+    triggerPayload = null,
+    requireExplicitActor = false
+  } = options;
 
   const starterPet = findStarterPet(g);
   const starterInfo = summarizePet(starterPet, g);
@@ -58,17 +295,16 @@ export function resolveStoryCast(g, options = {}) {
     .filter(Boolean);
 
   const leaderInfo = partyPets[0] ?? starterInfo ?? null;
+  const resolvedAreaId = Number.isInteger(areaId) ? areaId : (g?.trip?.index ?? null);
 
-  // Resolve helper for a research/repair skill:
-  // 1) Explicit actor from explore choice if available
-  // 2) Matching party member (checks ALL party members, not just leader!)
-  // 3) Matching owned pet
-  // 4) Leader fallback
-  let helperInfo = null;
-  const explicitUid = triggerPayload?.choice?.pet ?? triggerPayload?.choice?.pets?.[0] ?? null;
-  if (Number.isInteger(explicitUid)) {
-    const explicitPet = g?.pets?.find(p => p.uid === explicitUid);
-    if (explicitPet) helperInfo = summarizePet(explicitPet, g);
+  // Resolve helper for a research/repair skill (YTL-010):
+  // 1) Explicit actor from explore choice (Pet object or UID) / trip.repairUser / areaHistory.repairUser
+  // 2) If requireExplicitActor (provisional/confirmed repair) and no actor can be identified:
+  //    use common expression ('仲間たち', assetId: null) — NEVER substitute starter/leader!
+  // 3) Otherwise (general exploration): match party member -> owned pet -> leader fallback
+  let helperInfo = resolveExplicitActorPet(g, triggerPayload, resolvedAreaId, requireExplicitActor);
+  if (!helperInfo && requireExplicitActor) {
+    helperInfo = makeCommonActor('仲間たち', preferredSkills[0] || '探索能力');
   }
   if (!helperInfo && Array.isArray(preferredSkills) && preferredSkills.length > 0) {
     helperInfo = partyPets.find(p => preferredSkills.includes(p.skill)) ?? null;
@@ -78,7 +314,7 @@ export function resolveStoryCast(g, options = {}) {
     }
   }
   if (!helperInfo) {
-    helperInfo = leaderInfo;
+    helperInfo = leaderInfo ?? makeCommonActor('仲間たち', '探索能力');
   }
 
   // Secondary companion (distinct from helper/leader if present in party)
@@ -86,32 +322,10 @@ export function resolveStoryCast(g, options = {}) {
     ?? partyPets.find(p => p.uid !== (leaderInfo?.uid ?? -1))
     ?? null;
 
-  // Friendship pair (strictly read-only from Ver.3.0.2 simStory, never fabricated)
-  let friendPair = null;
-  if (simEnabled && simStory?.queryRelationships) {
-    try {
-      const edges = simStory.queryRelationships(null, {minAffinity: 55});
-      if (Array.isArray(edges) && edges.length > 0) {
-        const sorted = [...edges].sort((a, b) => (b.affinity ?? 0) - (a.affinity ?? 0));
-        const top = sorted[0];
-        const pA = g?.pets?.find(p => p.uid === top.uidA);
-        const pB = g?.pets?.find(p => p.uid === top.uidB);
-        if (pA && pB) {
-          friendPair = {
-            petA: summarizePet(pA, g),
-            petB: summarizePet(pB, g),
-            label: top.label || '仲良しの仲間',
-            affinity: top.affinity
-          };
-        }
-      }
-    } catch {
-      friendPair = null;
-    }
-  }
+  // Friendship pair (strictly read-only from Ver.3.0.2 simStory, never fabricated — YTL-011)
+  const friendPair = findBestFriendshipPair(g, simStory, simEnabled, {minAffinity: 55});
 
   // Wild species context
-  const resolvedAreaId = Number.isInteger(areaId) ? areaId : (g?.trip?.index ?? null);
   const areaObj = Number.isInteger(resolvedAreaId) ? areas[resolvedAreaId] : null;
   let wildSpeciesId = triggerPayload?.result?.observed ?? null;
   if (!wildSpeciesId && areaObj?.nodes?.wild?.observationSpecies?.length) {
@@ -155,14 +369,8 @@ export function resolveStoryCast(g, options = {}) {
       level: 1
     },
     starterToy: starterToy ? {id: starterToy.id, name: starterToy.name, assetId: starterToy.assetId} : {id: 'rabbit', name: 'ぬいぐるみ', assetId: 'toy-rabbit'},
-    leader: leaderInfo ?? {
-      uid: null, id: starterSpec.id, name: '仲間', speciesName: 'トイメル',
-      attr: starterSpec.attr, skill: starterSpec.skill, assetId: starterSpec.assetId, inParty: false
-    },
-    helper: helperInfo ?? {
-      uid: null, id: starterSpec.id, name: '仲間たち', speciesName: 'トイメル',
-      attr: starterSpec.attr, skill: '探索能力', assetId: starterSpec.assetId, inParty: false
-    },
+    leader: leaderInfo ?? makeCommonActor('仲間', starterSpec.skill),
+    helper: helperInfo,
     companion: companionInfo,
     party: partyPets,
     partyNames: partyPets.length ? partyPets.map(p => p.name).join('と') : '仲間たち',
@@ -174,6 +382,144 @@ export function resolveStoryCast(g, options = {}) {
     phaseName: g ? phases[g.trip ? g.trip.phase : game.phase(g)] : '昼',
     petCount: g?.pets?.length ?? 0,
     doneCount: g?.done?.length ?? 0
+  };
+}
+
+/* --------------------------------------------------------------------------
+   HISTORICAL REPLAY CAST BUILDER (YTL-014)
+   - Priority 1: Saved `g.story.eventHistory[eventId].cast` (immune to later
+     party swaps, renames, evolutions, and save/reload).
+   - Priority 2: Saved `g.story.areaHistory[areaId]` (historical repairUser / party).
+   - Priority 3: Verifiable Ver.3.0.2 `region:restored` persistent event
+     `participants` (using recorded participant snapshot fields, NEVER live `g.party`).
+   - Priority 4: Common historical fallback (`仲間たち`, `assetId: null`) — NEVER
+     substitutes current `g.party`!
+   -------------------------------------------------------------------------- */
+
+function getHistoricalParticipantsFromSim(simStory, simEnabled, areaId) {
+  if (!simEnabled || !simStory?.queryPersistentEvents || !Number.isInteger(areaId)) return [];
+  try {
+    const evs = simStory.queryPersistentEvents({
+      type: 'region:restored',
+      areaId,
+      includeArchived: true
+    });
+    if (!Array.isArray(evs) || !evs.length) return [];
+    const ev = evs[0];
+    if (!Array.isArray(ev.participants) || !ev.participants.length) return [];
+    const out = [];
+    for (const pt of ev.participants) {
+      if (!pt || typeof pt !== 'object') continue;
+      const sp = pt.speciesId ? species[pt.speciesId] : null;
+      const name = typeof pt.name === 'string' && pt.name.trim() ? pt.name.trim() : (sp?.name ?? null);
+      if (!name) continue;
+      out.push({
+        uid: Number.isInteger(pt.uid) ? pt.uid : null,
+        id: pt.speciesId || null,
+        name,
+        speciesName: sp?.name || name,
+        attr: sp?.attr || null,
+        skill: sp?.skill || null,
+        assetId: sp?.assetId || null,
+        inParty: false
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export function buildHistoricalReplayCast(g, ev, {simStory = null, simEnabled = false} = {}) {
+  // 1) Exact saved historical snapshot from live completion
+  const savedHist = g?.story?.eventHistory?.[ev?.id]?.cast;
+  if (savedHist && typeof savedHist === 'object') {
+    try {
+      return JSON.parse(JSON.stringify(savedHist));
+    } catch {}
+  }
+
+  // 2) No saved eventHistory (e.g. legacy migrated save): NEVER read current `g.party`!
+  const starterPet = findStarterPet(g);
+  const starterInfo = summarizePet(starterPet, g);
+  const starterId = g?.starter ?? starterInfo?.originalSpeciesId ?? 'por';
+  const starterSpec = species[starterId] ?? species.por;
+  const starterToy = toys[starterSpec.toy];
+
+  const resolvedAreaId = Number.isInteger(ev?.areaId) ? ev.areaId : null;
+  const areaObj = Number.isInteger(resolvedAreaId) ? areas[resolvedAreaId] : null;
+
+  const areaHist = Number.isInteger(resolvedAreaId) ? g?.story?.areaHistory?.[String(resolvedAreaId)] : null;
+  let historicalParty = Array.isArray(areaHist?.party) && areaHist.party.length
+    ? areaHist.party.map(p => ({...p, inParty: false}))
+    : [];
+
+  if (!historicalParty.length && Number.isInteger(resolvedAreaId)) {
+    historicalParty = getHistoricalParticipantsFromSim(simStory, simEnabled, resolvedAreaId);
+  }
+
+  const isPrologueOrStarterFocused = ev?.chapterId === 'ch0';
+  const historicalRepairActor = areaHist?.repairUser
+    ? {...areaHist.repairUser, inParty: false}
+    : null;
+
+  const leaderInfo = historicalParty[0]
+    ?? (isPrologueOrStarterFocused && starterInfo ? starterInfo : makeCommonActor('仲間たち', '探索能力'));
+
+  const isRepairEvent = Boolean(ev?.conditions?.justRepairedProvisional);
+  const helperInfo = historicalRepairActor
+    ?? (isRepairEvent
+      ? makeCommonActor('仲間たち', ev?.preferredSkills?.[0] || '探索能力')
+      : (historicalParty[0] ?? makeCommonActor('仲間たち', ev?.preferredSkills?.[0] || '探索能力')));
+
+  const companionInfo = historicalParty.find(p => p.uid !== (helperInfo?.uid ?? -1))
+    ?? historicalParty[1]
+    ?? null;
+
+  // Wild species context (historical region record or canonical area species)
+  let wildSpeciesId = null;
+  if (areaObj?.nodes?.wild?.observationSpecies?.length) {
+    const observedInRegion = g?.regions?.[resolvedAreaId]?.wild ?? [];
+    wildSpeciesId = observedInRegion[0] ?? areaObj.nodes.wild.observationSpecies[0];
+  }
+  const wildObj = wildSpeciesId && species[wildSpeciesId]
+    ? {id: wildSpeciesId, name: species[wildSpeciesId].name, assetId: species[wildSpeciesId].assetId, skill: species[wildSpeciesId].skill}
+    : null;
+
+  // Friendship pair (strictly read-only from Ver.3.0.2 simStory, never fabricated)
+  const friendPair = findBestFriendshipPair(g, simStory, simEnabled, {minAffinity: 55});
+
+  return {
+    starterId,
+    starter: starterInfo ?? {
+      uid: null,
+      id: starterSpec.id,
+      name: starterSpec.name,
+      speciesName: starterSpec.name,
+      originalSpeciesId: starterSpec.id,
+      originalSpeciesName: starterSpec.name,
+      attr: starterSpec.attr,
+      skill: starterSpec.skill,
+      assetId: starterSpec.assetId,
+      inParty: false,
+      evolved: false,
+      level: 1
+    },
+    starterToy: starterToy ? {id: starterToy.id, name: starterToy.name, assetId: starterToy.assetId} : {id: 'rabbit', name: 'ぬいぐるみ', assetId: 'toy-rabbit'},
+    leader: leaderInfo,
+    helper: helperInfo,
+    companion: companionInfo,
+    party: historicalParty,
+    partyNames: historicalParty.length ? historicalParty.map(p => p.name).join('と') : '仲間たち',
+    friendPair,
+    wild: wildObj,
+    activePhenomenon: null,
+    area: areaObj ? {id: areaObj.id, name: areaObj.name, goal: areaObj.goal, aff: areaObj.aff} : null,
+    day: areaHist?.restoredAtDay ?? (g ? game.day(g) : 1),
+    phaseName: g ? phases[game.phase(g)] : '昼',
+    petCount: g?.pets?.length ?? 0,
+    doneCount: g?.done?.length ?? 0,
+    isHistoricalFallback: !historicalParty.length && !historicalRepairActor
   };
 }
 
@@ -191,7 +537,6 @@ export function interpolateText(template, cast) {
       }
     }
     if (cur === undefined || cur === null || cur === '') {
-      // Safe Japanese fallback per common placeholder
       if (path.includes('name')) return '仲間';
       if (path.includes('skill')) return '能力';
       if (path.includes('area')) return '夢の世界';
@@ -202,12 +547,15 @@ export function interpolateText(template, cast) {
 }
 
 /* ==========================================================================
-   ENDING MEMORY MONTAGE BUILDER (Ver.3.1 Section 23-03 / 23-04 / 23-05)
+   ENDING MEMORY MONTAGE BUILDER (Ver.3.1.1 — YTL-011 & YTL-014)
    - Strictly grounded in actual formal progress & verified Ver.3.0.2 events.
    - Always succeeds cleanly even with simEnabled=false or legacy saves.
+   - When `isHistoricalReplay: true` (e.g. legacy cleared save without saved
+     endingSnapshot), NEVER reconstructs past final party from live `g.party`.
    ========================================================================== */
 
-export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false) {
+export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false, options = {}) {
+  const {isHistoricalReplay = false} = options || {};
   const cards = [];
   const starterPet = findStarterPet(g);
   const starterSum = summarizePet(starterPet, g);
@@ -244,6 +592,11 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false)
       if (evs?.length) forestEventId = evs[0].eventId;
     } catch {}
   }
+  const forestHistAsset = g?.story?.areaHistory?.['0']?.party?.[0]?.assetId ?? null;
+  const regionCardPetAsset = isHistoricalReplay
+    ? (forestHistAsset ?? starterSum?.assetId ?? 'species-por')
+    : ((g?.party?.[0] ? species[g.pets.find(p => p.uid === g.party[0])?.id]?.assetId : null) ?? starterSum?.assetId ?? 'species-por');
+
   cards.push({
     id: 'mem_forest_and_regions',
     kind: 'restoration',
@@ -252,12 +605,12 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false)
       ? 'こんぺいとうの森から月うさぎの花園、そして忘れられた夢の遊園地まで。六つの地域の研究と修復が、いま一つの循環になった。'
       : `仲間たちと各地を調査し、${restoredCount}つの地域の夢の流れを丁寧に整えてきた。`,
     bgAsset: 'area-0',
-    petAsset: (g?.party?.[0] ? species[g.pets.find(p => p.uid === g.party[0])?.id]?.assetId : null) ?? starterSum?.assetId ?? 'species-por',
+    petAsset: regionCardPetAsset,
     sourceEventId: forestEventId,
     groundedIn: forestEventId ? 'persistent_event' : 'formal_state'
   });
 
-  // 3) Optional: Real Evolution or Dream Fusion (grounded in formal catalog/history or persistent event)
+  // 3) Optional: Real Evolution or Dream Fusion (grounded in formal catalog/history)
   const fusedPet = g?.pets?.find(p => p.id === 'fusea' || p.id === 'fuseb');
   const evolvedPet = g?.pets?.find(p => Array.isArray(p.history) && p.history.length > 0);
   if (fusedPet) {
@@ -287,64 +640,94 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false)
     });
   }
 
-  // 4) Optional: Real Friendship or Important Memory from Ver.3.0.2 simStory
+  // 4) Optional: Real Friendship & Verified Magical Phenomenon from Ver.3.0.2 simStory (YTL-011)
   if (simEnabled && simStory) {
-    try {
-      const rels = simStory.queryRelationships?.(null, {minAffinity: 55}) ?? [];
-      if (rels.length > 0) {
-        const best = [...rels].sort((a, b) => (b.affinity ?? 0) - (a.affinity ?? 0))[0];
-        const pA = g.pets.find(p => p.uid === best.uidA);
-        const pB = g.pets.find(p => p.uid === best.uidB);
-        if (pA && pB) {
-          cards.push({
-            id: 'mem_friendship',
-            kind: 'friendship',
-            title: '工房で育まれたきずな',
-            caption: `${pA.name}と${pB.name}は、日々の暮らしや探索を通じて「${best.label || '大切な仲間'}」になった。誰かに教えられなくても、生命は自分たちで関係を作っていける。`,
-            bgAsset: 'area-3',
-            petAsset: species[pA.id]?.assetId ?? 'species-mel',
-            secondPetAsset: species[pB.id]?.assetId ?? null,
-            sourceEventId: null,
-            groundedIn: 'sim_relationship'
-          });
-        }
-      }
-      // Check verified important memory / magical phenomenon
-      const phenEvs = simStory.queryPersistentEvents?.({type: 'phenomenon:triggered', includeArchived: true}) ?? [];
-      if (phenEvs.length > 0) {
-        const ev = phenEvs[phenEvs.length - 1];
-        const resolved = simStory.resolvePersistentEvent?.(ev.eventId);
-        if (resolved?.found) {
-          cards.push({
-            id: 'mem_phenomenon',
-            kind: 'phenomenon',
-            title: '世界が応えた魔法現象',
-            caption: `${ev.summary || '仲間たちの行動と夢の環境が共鳴し、特別な魔法現象が観測された。'} それは、生きている世界からの静かな返事のようだった。`,
-            bgAsset: Number.isInteger(ev.areaId) ? 'area-' + ev.areaId : 'area-4',
-            petAsset: starterSum?.assetId ?? 'species-por',
-            sourceEventId: ev.eventId,
-            groundedIn: 'persistent_event'
-          });
-        }
-      }
-    } catch {}
+    const bestPair = findBestFriendshipPair(g, simStory, simEnabled, {minAffinity: 55});
+    if (bestPair && bestPair.petA && bestPair.petB) {
+      cards.push({
+        id: 'mem_friendship',
+        kind: 'friendship',
+        title: '工房で育まれたきずな',
+        caption: `${bestPair.petA.name}と${bestPair.petB.name}は、日々の暮らしや探索を通じて「${bestPair.label}」になった。誰かに教えられなくても、生命は自分たちで関係を作っていける。`,
+        bgAsset: 'area-3',
+        petAsset: bestPair.petA.assetId ?? 'species-mel',
+        secondPetAsset: bestPair.petB.assetId ?? null,
+        sourceEventId: null,
+        groundedIn: 'sim_relationship'
+      });
+    }
+
+    const phen = findLatestVerifiedPhenomenon(simStory, simEnabled, g);
+    if (phen) {
+      cards.push({
+        id: 'mem_phenomenon',
+        kind: 'phenomenon',
+        title: '世界が応えた魔法現象',
+        caption: `${phen.summary} それは、生きている世界からの静かな返事のようだった。`,
+        bgAsset: Number.isInteger(phen.areaId) ? 'area-' + phen.areaId : 'scene-lab',
+        petAsset: phen.participantAssetId ?? starterSum?.assetId ?? 'species-por',
+        sourceEventId: phen.eventId,
+        groundedIn: phen.status === 'active' ? 'persistent_event' : 'archived_persistent_event'
+      });
+    }
   }
 
-  // 5) Final Expedition Companions (guaranteed factual anchor)
-  const finalParty = (g?.party ?? []).map(uid => g.pets.find(p => p.uid === uid)).filter(Boolean);
-  const partyNames = finalParty.length ? finalParty.map(p => p.name).join('、') : (starterSum?.name ?? '仲間たち');
-  cards.push({
-    id: 'mem_final_party',
-    kind: 'party',
-    title: '最後の扉をひらいた仲間',
-    caption: `${partyNames}と一緒に夢の大ぜんまいへ手を伸ばした日。${g?.pets?.length ?? 1}体の仲間たちと過ごした${g ? game.day(g) : 1}日間の記録は、これからも星屑工房で続いていく。`,
-    bgAsset: 'area-5',
-    petAsset: finalParty[0] ? species[finalParty[0].id]?.assetId : (starterSum?.assetId ?? 'species-por'),
-    secondPetAsset: finalParty[1] ? species[finalParty[1].id]?.assetId : null,
-    thirdPetAsset: finalParty[2] ? species[finalParty[2].id]?.assetId : null,
-    sourceEventId: null,
-    groundedIn: 'formal_state'
-  });
+  // 5) Final Expedition Companions (YTL-014: historical-safe in replay mode!)
+  let finalParty = [];
+  let partySource = 'formal_state';
+
+  const savedArea5Party = g?.story?.areaHistory?.['5']?.party;
+  if (Array.isArray(savedArea5Party) && savedArea5Party.length > 0) {
+    finalParty = savedArea5Party;
+    partySource = 'area_history';
+  } else if (isHistoricalReplay) {
+    const simArea5 = getHistoricalParticipantsFromSim(simStory, simEnabled, 5);
+    if (simArea5.length > 0) {
+      finalParty = simArea5;
+      partySource = 'persistent_event';
+    } else {
+      finalParty = [];
+      partySource = 'historical_fallback';
+    }
+  } else {
+    finalParty = (g?.party ?? [])
+      .map(uid => g.pets.find(p => p.uid === uid))
+      .filter(Boolean)
+      .map(p => summarizePet(p, g))
+      .filter(Boolean);
+    partySource = 'formal_state';
+  }
+
+  if (finalParty.length > 0) {
+    const partyNames = finalParty.map(p => p.name).join('、');
+    const dayCount = g?.story?.areaHistory?.['5']?.restoredAtDay ?? (g ? game.day(g) : 1);
+    cards.push({
+      id: 'mem_final_party',
+      kind: 'party',
+      title: '最後の扉をひらいた仲間',
+      caption: `${partyNames}と一緒に夢の大ぜんまいへ手を伸ばした日。${g?.pets?.length ?? 1}体の仲間たちと過ごした${dayCount}日間の記録は、これからも星屑工房で続いていく。`,
+      bgAsset: 'area-5',
+      petAsset: finalParty[0]?.assetId ?? (starterSum?.assetId ?? 'species-por'),
+      secondPetAsset: finalParty[1]?.assetId ?? null,
+      thirdPetAsset: finalParty[2]?.assetId ?? null,
+      sourceEventId: null,
+      groundedIn: partySource
+    });
+  } else {
+    // Common historical fallback when replay has no recorded final-expedition roster (never uses current g.party!)
+    cards.push({
+      id: 'mem_final_party',
+      kind: 'party',
+      title: '最後の扉をひらいた仲間',
+      caption: '仲間たちと一緒に夢の大ぜんまいへ手を伸ばした日。星屑工房から始まった長い旅の記録は、これからも続いていく。',
+      bgAsset: 'area-5',
+      petAsset: starterSum?.assetId ?? 'species-por',
+      secondPetAsset: null,
+      thirdPetAsset: null,
+      sourceEventId: null,
+      groundedIn: 'historical_fallback'
+    });
+  }
 
   return {
     builtAtDay: g ? game.day(g) : 1,
@@ -352,6 +735,6 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false)
     speciesCount: g?.catalog?.species?.length ?? 0,
     doneCount: g?.done?.length ?? 0,
     simModeUsed: Boolean(simEnabled),
-    cards: cards.slice(0, 5)
+    cards: cards.slice(0, 6)
   };
 }

@@ -1,0 +1,591 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 0,
+  "serial": 6,
+  "pets": [
+    {
+      "uid": 1,
+      "id": "por",
+      "name": "ポルル",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 2,
+      "id": "pap",
+      "name": "パピュロン",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 3,
+      "id": "mel",
+      "name": "メロロ",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 4,
+      "id": "noa",
+      "name": "ノワリル",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 5,
+      "id": "ber",
+      "name": "ベリーチェ",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 6,
+      "id": "lun",
+      "name": "ルナリエ",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    4,
+    5,
+    6
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 3,
+    "thread": 3,
+    "dust": 2,
+    "silver": 2,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 0,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por",
+      "pap",
+      "mel",
+      "noa",
+      "ber",
+      "lun"
+    ],
+    "toys": [],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "claimed": [],
+  "done": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [
+        "forest-material",
+        "forest-ecology"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "cloud-wind",
+        "cloud-rainbow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "crystal-structure",
+        "crystal-flow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "lake-depth",
+        "lake-song"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "garden-clock",
+        "garden-dream"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "park-large",
+        "park-memory",
+        "park-flow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 3,
+    "seed": 1498669985,
+    "simTime": 0,
+    "pets": {
+      "1": {
+        "personality": {
+          "curiosity": 0.874,
+          "sociability": 0.449,
+          "activity": 0.467,
+          "caution": 0.59,
+          "affection": 0.653,
+          "focus": 0.575,
+          "sensitivity": 0.762,
+          "independence": 0.382
+        },
+        "needs": {
+          "rest": 56.4,
+          "play": 65.6,
+          "social": 53.3,
+          "affection": 65.2,
+          "explore": 80.4,
+          "magic": 80,
+          "comfort": 60.9
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "2": {
+        "personality": {
+          "curiosity": 0.643,
+          "sociability": 0.623,
+          "activity": 0.95,
+          "caution": 0.465,
+          "affection": 0.607,
+          "focus": 0.408,
+          "sensitivity": 0.464,
+          "independence": 0.51
+        },
+        "needs": {
+          "rest": 75,
+          "play": 57.7,
+          "social": 83.9,
+          "affection": 65.5,
+          "explore": 78.2,
+          "magic": 58.5,
+          "comfort": 54.2
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.548,
+          "sociability": 0.71,
+          "activity": 0.31,
+          "caution": 0.4,
+          "affection": 0.659,
+          "focus": 0.485,
+          "sensitivity": 0.917,
+          "independence": 0.4
+        },
+        "needs": {
+          "rest": 64.7,
+          "play": 61.2,
+          "social": 54.6,
+          "affection": 81.6,
+          "explore": 69.9,
+          "magic": 60.6,
+          "comfort": 62.5
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      }
+    },
+    "social": {},
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 46,
+        "magicActivity": 42,
+        "envStability": 48,
+        "resourceVitality": 52,
+        "wildlifeActivity": 50,
+        "phenomenonTendency": 44,
+        "signature": 42,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 44,
+        "magicActivity": 46,
+        "envStability": 42,
+        "resourceVitality": 48,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 50,
+        "signature": 34,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 42,
+        "magicActivity": 50,
+        "envStability": 45,
+        "resourceVitality": 46,
+        "wildlifeActivity": 42,
+        "phenomenonTendency": 52,
+        "signature": 38,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 46,
+        "magicActivity": 48,
+        "envStability": 46,
+        "resourceVitality": 50,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 48,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 48,
+        "magicActivity": 52,
+        "envStability": 44,
+        "resourceVitality": 46,
+        "wildlifeActivity": 44,
+        "phenomenonTendency": 54,
+        "signature": 36,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 38,
+        "magicActivity": 46,
+        "envStability": 38,
+        "resourceVitality": 44,
+        "wildlifeActivity": 40,
+        "phenomenonTendency": 50,
+        "signature": 28,
+        "restored": false,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      }
+    ],
+    "events": {
+      "seq": 0,
+      "items": [],
+      "archive": [],
+      "metrics": {
+        "prunedCount": 0,
+        "archivedCount": 0,
+        "recoveredCount": 0,
+        "unrecoverableLegacyIds": [],
+        "budgetConstrained": false
+      }
+    },
+    "rotation": {
+      "pinnedUids": [],
+      "lastShownAt": {},
+      "showCounts": {},
+      "turnSeq": 0
+    },
+    "migratedFromV2": true
+  },
+  "story": {
+    "version": 1,
+    "completed": [],
+    "readEvents": {},
+    "choices": {},
+    "flags": {
+      "legacyMigratedLab": true,
+      "legacyClearedAreas": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "consumedSimEvents": {},
+    "unlockedReplays": [
+      "ch0_01_grandmothers_letter",
+      "ch0_02_workshop_door",
+      "ch0_03_three_sleeping_toys",
+      "ch0_04_before_first_repair",
+      "ch0_05_first_awakening",
+      "ch0_06_workshop_new_life",
+      "ch0_07_forest_investigation_lead",
+      "ch1_01_forest_arrival",
+      "ch1_02_fading_sugar_light",
+      "ch1_03_wild_toimel_encounter",
+      "ch1_04_sugar_spring_research",
+      "ch1_05_spring_repair_reserved",
+      "ch1_06_forest_restored",
+      "ch2_01_cloud_arrival",
+      "ch2_02_broken_rainbow",
+      "ch2_03_flight_discovery",
+      "ch2_04_tuning_similarity",
+      "ch2_05_loom_repair_reserved",
+      "ch2_06_cloud_restored",
+      "ch3_01_cavern_arrival",
+      "ch3_02_silent_crystals",
+      "ch3_03_crystal_flow_research",
+      "ch3_04_celestia_storage_notes",
+      "ch3_05_storage_vs_circulation",
+      "ch3_06_pillar_repair_reserved",
+      "ch3_07_cavern_restored",
+      "ch4_01_lake_arrival",
+      "ch4_02_quiet_waters",
+      "ch4_03_shell_resonance_study",
+      "ch4_04_symbiosis_research",
+      "ch4_05_tuning_trace",
+      "ch4_06_stage_repair_reserved",
+      "ch4_07_lake_restored",
+      "ch5_01_garden_arrival",
+      "ch5_02_moonflowers_and_night",
+      "ch5_03_moonclock_structure",
+      "ch5_04_celestia_dream_echo",
+      "ch5_05_truth_of_great_seal",
+      "ch5_06_titi_conflict",
+      "ch5_07_moonclock_repair_reserved",
+      "ch5_08_garden_restored",
+      "ch6_01_park_arrival",
+      "ch6_02_sleeping_attractions",
+      "ch6_03_ferris_wheel_study",
+      "ch6_04_ferris_wheel_restored",
+      "ch6_05_clocktower_investigation",
+      "ch6_06_celestia_final_log",
+      "ch6_07_five_regions_synthesis",
+      "ch6_08_titi_final_choice",
+      "ch6_09_mainspring_reserved",
+      "ch6_10_world_regeneration_climax",
+      "ch7_01_world_regenerated",
+      "ch7_02_memory_montage",
+      "ch7_03_restored_park_still",
+      "ch7_04_workshop_journal",
+      "ch7_05_new_dream_era"
+    ],
+    "endingSnapshot": null,
+    "areaHistory": {},
+    "eventHistory": {},
+    "activeSession": null,
+    "migratedFrom": "v3.0.2"
+  }
+}

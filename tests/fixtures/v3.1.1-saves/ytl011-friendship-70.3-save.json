@@ -1,0 +1,667 @@
+{
+  "v": 3,
+  "stage": "lab",
+  "line": 0,
+  "serial": 3,
+  "pets": [
+    {
+      "uid": 1,
+      "id": "por",
+      "name": "ポルル",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 2,
+      "id": "mel",
+      "name": "メロロ",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    },
+    {
+      "uid": 3,
+      "id": "pap",
+      "name": "パピュロン",
+      "xp": 24,
+      "bond": 40,
+      "bonus": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fatigue": 0,
+      "trips": 0,
+      "legacyTrips": 0,
+      "uses": 0,
+      "history": []
+    }
+  ],
+  "party": [
+    1,
+    2,
+    3
+  ],
+  "toys": [],
+  "inv": {
+    "cotton": 3,
+    "thread": 3,
+    "dust": 2,
+    "silver": 2,
+    "sugar": 2,
+    "gear": 2
+  },
+  "important": [],
+  "rp": 0,
+  "tick": 0,
+  "catalog": {
+    "species": [
+      "por",
+      "mel",
+      "pap"
+    ],
+    "toys": [],
+    "materials": [
+      "cotton",
+      "thread",
+      "dust",
+      "silver",
+      "sugar",
+      "gear"
+    ],
+    "recipes": [],
+    "evolution": [],
+    "fusion": [],
+    "wild": [],
+    "areas": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "claimed": [],
+  "done": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fieldToys": [],
+  "counts": {
+    "uses": 0,
+    "evolutions": 0
+  },
+  "trip": null,
+  "starter": "por",
+  "storageOpen": false,
+  "visits": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "wins": [],
+  "advancedWins": [],
+  "bestScores": {},
+  "acquired": {
+    "toys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "postToy": 0,
+    "royal": false,
+    "harvest": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "legacyWildAreas": [],
+  "migrationNotice": null,
+  "regions": [
+    {
+      "records": [
+        "forest-material",
+        "forest-ecology"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "cloud-wind",
+        "cloud-rainbow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "crystal-structure",
+        "crystal-flow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "lake-depth",
+        "lake-song"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "garden-clock",
+        "garden-dream"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    },
+    {
+      "records": [
+        "park-large",
+        "park-memory",
+        "park-flow"
+      ],
+      "toys": [],
+      "wild": [],
+      "materials": []
+    }
+  ],
+  "target": null,
+  "sim": {
+    "simVersion": 3,
+    "seed": 1498669985,
+    "simTime": 0,
+    "pets": {
+      "1": {
+        "personality": {
+          "curiosity": 0.874,
+          "sociability": 0.449,
+          "activity": 0.467,
+          "caution": 0.59,
+          "affection": 0.653,
+          "focus": 0.575,
+          "sensitivity": 0.762,
+          "independence": 0.382
+        },
+        "needs": {
+          "rest": 56.4,
+          "play": 65.6,
+          "social": 53.3,
+          "affection": 65.2,
+          "explore": 80.4,
+          "magic": 80,
+          "comfort": 60.9
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "2": {
+        "personality": {
+          "curiosity": 0.646,
+          "sociability": 0.785,
+          "activity": 0.237,
+          "caution": 0.516,
+          "affection": 0.499,
+          "focus": 0.667,
+          "sensitivity": 0.842,
+          "independence": 0.551
+        },
+        "needs": {
+          "rest": 75,
+          "play": 57.7,
+          "social": 83.9,
+          "affection": 65.5,
+          "explore": 78.2,
+          "magic": 58.5,
+          "comfort": 54.2
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      },
+      "3": {
+        "personality": {
+          "curiosity": 0.317,
+          "sociability": 0.747,
+          "activity": 0.888,
+          "caution": 0.375,
+          "affection": 0.511,
+          "focus": 0.454,
+          "sensitivity": 0.455,
+          "independence": 0.432
+        },
+        "needs": {
+          "rest": 64.7,
+          "play": 61.2,
+          "social": 54.6,
+          "affection": 81.6,
+          "explore": 69.9,
+          "magic": 60.6,
+          "comfort": 62.5
+        },
+        "memory": {
+          "important": [],
+          "recent": []
+        },
+        "experience": {
+          "objects": {},
+          "actions": {},
+          "areas": {},
+          "friends": {},
+          "phenomena": {},
+          "titiCount": 0
+        },
+        "awakenedDay": null,
+        "origin": "awaken"
+      }
+    },
+    "social": {
+      "1:2": {
+        "a": 1,
+        "b": 2,
+        "affinity": 70.3,
+        "trust": 66,
+        "comfort": 68,
+        "playSynergy": 70,
+        "interactions": 42,
+        "sharedPlay": 14,
+        "sharedRest": 10,
+        "sharedTrips": 2,
+        "sharedPhenomena": 1,
+        "sharedObserve": 6,
+        "compatibility": 0.78,
+        "lastTick": 100,
+        "lastKind": "play",
+        "recentKinds": [
+          "play"
+        ],
+        "biasAtoB": 10,
+        "biasBtoA": 10,
+        "label": "大切な親友"
+      }
+    },
+    "ecology": [
+      {
+        "id": 0,
+        "dreamEnergy": 46,
+        "magicActivity": 42,
+        "envStability": 48,
+        "resourceVitality": 52,
+        "wildlifeActivity": 50,
+        "phenomenonTendency": 44,
+        "signature": 42,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 1,
+        "dreamEnergy": 44,
+        "magicActivity": 46,
+        "envStability": 42,
+        "resourceVitality": 48,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 50,
+        "signature": 34,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 2,
+        "dreamEnergy": 42,
+        "magicActivity": 50,
+        "envStability": 45,
+        "resourceVitality": 46,
+        "wildlifeActivity": 42,
+        "phenomenonTendency": 52,
+        "signature": 38,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 3,
+        "dreamEnergy": 46,
+        "magicActivity": 48,
+        "envStability": 46,
+        "resourceVitality": 50,
+        "wildlifeActivity": 48,
+        "phenomenonTendency": 48,
+        "signature": 36,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 4,
+        "dreamEnergy": 48,
+        "magicActivity": 52,
+        "envStability": 44,
+        "resourceVitality": 46,
+        "wildlifeActivity": 44,
+        "phenomenonTendency": 54,
+        "signature": 36,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      },
+      {
+        "id": 5,
+        "dreamEnergy": 38,
+        "magicActivity": 46,
+        "envStability": 38,
+        "resourceVitality": 44,
+        "wildlifeActivity": 40,
+        "phenomenonTendency": 50,
+        "signature": 28,
+        "restored": true,
+        "lastUpdatedTick": 0,
+        "observedPhenomenaCount": 0,
+        "wildlifeGreetCount": 0,
+        "observedSkillInteractions": []
+      }
+    ],
+    "events": {
+      "seq": 0,
+      "items": [],
+      "archive": [],
+      "metrics": {
+        "prunedCount": 0,
+        "archivedCount": 0,
+        "recoveredCount": 0,
+        "unrecoverableLegacyIds": [],
+        "budgetConstrained": false
+      }
+    },
+    "rotation": {
+      "pinnedUids": [],
+      "lastShownAt": {},
+      "showCounts": {},
+      "turnSeq": 0
+    },
+    "migratedFromV2": true
+  },
+  "story": {
+    "version": 1,
+    "completed": [
+      "ch4_04_symbiosis_research"
+    ],
+    "readEvents": {
+      "ch4_04_symbiosis_research": true
+    },
+    "choices": {},
+    "flags": {
+      "legacyMigratedLab": true,
+      "legacyClearedAreas": []
+    },
+    "consumedSimEvents": {},
+    "unlockedReplays": [
+      "ch0_01_grandmothers_letter",
+      "ch0_02_workshop_door",
+      "ch0_03_three_sleeping_toys",
+      "ch0_04_before_first_repair",
+      "ch0_05_first_awakening",
+      "ch0_06_workshop_new_life",
+      "ch0_07_forest_investigation_lead"
+    ],
+    "endingSnapshot": null,
+    "areaHistory": {},
+    "eventHistory": {
+      "ch4_04_symbiosis_research": {
+        "recordedAtDay": 1,
+        "cast": {
+          "starterId": "por",
+          "starter": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "starterToy": {
+            "id": "rabbit",
+            "name": "星飾りのうさぎ",
+            "assetId": "toy-rabbit"
+          },
+          "leader": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "helper": {
+            "uid": 2,
+            "id": "mel",
+            "name": "メロロ",
+            "speciesName": "メロロ",
+            "originalSpeciesId": "mel",
+            "originalSpeciesName": "メロロ",
+            "attr": "夢",
+            "skill": "歌唱",
+            "assetId": "species-mel",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "companion": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "party": [
+            {
+              "uid": 1,
+              "id": "por",
+              "name": "ポルル",
+              "speciesName": "ポルル",
+              "originalSpeciesId": "por",
+              "originalSpeciesName": "ポルル",
+              "attr": "星",
+              "skill": "発光",
+              "assetId": "species-por",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            {
+              "uid": 2,
+              "id": "mel",
+              "name": "メロロ",
+              "speciesName": "メロロ",
+              "originalSpeciesId": "mel",
+              "originalSpeciesName": "メロロ",
+              "attr": "夢",
+              "skill": "歌唱",
+              "assetId": "species-mel",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            {
+              "uid": 3,
+              "id": "pap",
+              "name": "パピュロン",
+              "speciesName": "パピュロン",
+              "originalSpeciesId": "pap",
+              "originalSpeciesName": "パピュロン",
+              "attr": "雲",
+              "skill": "飛行",
+              "assetId": "species-pap",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            }
+          ],
+          "partyNames": "ポルルとメロロとパピュロン",
+          "friendPair": {
+            "uidA": 1,
+            "uidB": 2,
+            "petA": {
+              "uid": 1,
+              "id": "por",
+              "name": "ポルル",
+              "speciesName": "ポルル",
+              "originalSpeciesId": "por",
+              "originalSpeciesName": "ポルル",
+              "attr": "星",
+              "skill": "発光",
+              "assetId": "species-por",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            "petB": {
+              "uid": 2,
+              "id": "mel",
+              "name": "メロロ",
+              "speciesName": "メロロ",
+              "originalSpeciesId": "mel",
+              "originalSpeciesName": "メロロ",
+              "attr": "夢",
+              "skill": "歌唱",
+              "assetId": "species-mel",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            "label": "大切な親友",
+            "affinity": 70.3
+          },
+          "wild": {
+            "id": "mer",
+            "name": "メルシェル",
+            "assetId": "species-mer",
+            "skill": "水泳"
+          },
+          "activePhenomenon": null,
+          "area": {
+            "id": 3,
+            "name": "人魚のソーダ湖",
+            "goal": "貝の合唱を取り戻す",
+            "aff": "水"
+          },
+          "day": 1,
+          "phaseName": "昼",
+          "petCount": 3,
+          "doneCount": 6
+        }
+      }
+    },
+    "activeSession": null,
+    "migratedFrom": "v3.0.2"
+  }
+}

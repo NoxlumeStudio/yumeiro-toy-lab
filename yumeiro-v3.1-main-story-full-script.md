@@ -139,7 +139,7 @@
 ### 2. 弱まった夢の光 (`ch1_02_fading_sugar_light`)
 - **発生場所**: こんぺいとうの森 ／ **背景**: `area-0` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 80
-- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":["gather","dark","bridge"]},{"researchHas":{"areaId":0,"id":"forest-material"}}]}`
+- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":["gather","dark","bridge"]},{"researchHas":{"areaId":0,"id":"forest-material","includePending":true}}]}`
 
 - **[観察メモ / pet:$helper]** しおれた砂糖花の茎に触れると、土はほどよく湿っていた。ただの水不足ではない――花びらに宿る淡い夢の光そのものが薄れているのだ。
 - **[選択肢 `ch1_wilt_hypothesis`]** ティティは研究ノートを開き、最初の仮説を書き留めた。
@@ -152,7 +152,7 @@
 ### 3. 森で暮らす野生の仲間 (`ch1_03_wild_toimel_encounter`)
 - **発生場所**: こんぺいとうの森・ひつじの木陰 ／ **背景**: `area-0` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 82
-- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":"wild"},{"justObservedWild":true},{"researchHas":{"areaId":0,"id":"forest-ecology"}}]}`
+- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":"wild"},{"justObservedWild":true},{"researchHas":{"areaId":0,"id":"forest-ecology","includePending":true}}]}`
 
 - *[地の文 / pet:$wild]* 甘い香りのする葉陰の奥で、小さな影がふわりと揺れた。研究所で目覚めた子ではない――森の夢から自然に生まれた、野生の{{wild.name}}だ。
 - **[観察メモ / pet:$wild]** ティティたちが距離を保って見守ると、{{wild.name}}は実をついばみ、しおれかけた花びらのそばをくるりと回ってから、軽やかに木陰へ戻っていった。
@@ -162,7 +162,7 @@
 ### 4. 砂糖花の泉の異常 (`ch1_04_sugar_spring_research`)
 - **発生場所**: こんぺいとうの森・砂糖花の泉 ／ **背景**: `area-0` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 81
-- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":"goal"},{"researchAllDone":0}]}`
+- **発生条件**: `{"tripArea":0,"areaNotDone":0,"anyOf":[{"tripAt":"goal"},{"researchAllDone":{"areaId":0,"includePending":true}}]}`
 
 - *[地の文]* 森の最奥に佇む「砂糖花の泉」は、澄んだ水面を湛えながらも、中心の結晶受けが空になったまま静まり返っていた。
 - **ティティ** *(portrait:titi / pet:$helper)*: 「ここが森の夢を育てる泉なんだね。研究記録と照らし合わせると、結晶が欠けてユメルを生み出す循環が弱まっているみたい。」
@@ -208,7 +208,7 @@
 ### 2. 途切れた風の道 (`ch2_02_broken_rainbow`)
 - **発生場所**: マシュマロ雲海 ／ **背景**: `area-1` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 80
-- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"tripAt":["gather","bridge","wild"]},{"researchHas":{"areaId":1,"id":"cloud-wind"}}]}`
+- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"tripAt":["gather","bridge","wild"]},{"researchHas":{"areaId":1,"id":"cloud-wind","includePending":true}}]}`
 
 - **[観察メモ / pet:$helper]** 雲の切れ目から吹き抜ける風を計測すると、気流そのものは生きているのに、夢の粒を運ぶ虹の橋だけが途中で途絶えていた。
 - **ティティ** *(portrait:titi)*: 「森で生まれた夢は、きっとこの雲海の風と虹に乗って別の地域へ運ばれていたんだね。運ぶ道が止まっていたら、先の場所にも届かないわけだ……。」
@@ -216,7 +216,7 @@
 ### 3. 翼がひらく景色 (`ch2_03_flight_discovery`)
 - **発生場所**: マシュマロ雲海 ／ **背景**: `area-1` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 82
-- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"researchHas":{"areaId":1,"id":"cloud-wind"}},{"partyHasSkill":"飛行"}]}`
+- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"researchHas":{"areaId":1,"id":"cloud-wind","includePending":true}},{"partyHasSkill":"飛行"}]}`
 
 - **[観察メモ / pet:$helper]** 雲の切れ目の向こうを調べるため、{{helper.name}}が軽やかに風の流れを読み、ティティ一人では届かない高台の気配を確かめて戻ってきた。
 - **ティティ** *(portrait:titi-smile / pet:$helper)*: 「遠くまで行ける子がいるから、わたしたちの知らなかった景色にも出会えるんだね。」
@@ -230,7 +230,7 @@
 ### 4. 虹の紡ぎ台と工房の技術 (`ch2_04_tuning_similarity`)
 - **発生場所**: マシュマロ雲海・虹の紡ぎ台 ／ **背景**: `area-1` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 83
-- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"tripAt":"goal"},{"researchHas":{"areaId":1,"id":"cloud-rainbow"}}]}`
+- **発生条件**: `{"tripArea":1,"areaNotDone":1,"anyOf":[{"tripAt":"goal"},{"researchHas":{"areaId":1,"id":"cloud-rainbow","includePending":true}}]}`
 
 - *[地の文]* 雲海の奥に据えられた「虹の紡ぎ台」。ティティがその内部の調律盤と歯車の刻み目を調べたとき、思わず息を呑んだ。
 - **ティティ** *(portrait:titi-surprised / se:slot)*: 「あれ……この調律の仕組み、星屑工房の研究台やわたしのハートの魔法鍵と、まったく同じ共鳴理論でできてる……！」
@@ -274,7 +274,7 @@
 ### 2. 光を閉ざした結晶 (`ch3_02_silent_crystals`)
 - **発生場所**: ジュエルクリスタル洞窟 ／ **背景**: `area-2` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 80
-- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":["gather","wild","gate"]},{"researchHas":{"areaId":2,"id":"crystal-structure"}}]}`
+- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":["gather","wild","gate"]},{"researchHas":{"areaId":2,"id":"crystal-structure","includePending":true}}]}`
 
 - **[観察メモ / pet:$helper]** 水晶の断面へそっと光を当てると、奥底に古い夢の輝きがぎっしりと封じ込められているのが見えた。空っぽではない――むしろ、満ちたまま外へ出られずにいるのだ。
 - **ティティ** *(portrait:titi)*: 「不思議だね……洞窟の中はこんなに暗いのに、結晶の芯にはちゃんとユメルが眠ってる。どうして外へ届かないんだろう？」
@@ -282,7 +282,7 @@
 ### 3. 結晶構造と魔力経路 (`ch3_03_crystal_flow_research`)
 - **発生場所**: ジュエルクリスタル洞窟・かみ合う結晶扉 ／ **背景**: `area-2` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 81
-- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"researchHas":{"areaId":2,"id":"crystal-flow"}},{"researchAllDone":2}]}`
+- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"researchHas":{"areaId":2,"id":"crystal-flow","includePending":true}},{"researchAllDone":{"areaId":2,"includePending":true}}]}`
 
 - *[地の文 / pet:$helper]* {{helper.name}}とともに結晶の模様と魔力経路をたどると、夢を受け入れる入口は開いているのに、周囲へ穏やかに返す出口の機構だけが固く閉じられていた。
 - **ティティ** *(portrait:titi / pet:$helper)*: 「ありがとう、{{helper.name}}。これで仕組みが見えてきたよ。結晶は壊れてたんじゃなくて、意図的に『溜める側』へ強く調整されていたんだね。」
@@ -290,7 +290,7 @@
 ### 4. セレスティアの保存研究記録 (`ch3_04_celestia_storage_notes`)
 - **発生場所**: ジュエルクリスタル洞窟 ／ **背景**: `area-2` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 84
-- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":["toy","goal"]},{"researchHas":{"areaId":2,"id":"crystal-structure"}}]}`
+- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":["toy","goal"]},{"researchHas":{"areaId":2,"id":"crystal-structure","includePending":true}}]}`
 
 - *[地の文 / prop:item-celestia-journal]* 結晶柱の近くの防湿ケースの中に、星屑工房と同じ意匠の古い研究写本が納められていた。几帳面な筆跡は、間違いなく祖母のものだった。
 - **[研究記録：セレスティアの洞窟調査記録]**
@@ -300,10 +300,15 @@
 ### 5. 保存することと、めぐること (`ch3_05_storage_vs_circulation`)
 - **発生場所**: ジュエルクリスタル洞窟・沈黙の結晶柱 ／ **背景**: `area-2` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 83
-- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":"goal"},{"researchAllDone":2}]}`
+- **発生条件**: `{"tripArea":2,"areaNotDone":2,"anyOf":[{"tripAt":"goal"},{"researchAllDone":{"areaId":2,"includePending":true}}]}`
 
 - *[地の文]* 洞窟の最奥にそびえる「沈黙の結晶柱」。その表面には、かつて誰かに大切にされた思い出の残響と、静かに眠るユメルの層が重なっていた。
 - **ティティ** *(portrait:titi-thoughtful)*: 「夢がなくなったわけじゃない。それなのに、必要な場所へ届いていないんだ。」
+- **[選択肢 `ch3_storage_view`]** 結晶柱に封じられた光を前に、ティティは「守ること」と「めぐらせること」の意味を考えた。
+  - `preserve`: 過去の思い出を壊さず守り残すことも、やっぱり大切だよね → `c3_05_br_a` *(flag: ch3StorageView="preserve")*
+  - `circulate`: 溜め込むだけじゃなく、今の世界へ光をめぐらせてあげたい → `c3_05_br_b` *(flag: ch3StorageView="circulate")*
+- **ティティ** *(portrait:titi)*: 「うん……おばあちゃんがここへ避難させた思い出の欠片まで、むやみにほどくわけにはいかないよね。記憶の響きはちゃんと残したままにする方法を考えよう。」
+- **ティティ** *(portrait:titi-determined)*: 「そうだよね。光がここに留まり続けたら、森や雲海がもう一度寂しくなってしまう。思い出を傷つけずに、流れだけをそっと外へ開いてあげよう。」
 - **ティティ** *(portrait:titi)*: 「それに、思い出そのものを燃やして使うわけじゃない。結晶に残った記憶の響きはそのまま大切に守りながら、あふれたユメルの光だけを穏やかに循環へ戻せばいいんだね。」
 - *[地の文]* 記憶の保存と、エネルギーの循環は別のものだ。過去を壊さずに未来へ光を渡す――その確かな手応えを胸に、ティティは結晶柱の修復へ向き合った。
 
@@ -344,7 +349,7 @@
 ### 2. 水中の機構と途切れた旋律 (`ch4_02_quiet_waters`)
 - **発生場所**: 人魚のソーダ湖 ／ **背景**: `area-3` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 80
-- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"tripAt":["gather","dive","wild"]},{"researchHas":{"areaId":3,"id":"lake-depth"}}]}`
+- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"tripAt":["gather","dive","wild"]},{"researchHas":{"areaId":3,"id":"lake-depth","includePending":true}}]}`
 
 - **[観察メモ / pet:$helper]** 浅瀬から水中の共鳴管を調べると、一つひとつの貝殻や水流機構は健在なのに、音同士を受け渡す調律板が沈黙していた。
 - **ティティ** *(portrait:titi)*: 「ここでは、森の夢も、雲の夢も、洞窟の夢も、ぜんぶ違う音色になって混ざり合うんだね。水中の仕組みと貝殻の響き、両方から調べてみよう。」
@@ -352,7 +357,7 @@
 ### 3. 貝殻が伝える共鳴 (`ch4_03_shell_resonance_study`)
 - **発生場所**: 人魚のソーダ湖・人魚の回廊 ／ **背景**: `area-3` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 81
-- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"researchHas":{"areaId":3,"id":"lake-song"}},{"tripAt":"wild"}]}`
+- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"researchHas":{"areaId":3,"id":"lake-song","includePending":true}},{"tripAt":"wild"}]}`
 
 - *[地の文 / pet:$helper]* {{helper.name}}が水辺の貝殻へ応えるように力を響かせると、離れた場所の泡がわずかに震え、思いがけない柔らかな和音が湖面を渡った。
 - **ティティ** *(portrait:titi-surprised / pet:$helper)*: 「聴こえた……！ 同じ音を重ねるんじゃなくて、違う高さや違う得意分野が合わさったとき、湖が応えてくれるんだね。」
@@ -360,7 +365,7 @@
 ### 4. 生命共生研究のはじまり (`ch4_04_symbiosis_research`)
 - **発生場所**: 人魚のソーダ湖 ／ **背景**: `area-3` ／ **BGM**: `salon`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 83
-- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"researchAllDone":3},{"tripAt":"goal"}]}`
+- **発生条件**: `{"tripArea":3,"areaNotDone":3,"anyOf":[{"researchAllDone":{"areaId":3,"includePending":true}},{"tripAt":"goal"}]}`
 
 - **ティティ** *(portrait:titi-smile / pet:$helper)*: 「ひとつの歌だけでは届かなかった場所に、違う音が重なると響くんだね。」
 - **[観察メモ / pet:$friendA / when:{"simRelationship":{"minAffinity":55}}]** 星屑工房で{{friendPair.petA.name}}と{{friendPair.petB.name}}が自然と寄り添い、「{{friendPair.label}}」になっていった日々を、ティティはふと思い出した。
@@ -423,7 +428,7 @@
 ### 3. 止まった月時計の構造 (`ch5_03_moonclock_structure`)
 - **発生場所**: 月うさぎの花園・止まった月時計 ／ **背景**: `area-4` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 81
-- **発生条件**: `{"tripArea":4,"areaNotDone":4,"anyOf":[{"researchHas":{"areaId":4,"id":"garden-clock"}},{"tripAt":"goal"}]}`
+- **発生条件**: `{"tripArea":4,"areaNotDone":4,"anyOf":[{"researchHas":{"areaId":4,"id":"garden-clock","includePending":true}},{"tripAt":"goal"}]}`
 
 - *[地の文]* 花園の奥に立つ大きな月時計。その文字盤の針は、星屑工房のハートの魔法鍵と寸分違わぬ溝を持つ鍵穴の前でぴたりと止まっていた。
 - **ティティ** *(portrait:titi-surprised / se:slot)*: 「この鍵穴……わたしが持っているハートの魔法鍵と、ぴったり同じ形だ。おばあちゃんは、ここへもこの鍵で来ていたんだね……。」
@@ -432,7 +437,7 @@
 - **発生場所**: 月うさぎの花園 ／ **背景**: `area-4` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 86
 - **連続再生先**: `ch5_05_truth_of_great_seal`
-- **発生条件**: `{"tripArea":4,"areaNotDone":4,"anyOf":[{"researchHas":{"areaId":4,"id":"garden-dream"}},{"researchAllDone":4}]}`
+- **発生条件**: `{"tripArea":4,"areaNotDone":4,"anyOf":[{"researchHas":{"areaId":4,"id":"garden-dream","includePending":true}},{"researchAllDone":{"areaId":4,"includePending":true}}]}`
 
 - *[地の文 / fx:moonlight]* 夜の夢の記録を読み取った瞬間、月光花の露が淡く光り、空中に懐かしい声の断片がふわりと浮かび上がった。それは生きた霊魂ではなく、かつてこの場に刻まれた「夢の残響」だった。
 - **セレスティアの夢の残響**: 「……この子たちがもう一度夢を失わないように、今は流れを止めるしかない。」
@@ -515,7 +520,7 @@
 ### 3. 第一段階・止まった観覧車の調査 (`ch6_03_ferris_wheel_study`)
 - **発生場所**: 忘れられた夢の遊園地・止まった観覧車 ／ **背景**: `area-5` ／ **BGM**: `map`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 82
-- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"stage1"},{"researchHas":{"areaId":5,"id":"park-large"}}]}`
+- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"stage1"},{"researchHas":{"areaId":5,"id":"park-large","includePending":true}}]}`
 
 - *[地の文]* 遊園地の北側にそびえる「止まった観覧車」。巨大な車輪の軸は、森や雲海へと続く夢の送風管に直結していた。
 - **ティティ** *(portrait:titi / pet:$helper)*: 「この観覧車は、各地域からの運搬経路とつながる大きな送風機なんだね。歯車をはめ直して動かさないと、時計塔へ光が届かないみたい。」
@@ -532,7 +537,7 @@
 ### 5. 第二段階・記憶の時計塔 (`ch6_05_clocktower_investigation`)
 - **発生場所**: 忘れられた夢の遊園地・記憶の時計塔 ／ **背景**: `area-5` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 83
-- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"stage2"},{"researchHas":{"areaId":5,"id":"park-memory"}}]}`
+- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"stage2"},{"researchHas":{"areaId":5,"id":"park-memory","includePending":true}}]}`
 
 - *[地の文]* 観覧車からの柔らかな光が差し込んだ「記憶の時計塔」。その扉の前には、前任者の記憶を静かに見守ってきたトイメルたちの気配が残っていた。
 - **ティティ** *(portrait:titi / pet:$helper)*: 「ここに、おばあちゃんが最後に残した鍵穴と記録があるんだね。……大丈夫、無理に壊したりしないよ。おばあちゃんが守っていたものを受け取りに来ただけだから。」
@@ -541,7 +546,7 @@
 - **発生場所**: 忘れられた夢の遊園地・記憶の時計塔 ／ **背景**: `area-5` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore` ／ **優先度**: 89
 - **連続再生先**: `ch6_07_five_regions_synthesis`
-- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripCleared":"stage2"},{"researchHas":{"areaId":5,"id":"park-memory"}}]}`
+- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripCleared":"stage2"},{"researchHas":{"areaId":5,"id":"park-memory","includePending":true}}]}`
 
 - *[地の文 / prop:item-celestia-journal / fx:moonlight]* 記憶の時計塔の調律盤が開くと、一冊の革装日誌と淡い光の残響が現れた。そこには、祖母・セレスティアが最期に残した研究の結論が丁寧に綴られていた。
 - **[研究記録：セレスティア最後の研究記録]**
@@ -566,11 +571,16 @@
 ### 8. 第三段階・夢の大ぜんまいの前で (`ch6_08_titi_final_choice`)
 - **発生場所**: 忘れられた夢の遊園地・夢の大ぜんまい ／ **背景**: `area-5` ／ **BGM**: `ritual`
 - **発火画面**: `map` ／ **トリガー**: `explore, move` ／ **優先度**: 87
-- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"goal"},{"researchHas":{"areaId":5,"id":"park-flow"}}]}`
+- **発生条件**: `{"tripArea":5,"areaNotDone":5,"anyOf":[{"tripAt":"goal"},{"researchHas":{"areaId":5,"id":"park-flow","includePending":true}}]}`
 
 - *[地の文]* 遊園地の最奥、止まったメリーゴーラウンドの先にそびえる中枢調律装置――「夢の大ぜんまい」。観覧車と時計塔から届いた二筋の光が、その中心を静かに照らしている。
 - **ティティ** *(portrait:titi-determined / pet:$leader)*: 「ハートの魔法鍵には、夢を閉じる力も、開く力もある。でも鍵だけで世界を直せるわけじゃない。五つの地域の修復と、ここで一緒に生きてきた仲間たちの力があるから、今なら安全に開けるよ。」
 - **ティティ** *(portrait:titi-determined / pet:$leader / se:slot)*: 「おばあちゃんが守りたかった夢を、わたしも守りたい。でも、ずっと同じ場所に留めておくんじゃなくて、また新しい夢へつながっていけるようにしたい。」
+- **[選択肢 `ch6_final_vow`]** ハートの魔法鍵を掲げ、ティティは最後の調律に込める願いを静かに言葉にした。
+  - `connect`: これまでの思い出と、これから生まれる夢を両方つなごう → `c6_08_br_a` *(flag: ch6FinalVow="connect")*
+  - `entrust`: 仲間たちと世界が自分で歩んでいける未来を信じよう → `c6_08_br_b` *(flag: ch6FinalVow="entrust")*
+- **ティティ** *(portrait:titi-smile / pet:$leader)*: 「誰かが大切にした記憶も、今日これから芽生える夢も、どちらもこぼれ落ちずにめぐり続けられるように――わたしたちの調律を届けよう。」
+- **ティティ** *(portrait:titi-smile / pet:$leader)*: 「わたしが全部を決めなくても大丈夫。生命も世界も、自分で選びながら新しい夢を育てていける――ここまで一緒に歩いた仲間たちが、それを教えてくれたから。」
 - *[地の文 / pet:$leader]* {{partyNames}}がティティの足元で力強く応えた。大切なものを守りながら、生命が自由に未来へ進める世界へ――最後の調律の時が来た。
 
 ### 9. 回り始める夢の大ぜんまい (`ch6_09_mainspring_reserved`)
@@ -683,6 +693,6 @@
 ## 統計サマリ
 - 章数: 8章
 - メインストーリーイベント数: 56件
-- 表示ステップ総数（会話・地の文・手紙・記録・観察・モンタージュ）: 192ステップ
-- 選択肢ステップ数: 4箇所
-- 実装台本総文字数（本文・選択肢ラベル合計）: 12,167文字
+- 表示ステップ総数（会話・地の文・手紙・記録・観察・モンタージュ）: 196ステップ
+- 選択肢ステップ数: 6箇所
+- 実装台本総文字数（本文・選択肢ラベル合計）: 12,633文字

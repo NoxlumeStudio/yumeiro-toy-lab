@@ -63,7 +63,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 2,
       areaNotDone: 2,
-      anyOf: [{tripAt: ['gather', 'wild', 'gate']}, {researchHas: {areaId: 2, id: 'crystal-structure'}}]
+      anyOf: [{tripAt: ['gather', 'wild', 'gate']}, {researchHas: {areaId: 2, id: 'crystal-structure', includePending: true}}]
     },
     preferredSkills: ['発光', '魔法操作'],
     replayable: true,
@@ -104,7 +104,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 2,
       areaNotDone: 2,
-      anyOf: [{researchHas: {areaId: 2, id: 'crystal-flow'}}, {researchAllDone: 2}]
+      anyOf: [{researchHas: {areaId: 2, id: 'crystal-flow', includePending: true}}, {researchAllDone: {areaId: 2, includePending: true}}]
     },
     preferredSkills: ['発光', '魔法操作', '怪力'],
     replayable: true,
@@ -145,7 +145,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 2,
       areaNotDone: 2,
-      anyOf: [{tripAt: ['toy', 'goal']}, {researchHas: {areaId: 2, id: 'crystal-structure'}}]
+      anyOf: [{tripAt: ['toy', 'goal']}, {researchHas: {areaId: 2, id: 'crystal-structure', includePending: true}}]
     },
     replayable: true,
     steps: [
@@ -196,7 +196,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 2,
       areaNotDone: 2,
-      anyOf: [{tripAt: 'goal'}, {researchAllDone: 2}]
+      anyOf: [{tripAt: 'goal'}, {researchAllDone: {areaId: 2, includePending: true}}]
     },
     replayable: true,
     steps: [
@@ -211,6 +211,33 @@ export const ACT2_EVENTS = [
         speaker: 'ティティ',
         portrait: 'titi-thoughtful',
         text: '「夢がなくなったわけじゃない。それなのに、必要な場所へ届いていないんだ。」'
+      },
+      {
+        id: 'c3_05_choice',
+        type: 'choice',
+        choiceKey: 'ch3_storage_view',
+        speaker: 'ティティ',
+        portrait: 'titi-thoughtful',
+        text: '結晶柱に封じられた光を前に、ティティは「守ること」と「めぐらせること」の意味を考えた。',
+        options: [
+          {id: 'preserve', label: '過去の思い出を壊さず守り残すことも、やっぱり大切だよね', goto: 'c3_05_br_a', setFlag: {key: 'ch3StorageView', value: 'preserve'}},
+          {id: 'circulate', label: '溜め込むだけじゃなく、今の世界へ光をめぐらせてあげたい', goto: 'c3_05_br_b', setFlag: {key: 'ch3StorageView', value: 'circulate'}}
+        ]
+      },
+      {
+        id: 'c3_05_br_a',
+        type: 'say',
+        speaker: 'ティティ',
+        portrait: 'titi',
+        text: '「うん……おばあちゃんがここへ避難させた思い出の欠片まで、むやみにほどくわけにはいかないよね。記憶の響きはちゃんと残したままにする方法を考えよう。」'
+      },
+      {id: 'c3_05_j1', type: 'goto', target: 'c3_05_3'},
+      {
+        id: 'c3_05_br_b',
+        type: 'say',
+        speaker: 'ティティ',
+        portrait: 'titi-determined',
+        text: '「そうだよね。光がここに留まり続けたら、森や雲海がもう一度寂しくなってしまう。思い出を傷つけずに、流れだけをそっと外へ開いてあげよう。」'
       },
       {
         id: 'c3_05_3',
@@ -376,7 +403,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 3,
       areaNotDone: 3,
-      anyOf: [{tripAt: ['gather', 'dive', 'wild']}, {researchHas: {areaId: 3, id: 'lake-depth'}}]
+      anyOf: [{tripAt: ['gather', 'dive', 'wild']}, {researchHas: {areaId: 3, id: 'lake-depth', includePending: true}}]
     },
     preferredSkills: ['水泳', '歌唱'],
     replayable: true,
@@ -417,7 +444,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 3,
       areaNotDone: 3,
-      anyOf: [{researchHas: {areaId: 3, id: 'lake-song'}}, {tripAt: 'wild'}]
+      anyOf: [{researchHas: {areaId: 3, id: 'lake-song', includePending: true}}, {tripAt: 'wild'}]
     },
     preferredSkills: ['歌唱', '水泳'],
     replayable: true,
@@ -459,7 +486,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 3,
       areaNotDone: 3,
-      anyOf: [{researchAllDone: 3}, {tripAt: 'goal'}]
+      anyOf: [{researchAllDone: {areaId: 3, includePending: true}}, {tripAt: 'goal'}]
     },
     preferredSkills: ['歌唱', '水泳'],
     replayable: true,
@@ -731,7 +758,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 4,
       areaNotDone: 4,
-      anyOf: [{researchHas: {areaId: 4, id: 'garden-clock'}}, {tripAt: 'goal'}]
+      anyOf: [{researchHas: {areaId: 4, id: 'garden-clock', includePending: true}}, {tripAt: 'goal'}]
     },
     replayable: true,
     steps: [
@@ -770,7 +797,7 @@ export const ACT2_EVENTS = [
     conditions: {
       tripArea: 4,
       areaNotDone: 4,
-      anyOf: [{researchHas: {areaId: 4, id: 'garden-dream'}}, {researchAllDone: 4}]
+      anyOf: [{researchHas: {areaId: 4, id: 'garden-dream', includePending: true}}, {researchAllDone: {areaId: 4, includePending: true}}]
     },
     replayable: true,
     chainNext: 'ch5_05_truth_of_great_seal',

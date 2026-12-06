@@ -109,7 +109,7 @@ export const ACT3_EVENTS = [
     conditions: {
       tripArea: 5,
       areaNotDone: 5,
-      anyOf: [{tripAt: 'stage1'}, {researchHas: {areaId: 5, id: 'park-large'}}]
+      anyOf: [{tripAt: 'stage1'}, {researchHas: {areaId: 5, id: 'park-large', includePending: true}}]
     },
     preferredSkills: ['怪力', '飛行', '魔法操作'],
     replayable: true,
@@ -195,7 +195,7 @@ export const ACT3_EVENTS = [
     conditions: {
       tripArea: 5,
       areaNotDone: 5,
-      anyOf: [{tripAt: 'stage2'}, {researchHas: {areaId: 5, id: 'park-memory'}}]
+      anyOf: [{tripAt: 'stage2'}, {researchHas: {areaId: 5, id: 'park-memory', includePending: true}}]
     },
     preferredSkills: ['発光', '夢占い', '歌唱'],
     replayable: true,
@@ -235,7 +235,7 @@ export const ACT3_EVENTS = [
     conditions: {
       tripArea: 5,
       areaNotDone: 5,
-      anyOf: [{tripCleared: 'stage2'}, {researchHas: {areaId: 5, id: 'park-memory'}}]
+      anyOf: [{tripCleared: 'stage2'}, {researchHas: {areaId: 5, id: 'park-memory', includePending: true}}]
     },
     replayable: true,
     chainNext: 'ch6_07_five_regions_synthesis',
@@ -345,7 +345,7 @@ export const ACT3_EVENTS = [
     conditions: {
       tripArea: 5,
       areaNotDone: 5,
-      anyOf: [{tripAt: 'goal'}, {researchHas: {areaId: 5, id: 'park-flow'}}]
+      anyOf: [{tripAt: 'goal'}, {researchHas: {areaId: 5, id: 'park-flow', includePending: true}}]
     },
     preferredSkills: ['発光', '魔法操作', '夢占い', '歌唱'],
     replayable: true,
@@ -371,6 +371,36 @@ export const ACT3_EVENTS = [
         pet: '$leader',
         se: 'slot',
         text: '「おばあちゃんが守りたかった夢を、わたしも守りたい。でも、ずっと同じ場所に留めておくんじゃなくて、また新しい夢へつながっていけるようにしたい。」'
+      },
+      {
+        id: 'c6_08_choice',
+        type: 'choice',
+        choiceKey: 'ch6_final_vow',
+        speaker: 'ティティ',
+        portrait: 'titi-determined',
+        pet: '$leader',
+        text: 'ハートの魔法鍵を掲げ、ティティは最後の調律に込める願いを静かに言葉にした。',
+        options: [
+          {id: 'connect', label: 'これまでの思い出と、これから生まれる夢を両方つなごう', goto: 'c6_08_br_a', setFlag: {key: 'ch6FinalVow', value: 'connect'}},
+          {id: 'entrust', label: '仲間たちと世界が自分で歩んでいける未来を信じよう', goto: 'c6_08_br_b', setFlag: {key: 'ch6FinalVow', value: 'entrust'}}
+        ]
+      },
+      {
+        id: 'c6_08_br_a',
+        type: 'say',
+        speaker: 'ティティ',
+        portrait: 'titi-smile',
+        pet: '$leader',
+        text: '「誰かが大切にした記憶も、今日これから芽生える夢も、どちらもこぼれ落ちずにめぐり続けられるように――わたしたちの調律を届けよう。」'
+      },
+      {id: 'c6_08_j1', type: 'goto', target: 'c6_08_4'},
+      {
+        id: 'c6_08_br_b',
+        type: 'say',
+        speaker: 'ティティ',
+        portrait: 'titi-smile',
+        pet: '$leader',
+        text: '「わたしが全部を決めなくても大丈夫。生命も世界も、自分で選びながら新しい夢を育てていける――ここまで一緒に歩いた仲間たちが、それを教えてくれたから。」'
       },
       {
         id: 'c6_08_4',
