@@ -101,6 +101,11 @@
     "fusion": [],
     "wild": [],
     "areas": [
+      0,
+      1,
+      2,
+      3,
+      4,
       5
     ]
   },
@@ -122,11 +127,11 @@
   "starter": "por",
   "storageOpen": false,
   "visits": [
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
+    1,
     1
   ],
   "wins": [],
@@ -164,31 +169,46 @@
   "migrationNotice": null,
   "regions": [
     {
-      "records": [],
+      "records": [
+        "forest-material",
+        "forest-ecology"
+      ],
       "toys": [],
       "wild": [],
       "materials": []
     },
     {
-      "records": [],
+      "records": [
+        "cloud-wind",
+        "cloud-rainbow"
+      ],
       "toys": [],
       "wild": [],
       "materials": []
     },
     {
-      "records": [],
+      "records": [
+        "crystal-structure",
+        "crystal-flow"
+      ],
       "toys": [],
       "wild": [],
       "materials": []
     },
     {
-      "records": [],
+      "records": [
+        "lake-depth",
+        "lake-song"
+      ],
       "toys": [],
       "wild": [],
       "materials": []
     },
     {
-      "records": [],
+      "records": [
+        "garden-clock",
+        "garden-dream"
+      ],
       "toys": [],
       "wild": [],
       "materials": []

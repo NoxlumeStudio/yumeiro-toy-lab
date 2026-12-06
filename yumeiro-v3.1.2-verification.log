@@ -1,0 +1,10 @@
+PASS [12ms] YTL-013/016-A. Deferred autoStart:false skips expired optional event & starts valid mandatory event immediately
+PASS [6ms] YTL-013/016-B. Deferred mandatory event does NOT strand when autoStart hold releases with zero new matches
+PASS [4ms] YTL-013/016-C. Confirmed mandatory returnLab milestone defers safely off-screen & starts on lab; save/resume preserves contract
+PASS [9ms] YTL-014-Legacy-A. Ver.2.1 legacy cleared save replay is 100% immune to rename, evolution, and party swap (zero side effects)
+PASS [12ms] YTL-014-Legacy-B. Ver.3.0.2 legacy save with live social + recorded persistent events uses recorded history & blocks post-clear leaks
+PASS [8ms] YTL-014-NewRecord. Ver.3.1.1+ live-completed save replay preserves saved snapshots after rename, evolution & reload
+PASS [3ms] YTL-017. Official ytl010-repair-noaril-save.json & all v3.1.1 fixtures pass strict game.decode with full formal records
+========================================
+Ver.3.1.2 Targeted Verification Summary: 7 passed, 0 failed (total 7)
+========================================

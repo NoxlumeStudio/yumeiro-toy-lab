@@ -533,8 +533,8 @@ runTest('YTL-010. Repair event shows actual participant (ノワリル, Pet objec
   assert.equal(starterPet.id, 'por');
   assert.equal(noaPet.id, 'noa');
 
-  // Prepare Area 5 final trip at goal node using real game.depart()
-  g.done = [0, 1, 2, 3, 4];
+  // Prepare Area 5 final trip at goal node using real game.depart() with valid formal records for areas 0..4 (YTL-017)
+  markAreasDone(g, [0, 1, 2, 3, 4]);
   g.regions[5].records = regionalResearch[5].required.map(r => r.id);
   assert.equal(game.depart(g, 5), true);
   g.trip.at = 'goal';
@@ -581,8 +581,16 @@ runTest('YTL-010. Repair event shows actual participant (ノワリル, Pet objec
   assert.equal(g.story.areaHistory['5'].repairUser.name, 'ノワリル');
   assert.equal(g.story.areaHistory['5'].party.map(p => p.name).join(','), 'ポルル,パピュロン,ノワリル');
 
-  // Save fixture for review package
-  fs.writeFileSync(path.join(FIXTURE_DIR, 'ytl010-repair-noaril-save.json'), JSON.stringify(g, null, 2));
+  // Verify strict formal game.decode validity before writing fixture (YTL-017)
+  const serializedYtl010 = JSON.stringify(g, null, 2);
+  const decodedYtl010 = game.decode(serializedYtl010);
+  assert.deepEqual(decodedYtl010.done, [0, 1, 2, 3, 4, 5]);
+  for (let i = 0; i <= 5; i++) {
+    for (const req of regionalResearch[i].required) {
+      assert.ok(decodedYtl010.regions[i].records.includes(req.id), `Missing formal record ${req.id} in area ${i}`);
+    }
+  }
+  fs.writeFileSync(path.join(FIXTURE_DIR, 'ytl010-repair-noaril-save.json'), serializedYtl010);
 
   // Unidentifiable repair actor -> MUST fall back to common expression ('仲間たち', null portrait), NEVER starter ポルル!
   const {g: gUnknown} = createLabGame({starter: 'por', extraSpecies: ['pap', 'noa']});
