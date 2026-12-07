@@ -135,6 +135,7 @@
     "endingSnapshot": null,
     "areaHistory": {},
     "eventHistory": {},
+    "pendingQueue": [],
     "activeSession": {
       "eventId": "ch0_01_grandmothers_letter",
       "stepId": "c0_01_2",
@@ -184,6 +185,19 @@
           "isCommonFallback": true
         },
         "companion": null,
+        "focus": {
+          "uid": null,
+          "id": null,
+          "name": "仲間",
+          "speciesName": "トイメル",
+          "attr": null,
+          "skill": "発光",
+          "assetId": null,
+          "inParty": false,
+          "isCommonFallback": true
+        },
+        "pair": null,
+        "emergent": null,
         "party": [],
         "partyNames": "仲間たち",
         "friendPair": null,
@@ -198,6 +212,18 @@
       "contextAreaId": null,
       "screen": "opening"
     },
+    "petStories": {},
+    "pairStories": {},
+    "dailyCooldowns": {
+      "lastGlobalDay": -1,
+      "lastGlobalTick": -1,
+      "byEvent": {},
+      "byPet": {},
+      "byCategory": {}
+    },
+    "emergentSeen": {},
+    "album": [],
+    "albumSeq": 0,
     "migratedFrom": null
   }
 }

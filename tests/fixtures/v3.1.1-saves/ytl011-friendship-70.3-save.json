@@ -562,6 +562,55 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": {
+            "uidA": 1,
+            "uidB": 2,
+            "petA": {
+              "uid": 1,
+              "id": "por",
+              "name": "ポルル",
+              "speciesName": "ポルル",
+              "originalSpeciesId": "por",
+              "originalSpeciesName": "ポルル",
+              "attr": "星",
+              "skill": "発光",
+              "assetId": "species-por",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            "petB": {
+              "uid": 2,
+              "id": "mel",
+              "name": "メロロ",
+              "speciesName": "メロロ",
+              "originalSpeciesId": "mel",
+              "originalSpeciesName": "メロロ",
+              "attr": "夢",
+              "skill": "歌唱",
+              "assetId": "species-mel",
+              "inParty": true,
+              "evolved": false,
+              "level": 7
+            },
+            "label": "大切な親友",
+            "affinity": 70.3
+          },
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -661,7 +710,20 @@
         }
       }
     },
+    "pendingQueue": [],
     "activeSession": null,
+    "petStories": {},
+    "pairStories": {},
+    "dailyCooldowns": {
+      "lastGlobalDay": -1,
+      "lastGlobalTick": -1,
+      "byEvent": {},
+      "byPet": {},
+      "byCategory": {}
+    },
+    "emergentSeen": {},
+    "album": [],
+    "albumSeq": 0,
     "migratedFrom": "v3.0.2"
   }
 }

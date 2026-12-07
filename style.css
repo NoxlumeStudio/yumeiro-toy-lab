@@ -7170,6 +7170,448 @@ html.has-ui-fx-sparkle .sparkle.s5 { width: 28px; height: 28px; }
 }
 
 /* ==========================================================================
+   Ver.3.2 — Non-Intrusive Life Story Notice, Ambient Strip & Memory Album
+   ========================================================================== */
+
+.ws-note-card {
+  max-height: 356px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ws-life-notice {
+  display: grid;
+}
+
+.ws-life-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(196, 134, 158, 0.72);
+  background: linear-gradient(90deg, rgba(255, 244, 232, 0.94), rgba(246, 224, 214, 0.92));
+  color: #4d223f;
+  text-align: left;
+  font-size: 11px;
+  transition: transform 140ms var(--ease-ui), border-color 140ms var(--ease-ui);
+}
+
+.ws-life-btn:hover {
+  transform: translateY(-1px);
+  border-color: #b45a82;
+}
+
+.ws-life-tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(154, 72, 114, 0.16);
+  color: #8c3462;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.ws-life-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.ws-life-more {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #8c3462;
+  color: #fff6ea;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.ws-ambient-note {
+  margin: 0;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(124, 78, 56, 0.09);
+  border-left: 2px solid rgba(164, 110, 74, 0.55);
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: #5b3a4b;
+}
+
+/* Map Atlas optional ecology strip */
+.atlas-eco-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.atlas-eco-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(236, 200, 139, 0.58);
+  background: linear-gradient(90deg, rgba(64, 41, 89, 0.9), rgba(43, 27, 63, 0.92));
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.atlas-eco-btn:hover {
+  border-color: var(--gold-bright);
+}
+
+.atlas-eco-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(236, 200, 139, 0.2);
+  color: var(--gold-bright);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.atlas-eco-title {
+  font-weight: 700;
+}
+
+.atlas-eco-btn small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Story Journal 4-tab layout */
+.sj-tab-switch {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sj-tab-switch .btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Life Stories Tab */
+.sj-life-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sj-life-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sj-life-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sj-life-section-head h3 {
+  font-size: 15px;
+  color: var(--gold-bright);
+}
+
+.sj-life-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 9px;
+}
+
+.sj-life-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sj-life-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sj-life-thumb {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(34, 20, 50, 0.72);
+  border: 1px solid rgba(236, 200, 139, 0.35);
+  padding: 2px;
+}
+
+.sj-life-gem {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(74, 46, 108, 0.72);
+  border: 1px solid rgba(236, 200, 139, 0.45);
+  color: var(--gold-bright);
+  font-size: 18px;
+}
+
+.sj-life-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sj-life-cat {
+  font-size: 10.5px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.sj-life-meta h4 {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sj-life-meta small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sj-lore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.sj-lore-card {
+  padding: 11px 13px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sj-lore-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sj-lore-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sj-lore-head h4 {
+  font-size: 13.5px;
+  color: var(--gold-bright);
+}
+
+.sj-lore-head small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sj-lore-card p {
+  font-size: 12.2px;
+  line-height: 1.5;
+}
+
+.sj-lore-note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--gold);
+  padding-top: 4px;
+  border-top: 1px solid rgba(236, 200, 139, 0.2);
+}
+
+/* Memory Album Tab */
+.sj-album-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sj-album-filters {
+  padding: 10px 12px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sj-album-cat-row,
+.sj-album-pet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sj-album-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 200, 139, 0.34);
+  background: rgba(41, 25, 60, 0.78);
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+.sj-album-chip span {
+  font-size: 10.5px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.sj-album-chip.is-selected {
+  border-color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(114, 68, 152, 0.92), rgba(66, 38, 98, 0.94));
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.sj-album-timeline-note {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+.sj-album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 10px;
+}
+
+.sj-album-card {
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sj-album-thumb {
+  position: relative;
+  height: 82px;
+  background: linear-gradient(135deg, #35214d, #1f1331);
+  overflow: hidden;
+}
+
+.sj-album-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72);
+}
+
+.sj-album-cat-tag,
+.sj-album-day-tag {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(24, 14, 38, 0.84);
+  border: 1px solid rgba(236, 200, 139, 0.45);
+}
+
+.sj-album-cat-tag {
+  top: 6px;
+  left: 7px;
+  color: var(--gold-bright);
+}
+
+.sj-album-day-tag {
+  bottom: 6px;
+  right: 7px;
+  color: #f4e6de;
+}
+
+.sj-album-body {
+  padding: 9px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.sj-album-body h4 {
+  font-size: 13.5px;
+  color: var(--gold-bright);
+}
+
+.sj-album-body p {
+  font-size: 11.8px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.sj-album-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.sj-album-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: rgba(45, 28, 66, 0.85);
+  border: 1px solid rgba(236, 200, 139, 0.32);
+  font-size: 10.5px;
+}
+
+.sj-album-part img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.sj-album-foot {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.sj-album-readonly {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sj-album-empty {
+  padding: 22px 18px;
+  border-radius: 12px;
+  text-align: center;
+  display: grid;
+  gap: 6px;
+}
+
+/* ==========================================================================
    Reduced Motion Compliance (Section 42)
    ========================================================================== */
 

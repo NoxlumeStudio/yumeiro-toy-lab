@@ -27,7 +27,14 @@ export const KNOWN_CONDITION_KEYS = Object.freeze(new Set([
   'storyCompleted', 'storyNotCompleted', 'flagEq', 'flagSet', 'flagNotSet', 'choiceEq',
   // Ver.3.0.2 life simulation read-only queries
   'simEnabled', 'simRelationship', 'simMemory', 'simPersistentEvent',
-  'simRegionEcology', 'simPersonality', 'simCondition'
+  'simRegionEcology', 'simPersonality', 'simCondition',
+  // Ver.3.2 life-story conditions (per-UID, pair, bond, lab object, emergent)
+  'focusSpecies', 'focusPetOwned', 'focusPetEvolved', 'focusPetFused',
+  'focusPetBondMin', 'focusPetLevelMin', 'focusPetTrait', 'focusPetMood',
+  'focusPetHasMemory', 'focusPetStoryNotDone', 'focusPetStoryStageEq',
+  'focusPairMinAffinity', 'focusPairStoryNotDone',
+  'hasOwnedSpecies', 'hasEvolvedPet', 'hasFusedPet',
+  'labObjectPresent', 'emergentEventType', 'simRegionState'
 ]));
 
 function matchScalarOrList(actual, expected) {
@@ -300,6 +307,177 @@ function evalSingleKey(key, val, ctx) {
       } catch {
         return false;
       }
+    }
+
+    // Ver.3.2 Life-Story Conditions (per-UID, pair, bond, lab object, emergent)
+    case 'focusSpecies': {
+      if (!g) return false;
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const focusPet = focusUid !== null ? g.pets?.find(p => p.uid === focusUid) : null;
+      const spId = focusPet?.id ?? triggerPayload?.focusSpeciesId ?? null;
+      if (spId) return matchScalarOrList(spId, val);
+      return Boolean(g.pets?.some(p => matchScalarOrList(p.id, val)));
+    }
+    case 'focusPetOwned': {
+      if (!g?.pets?.length) return false;
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const exists = focusUid !== null ? g.pets.some(p => p.uid === focusUid) : g.pets.length > 0;
+      return exists === Boolean(val);
+    }
+    case 'focusPetEvolved': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const focusPet = focusUid !== null ? g?.pets?.find(p => p.uid === focusUid) : null;
+      if (!focusPet) return false;
+      const evolved = Array.isArray(focusPet.history) && focusPet.history.length > 0;
+      if (typeof val === 'boolean') return evolved === val;
+      if (typeof val === 'string') return evolved && focusPet.history.includes(val);
+      return false;
+    }
+    case 'focusPetFused': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const focusPet = focusUid !== null ? g?.pets?.find(p => p.uid === focusUid) : null;
+      if (!focusPet) return false;
+      const fused = focusPet.id === 'fusea' || focusPet.id === 'fuseb';
+      if (typeof val === 'boolean') return fused === val;
+      if (typeof val === 'string') return focusPet.id === val;
+      return false;
+    }
+    case 'focusPetBondMin': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const focusPet = focusUid !== null ? g?.pets?.find(p => p.uid === focusUid) : null;
+      if (focusPet) return (focusPet.bond ?? 0) >= Number(val);
+      return Boolean(g?.pets?.some(p => (p.bond ?? 0) >= Number(val)));
+    }
+    case 'focusPetLevelMin': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const focusPet = focusUid !== null ? g?.pets?.find(p => p.uid === focusUid) : null;
+      if (focusPet) return game.level(focusPet) >= Number(val);
+      return Boolean(g?.pets?.some(p => game.level(p) >= Number(val)));
+    }
+    case 'focusPetTrait': {
+      if (!simEnabled || !simStory?.getPersonalityProfile || !val?.trait) return false;
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const targets = focusUid !== null ? [focusUid] : (g?.pets?.map(p => p.uid) ?? []);
+      for (const uid of targets) {
+        try {
+          const prof = simStory.getPersonalityProfile(uid);
+          const v = prof?.raw?.[val.trait];
+          if (typeof v !== 'number') continue;
+          if (typeof val.minValue === 'number' && v < val.minValue) continue;
+          if (typeof val.maxValue === 'number' && v > val.maxValue) continue;
+          return true;
+        } catch {}
+      }
+      return false;
+    }
+    case 'focusPetMood': {
+      if (!simEnabled || !simStory?.getPetSnapshot) return false;
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      const targets = focusUid !== null ? [focusUid] : (g?.pets?.map(p => p.uid) ?? []);
+      for (const uid of targets) {
+        try {
+          const snap = simStory.getPetSnapshot(uid);
+          if (!snap) continue;
+          const mood = snap.mood ?? snap.emotion?.label ?? null;
+          if (typeof val === 'string' || Array.isArray(val)) {
+            if (matchScalarOrList(mood, val)) return true;
+          } else if (val && typeof val === 'object') {
+            if (val.mood && !matchScalarOrList(mood, val.mood)) continue;
+            if (typeof val.minValence === 'number' && (snap.emotion?.valence ?? 0) < val.minValence) continue;
+            if (typeof val.maxValence === 'number' && (snap.emotion?.valence ?? 0) > val.maxValence) continue;
+            return true;
+          }
+        } catch {}
+      }
+      return false;
+    }
+    case 'focusPetHasMemory': {
+      if (!simEnabled || !simStory?.queryMemories) return false;
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      if (focusUid === null) return false;
+      try {
+        const mems = simStory.queryMemories(focusUid, typeof val === 'string' ? {kind: val} : (val || {}));
+        return Array.isArray(mems) && mems.length >= (val?.minCount ?? 1);
+      } catch {
+        return false;
+      }
+    }
+    case 'focusPetStoryNotDone': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      if (focusUid === null || typeof val !== 'string') return false;
+      const completed = story?.petStories?.[String(focusUid)]?.completed;
+      return !(Array.isArray(completed) && completed.includes(val));
+    }
+    case 'focusPetStoryStageEq': {
+      const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+      if (focusUid === null || !val || typeof val.track !== 'string') return false;
+      const curStage = story?.petStories?.[String(focusUid)]?.stages?.[val.track] ?? 0;
+      return curStage === Number(val.stage ?? 0);
+    }
+    case 'focusPairMinAffinity': {
+      if (!simEnabled) return false;
+      const pair = triggerPayload?.focusPair;
+      if (pair && typeof pair.affinity === 'number') {
+        return pair.affinity >= Number(val);
+      }
+      return false;
+    }
+    case 'focusPairStoryNotDone': {
+      const pair = triggerPayload?.focusPair;
+      if (!pair || !Number.isInteger(pair.uidA) || !Number.isInteger(pair.uidB) || typeof val !== 'string') return false;
+      const key = pair.uidA < pair.uidB ? `${pair.uidA}:${pair.uidB}` : `${pair.uidB}:${pair.uidA}`;
+      const rec = story?.pairStories?.[key];
+      const done = Array.isArray(rec) ? rec : rec?.completed;
+      return !(Array.isArray(done) && done.includes(val));
+    }
+    case 'hasOwnedSpecies':
+      return Boolean(g?.pets?.some(p => matchScalarOrList(p.id, val)));
+    case 'hasEvolvedPet': {
+      if (!g?.pets?.length) return false;
+      if (typeof val === 'boolean') return g.pets.some(p => Array.isArray(p.history) && p.history.length > 0) === val;
+      return g.pets.some(p => Array.isArray(p.history) && p.history.length > 0 && (p.id === val || p.history.includes(val)));
+    }
+    case 'hasFusedPet': {
+      if (!g?.pets?.length) return false;
+      if (typeof val === 'boolean') return g.pets.some(p => p.id === 'fusea' || p.id === 'fuseb') === val;
+      return g.pets.some(p => p.id === val);
+    }
+    case 'labObjectPresent': {
+      const validObjects = new Set([
+        'belljar', 'workbench', 'cushion', 'toyshelf', 'musicbox',
+        'window_light', 'magic_apparatus', 'crystal_dish', 'lantern', 'titi_spot'
+      ]);
+      if (typeof val !== 'string' || !validObjects.has(val)) return false;
+      if (triggerPayload?.labObject) return triggerPayload.labObject === val;
+      return true;
+    }
+    case 'emergentEventType': {
+      const evType = triggerPayload?.emergentEvent?.type ?? null;
+      if (!evType) return false;
+      return matchScalarOrList(evType, val);
+    }
+    case 'simRegionState': {
+      if (!g || !val || !Number.isInteger(val.areaId)) return false;
+      if (typeof val.restored === 'boolean' && Boolean(g.done?.includes(val.areaId)) !== val.restored) {
+        return false;
+      }
+      if (val.minDreamEnergy !== undefined || val.minMagicActivity !== undefined || val.activePhenomenon) {
+        if (!simEnabled || !simStory?.getRegionSnapshot) return false;
+        try {
+          const snap = simStory.getRegionSnapshot(val.areaId);
+          if (!snap || snap.simulation?.locked || !snap.simulation?.ecology) return false;
+          const eco = snap.simulation.ecology;
+          if (typeof val.minDreamEnergy === 'number' && eco.dreamEnergy < val.minDreamEnergy) return false;
+          if (typeof val.minMagicActivity === 'number' && eco.magicActivity < val.minMagicActivity) return false;
+          if (val.activePhenomenon) {
+            const active = simStory.getActivePhenomena?.() ?? [];
+            if (!active.some(p => p.areaId === val.areaId)) return false;
+          }
+        } catch {
+          return false;
+        }
+      }
+      return true;
     }
     default:
       return false;

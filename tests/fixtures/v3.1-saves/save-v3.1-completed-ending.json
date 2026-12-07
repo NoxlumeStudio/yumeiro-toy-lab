@@ -5895,6 +5895,19 @@
             "isCommonFallback": true
           },
           "companion": null,
+          "focus": {
+            "uid": null,
+            "id": null,
+            "name": "仲間",
+            "speciesName": "トイメル",
+            "attr": null,
+            "skill": "発光",
+            "assetId": null,
+            "inParty": false,
+            "isCommonFallback": true
+          },
+          "pair": null,
+          "emergent": null,
           "party": [],
           "partyNames": "仲間たち",
           "friendPair": null,
@@ -5953,6 +5966,19 @@
             "isCommonFallback": true
           },
           "companion": null,
+          "focus": {
+            "uid": null,
+            "id": null,
+            "name": "仲間",
+            "speciesName": "トイメル",
+            "attr": null,
+            "skill": "発光",
+            "assetId": null,
+            "inParty": false,
+            "isCommonFallback": true
+          },
+          "pair": null,
+          "emergent": null,
           "party": [],
           "partyNames": "仲間たち",
           "friendPair": null,
@@ -6011,6 +6037,19 @@
             "isCommonFallback": true
           },
           "companion": null,
+          "focus": {
+            "uid": null,
+            "id": null,
+            "name": "仲間",
+            "speciesName": "トイメル",
+            "attr": null,
+            "skill": "発光",
+            "assetId": null,
+            "inParty": false,
+            "isCommonFallback": true
+          },
+          "pair": null,
+          "emergent": null,
           "party": [],
           "partyNames": "仲間たち",
           "friendPair": null,
@@ -6069,6 +6108,19 @@
             "isCommonFallback": true
           },
           "companion": null,
+          "focus": {
+            "uid": null,
+            "id": null,
+            "name": "仲間",
+            "speciesName": "トイメル",
+            "attr": null,
+            "skill": "発光",
+            "assetId": null,
+            "inParty": false,
+            "isCommonFallback": true
+          },
+          "pair": null,
+          "emergent": null,
           "party": [],
           "partyNames": "仲間たち",
           "friendPair": null,
@@ -6133,6 +6185,22 @@
             "level": 1
           },
           "companion": null,
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 1
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6212,6 +6280,22 @@
             "level": 1
           },
           "companion": null,
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 1
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6291,6 +6375,22 @@
             "level": 1
           },
           "companion": null,
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 1
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6383,6 +6483,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6513,6 +6629,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6646,6 +6778,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6779,6 +6927,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -6912,6 +7076,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -7045,6 +7225,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -7175,6 +7371,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7305,6 +7517,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7438,6 +7666,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7571,6 +7815,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7704,6 +7964,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7837,6 +8113,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 4,
+            "id": "pap",
+            "name": "パピュロン",
+            "speciesName": "パピュロン",
+            "originalSpeciesId": "pap",
+            "originalSpeciesName": "パピュロン",
+            "attr": "雲",
+            "skill": "飛行",
+            "assetId": "species-pap",
+            "inParty": true,
+            "evolved": false,
+            "level": 19
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 4,
@@ -7967,6 +8259,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8100,6 +8408,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8233,6 +8557,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 18
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8366,6 +8706,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 18
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8499,6 +8855,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 18
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8632,6 +9004,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 18
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8765,6 +9153,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 2,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 19
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 2,
@@ -8895,6 +9299,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9028,6 +9448,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9161,6 +9597,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9294,6 +9746,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9427,6 +9895,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9560,6 +10044,22 @@
             "evolved": false,
             "level": 19
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9693,6 +10193,22 @@
             "evolved": false,
             "level": 20
           },
+          "focus": {
+            "uid": 11,
+            "id": "mer",
+            "name": "メルシェル",
+            "speciesName": "メルシェル",
+            "originalSpeciesId": "mer",
+            "originalSpeciesName": "メルシェル",
+            "attr": "水",
+            "skill": "水泳",
+            "assetId": "species-mer",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 11,
@@ -9823,6 +10339,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -9956,6 +10488,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10089,6 +10637,22 @@
             "evolved": false,
             "level": 15
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10222,6 +10786,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10355,6 +10935,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10488,6 +11084,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10621,6 +11233,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 15
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10754,6 +11382,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 13,
+            "id": "lun",
+            "name": "ルナリエ",
+            "speciesName": "ルナリエ",
+            "originalSpeciesId": "lun",
+            "originalSpeciesName": "ルナリエ",
+            "attr": "夢",
+            "skill": "夢占い",
+            "assetId": "species-lun",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 13,
@@ -10884,6 +11528,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11014,6 +11674,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11147,6 +11823,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11280,6 +11972,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11413,6 +12121,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11546,6 +12270,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11679,6 +12419,22 @@
             "evolved": false,
             "level": 17
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11812,6 +12568,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -11945,6 +12717,22 @@
             "evolved": false,
             "level": 16
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 16
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12078,6 +12866,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12208,6 +13012,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12338,6 +13158,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12468,6 +13304,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12598,6 +13450,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12718,6 +13586,22 @@
             "evolved": false,
             "level": 18
           },
+          "focus": {
+            "uid": 9,
+            "id": "gran",
+            "name": "グラニット",
+            "speciesName": "グラニット",
+            "originalSpeciesId": "gran",
+            "originalSpeciesName": "グラニット",
+            "attr": "結晶",
+            "skill": "怪力",
+            "assetId": "species-gran",
+            "inParty": true,
+            "evolved": false,
+            "level": 17
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 9,
@@ -12774,7 +13658,20 @@
         }
       }
     },
+    "pendingQueue": [],
     "activeSession": null,
+    "petStories": {},
+    "pairStories": {},
+    "dailyCooldowns": {
+      "lastGlobalDay": -1,
+      "lastGlobalTick": -1,
+      "byEvent": {},
+      "byPet": {},
+      "byCategory": {}
+    },
+    "emergentSeen": {},
+    "album": [],
+    "albumSeq": 0,
     "migratedFrom": null
   }
 }

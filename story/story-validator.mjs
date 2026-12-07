@@ -23,12 +23,14 @@ const VALID_STEP_TYPES = new Set([
 ]);
 
 const VALID_CAST_REFS = new Set([
-  '$starter', '$starterToy', '$leader', '$helper', '$companion', '$wild', '$friendA', '$friendB'
+  '$starter', '$starterToy', '$leader', '$helper', '$companion', '$wild', '$friendA', '$friendB',
+  '$focus', '$pairA', '$pairB'
 ]);
 
 const VALID_TEMPLATE_ROOTS = new Set([
   'starterId', 'starter', 'starterToy', 'leader', 'helper', 'companion',
-  'partyNames', 'friendPair', 'wild', 'activePhenomenon', 'area', 'day', 'phaseName', 'petCount', 'doneCount'
+  'partyNames', 'friendPair', 'wild', 'activePhenomenon', 'area', 'day', 'phaseName', 'petCount', 'doneCount',
+  'focus', 'pair', 'emergent'
 ]);
 
 const FORBIDDEN_PLACEHOLDER_PATTERNS = [
@@ -79,6 +81,15 @@ function validateConditionObject(cond, path, errors, allEventIds) {
       }
     } else if (k === 'hasSpecies' && !Object.hasOwn(species, v)) {
       errors.push(`${path}.hasSpecies: unknown species "${v}"`);
+    } else if (k === 'focusSpecies') {
+      const spId = typeof v === 'string' ? v : v?.id;
+      if (!spId || !Object.hasOwn(species, spId)) {
+        errors.push(`${path}.focusSpecies: unknown species "${spId}"`);
+      }
+    } else if (k === 'simRegionState') {
+      if (!v || !Number.isInteger(v.areaId) || v.areaId < 0 || v.areaId >= areas.length) {
+        errors.push(`${path}.simRegionState: invalid areaId ${v?.areaId}`);
+      }
     } else if ((k === 'hasSkill' || k === 'partyHasSkill') && !skills.includes(v)) {
       errors.push(`${path}.${k}: unknown skill "${v}"`);
     } else if ((k === 'storyCompleted' || k === 'storyNotCompleted') && allEventIds && !allEventIds.has(v)) {

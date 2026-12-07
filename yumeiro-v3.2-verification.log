@@ -1,0 +1,14 @@
+PASS [13ms] V32-01. Static validation: 56 Main + 258 Ver.3.2 = 314 events with 0 errors, 0 warnings, 0 missing assets
+PASS [17ms] V32-02. YTL-018: Idle pendingQueue survives save/reload without activeSession, prunes expired optional & runs mandatory
+PASS [8ms] V32-03. YTL-019: Legacy save with missing/mismatched initial awakening NEVER substitutes a later pet
+PASS [0ms] V32-04. Stage 22: All 32 official species have complete lore & >=2 stories (70 total), honoring evo continuity & fusion new life
+PASS [6ms] V32-05. Stage 23: Two same-species pets progress per-UID tracks independently; evolution keeps UID, fusion starts fresh
+PASS [16ms] V32-06. Stage 24: Friendship requires simEnabled + real affinity; formal Titi bond works with sim ON and OFF
+PASS [8ms] V32-07. Stage 25: 48 daily events cover all 10 LAB_OBJECT_DEFS & 3 phases; cooldown prevents spam with zero formal mutation
+PASS [3ms] V32-08. Stage 26: 36 ecology stories (6 per region); phenomenon stories strictly gated on real active phenomenon
+PASS [5ms] V32-09. Stage 27: 36 emergent templates, deterministic local composition, causal chains & archive-safe fallback
+PASS [29ms] V32-10. Stage 28: Memory Album is read-only, freezes cast against rename/evolve/swap, isolates fused UID, replays cleanly
+PASS [74ms] V32-11. Main Story preempts all Ver.3.2 stories; formal core & 132 art files match Ver.3.1 SHA-256 100%
+============================================================
+VER.3.2 VERIFICATION SUMMARY: 11 passed, 0 failed (total 11)
+============================================================

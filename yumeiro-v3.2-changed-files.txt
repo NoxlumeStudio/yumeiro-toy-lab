@@ -1,0 +1,34 @@
+# Ver.3.2 Changed & Added Files (Baseline: Ver.3.1.2)
+
+## Modified Files
+M  story/story-cast.mjs
+M  story/story-chapters.mjs
+M  story/story-conditions.mjs
+M  story/story-engine.mjs
+M  story/story-registry.mjs
+M  story/story-save.mjs
+M  story/story-ui.mjs
+M  story/story-validator.mjs
+M  ui.mjs
+M  style.css
+
+## Added Files
+A  story/data/v32-species-lore.mjs
+A  story/data/v32-species-part1.mjs
+A  story/data/v32-species-part2.mjs
+A  story/data/v32-individual-stories.mjs
+A  story/data/v32-friendship-bond.mjs
+A  story/data/v32-daily-events.mjs
+A  story/data/v32-ecology-events.mjs
+A  story/data/v32-emergent-stories.mjs
+A  story/emergent-narrator.mjs
+A  story/life-story-director.mjs
+A  story/memory-album.mjs
+A  tests/v3.2-verification.test.mjs
+A  yumeiro-v3.2-implementation-report.md
+A  yumeiro-v3.2-targeted-test-report.md
+A  yumeiro-v3.2-memory-album-spec.md
+A  yumeiro-v3.2-species-lore-bible.md
+A  yumeiro-v3.2-life-stories.csv
+A  yumeiro-v3.2-story-assets-spec.csv
+A  yumeiro-v3.2-verification.log

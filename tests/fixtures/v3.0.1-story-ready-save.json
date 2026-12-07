@@ -258,8 +258,9 @@
   ],
   "target": null,
   "sim": {
-    "simVersion": 2,
+    "simVersion": 3,
     "seed": 5555,
+    "simTime": 200,
     "pets": {
       "2": {
         "personality": {
@@ -312,40 +313,6 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": null,
-              "role": null,
-              "skill": null,
-              "tags": []
-            },
-            {
-              "kind": "region_skill",
-              "day": 1,
-              "phase": 0,
-              "importance": 4,
-              "mood": "excited",
-              "otherUid": null,
-              "otherName": "",
-              "areaId": 0,
-              "objectId": null,
-              "phenomenonId": "pollen_glimmer",
-              "extra": "木漏れ日の砂糖灯り",
-              "eventId": "pe_4ab_11",
-              "role": "initiator",
-              "skill": "発光",
-              "tags": []
-            },
-            {
-              "kind": "toy_found",
-              "day": 1,
-              "phase": 0,
-              "importance": 4,
-              "mood": "excited",
-              "otherUid": null,
-              "otherName": "",
-              "areaId": 0,
-              "objectId": null,
-              "phenomenonId": null,
-              "extra": "bear",
               "eventId": "pe_4ab_12",
               "role": null,
               "skill": null,
@@ -363,7 +330,41 @@
               "objectId": null,
               "phenomenonId": "pollen_glimmer",
               "extra": "木漏れ日の砂糖灯り",
-              "eventId": "pe_4ab_11",
+              "eventId": "pe_4ab_13",
+              "role": "initiator",
+              "skill": "発光",
+              "tags": []
+            },
+            {
+              "kind": "toy_found",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": null,
+              "extra": "bear",
+              "eventId": "pe_4ab_14",
+              "role": null,
+              "skill": null,
+              "tags": []
+            },
+            {
+              "kind": "region_skill",
+              "day": 1,
+              "phase": 0,
+              "importance": 4,
+              "mood": "excited",
+              "otherUid": null,
+              "otherName": "",
+              "areaId": 0,
+              "objectId": null,
+              "phenomenonId": "pollen_glimmer",
+              "extra": "木漏れ日の砂糖灯り",
+              "eventId": "pe_4ab_13",
               "role": "initiator",
               "skill": "発光",
               "tags": []
@@ -380,7 +381,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": "pe_4ab_13",
+              "eventId": "pe_4ab_15",
               "role": null,
               "skill": null,
               "tags": []
@@ -397,7 +398,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "0",
-              "eventId": "pe_4ab_14",
+              "eventId": "pe_4ab_16",
               "role": null,
               "skill": null,
               "tags": []
@@ -414,7 +415,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "pors",
-              "eventId": "pe_4ab_15",
+              "eventId": "pe_4ab_17",
               "role": "initiator",
               "skill": "発光",
               "tags": []
@@ -469,7 +470,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": null,
+              "eventId": "pe_4ab_12",
               "role": null,
               "skill": null,
               "tags": []
@@ -486,7 +487,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "bear",
-              "eventId": "pe_4ab_12",
+              "eventId": "pe_4ab_14",
               "role": null,
               "skill": null,
               "tags": []
@@ -503,7 +504,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": "pe_4ab_13",
+              "eventId": "pe_4ab_15",
               "role": null,
               "skill": null,
               "tags": []
@@ -520,7 +521,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "夢融合の誕生光",
-              "eventId": "pe_4ab_16",
+              "eventId": "pe_4ab_18",
               "role": "donor",
               "skill": null,
               "tags": []
@@ -575,7 +576,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": null,
+              "eventId": "pe_4ab_12",
               "role": null,
               "skill": null,
               "tags": []
@@ -592,7 +593,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "bear",
-              "eventId": "pe_4ab_12",
+              "eventId": "pe_4ab_14",
               "role": null,
               "skill": null,
               "tags": []
@@ -609,7 +610,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "",
-              "eventId": "pe_4ab_13",
+              "eventId": "pe_4ab_15",
               "role": null,
               "skill": null,
               "tags": []
@@ -626,7 +627,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "夢融合の誕生光",
-              "eventId": "pe_4ab_16",
+              "eventId": "pe_4ab_18",
               "role": "donor",
               "skill": null,
               "tags": []
@@ -751,7 +752,7 @@
               "objectId": null,
               "phenomenonId": null,
               "extra": "パピュロンとメロロ",
-              "eventId": "pe_4ab_16",
+              "eventId": "pe_4ab_18",
               "role": "child",
               "skill": null,
               "tags": []
@@ -1042,7 +1043,7 @@
       }
     ],
     "events": {
-      "seq": 16,
+      "seq": 18,
       "items": [
         {
           "eventId": "pe_4ab_1",
@@ -1067,6 +1068,8 @@
             "発光"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "speciesId": "por",
@@ -1079,10 +1082,13 @@
             "por",
             "uk:awaken:2"
           ],
-          "summary": "ポルル（ポルル）が魔法研究台で目覚めた"
+          "summary": "ポルル（ポルル）が魔法研究台で目覚めた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_2",
+          "eventId": "pe_4ab_3",
           "type": "phenomenon:lab",
           "day": 1,
           "phase": 0,
@@ -1121,7 +1127,9 @@
           "skills": [
             "発光"
           ],
-          "causeEventId": null,
+          "causeEventId": "pe_4ab_2",
+          "causeKind": "action_origin",
+          "relatedEventIds": [],
           "chainId": "ch_7",
           "outcome": {
             "phenomenonName": "宝石のやさしい光輪",
@@ -1134,10 +1142,13 @@
             "lab",
             "lab_crystal_glow"
           ],
-          "summary": "ポルルたちの気配が共鳴し、工房で「宝石のやさしい光輪」がきらめいた"
+          "summary": "ポルルたちの気配が共鳴し、工房で「宝石のやさしい光輪」がきらめいた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_3",
+          "eventId": "pe_4ab_4",
           "type": "social:first_meeting",
           "day": 1,
           "phase": 0,
@@ -1166,6 +1177,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_250_4_5",
           "outcome": {
             "kind": "play",
@@ -1178,10 +1191,13 @@
             "first_meeting",
             "uk:first_meet:4:5"
           ],
-          "summary": "メロロとコットンラビが工房で初めて心を通わせた"
+          "summary": "メロロとコットンラビが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_4",
+          "eventId": "pe_4ab_5",
           "type": "social:first_meeting",
           "day": 1,
           "phase": 0,
@@ -1210,6 +1226,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_360_6_5",
           "outcome": {
             "kind": "observe",
@@ -1222,10 +1240,13 @@
             "first_meeting",
             "uk:first_meet:5:6"
           ],
-          "summary": "ルナリエとコットンラビが工房で初めて心を通わせた"
+          "summary": "ルナリエとコットンラビが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_5",
+          "eventId": "pe_4ab_6",
           "type": "social:first_meeting",
           "day": 1,
           "phase": 0,
@@ -1254,6 +1275,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_813_3_5",
           "outcome": {
             "kind": "greet",
@@ -1266,10 +1289,13 @@
             "first_meeting",
             "uk:first_meet:3:5"
           ],
-          "summary": "パピュロンとコットンラビが工房で初めて心を通わせた"
+          "summary": "パピュロンとコットンラビが工房で初めて心を通わせた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_6",
+          "eventId": "pe_4ab_7",
           "type": "social:milestone",
           "day": 1,
           "phase": 0,
@@ -1298,6 +1324,8 @@
             "夢占い"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_1043_5_6",
           "outcome": {
             "kind": "rest",
@@ -1311,10 +1339,13 @@
             "仲良くなりかけ",
             "uk:soc_lbl:5:6:仲良くなりかけ"
           ],
-          "summary": "コットンラビとルナリエの関係が「仲良くなりかけ」に深まった"
+          "summary": "コットンラビとルナリエの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_7",
+          "eventId": "pe_4ab_8",
           "type": "social:milestone",
           "day": 1,
           "phase": 0,
@@ -1343,6 +1374,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_1130_4_5",
           "outcome": {
             "kind": "observe",
@@ -1356,10 +1389,13 @@
             "仲良くなりかけ",
             "uk:soc_lbl:4:5:仲良くなりかけ"
           ],
-          "summary": "メロロとコットンラビの関係が「仲良くなりかけ」に深まった"
+          "summary": "メロロとコットンラビの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_8",
+          "eventId": "pe_4ab_9",
           "type": "social:milestone",
           "day": 1,
           "phase": 0,
@@ -1388,6 +1424,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_1345_3_5",
           "outcome": {
             "kind": "play",
@@ -1401,10 +1439,13 @@
             "仲良くなりかけ",
             "uk:soc_lbl:3:5:仲良くなりかけ"
           ],
-          "summary": "パピュロンとコットンラビの関係が「仲良くなりかけ」に深まった"
+          "summary": "パピュロンとコットンラビの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_9",
+          "eventId": "pe_4ab_10",
           "type": "social:milestone",
           "day": 1,
           "phase": 0,
@@ -1433,6 +1474,8 @@
             "発光"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_1388_4_2",
           "outcome": {
             "kind": "greet",
@@ -1446,10 +1489,13 @@
             "仲良くなりかけ",
             "uk:soc_lbl:2:4:仲良くなりかけ"
           ],
-          "summary": "メロロとポルルの関係が「仲良くなりかけ」に深まった"
+          "summary": "メロロとポルルの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_10",
+          "eventId": "pe_4ab_11",
           "type": "social:milestone",
           "day": 1,
           "phase": 0,
@@ -1478,6 +1524,8 @@
             "嗅覚"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "socch_1453_2_5",
           "outcome": {
             "kind": "observe",
@@ -1491,10 +1539,69 @@
             "仲良くなりかけ",
             "uk:soc_lbl:2:5:仲良くなりかけ"
           ],
-          "summary": "ポルルとコットンラビの関係が「仲良くなりかけ」に深まった"
+          "summary": "ポルルとコットンラビの関係が「仲良くなりかけ」に深まった",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_11",
+          "eventId": "pe_4ab_12",
+          "type": "region:first_visit",
+          "day": 1,
+          "phase": 0,
+          "simTime": 200,
+          "scope": "region",
+          "areaId": 0,
+          "objectId": null,
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            },
+            {
+              "uid": 3,
+              "speciesId": "pap",
+              "name": "パピュロン",
+              "role": "co_participant"
+            },
+            {
+              "uid": 4,
+              "speciesId": "mel",
+              "name": "メロロ",
+              "role": "co_participant"
+            }
+          ],
+          "skills": [
+            "発光",
+            "飛行",
+            "歌唱"
+          ],
+          "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
+          "chainId": null,
+          "outcome": {
+            "areaId": 0,
+            "areaName": "こんぺいとうの森"
+          },
+          "importance": 5,
+          "tags": [
+            "milestone",
+            "first_visit",
+            "area:0",
+            "uk:first_visit:0"
+          ],
+          "summary": "こんぺいとうの森へ初めて足を踏み入れた",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
+        },
+        {
+          "eventId": "pe_4ab_13",
           "type": "region:skill_reaction",
           "day": 1,
           "phase": 0,
@@ -1528,6 +1635,8 @@
             "発光"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": "regsk_0_forest_glow_1_0",
           "outcome": {
             "reactionId": "forest_glow",
@@ -1546,10 +1655,13 @@
             "forest_glow",
             "uk:regsk:0:forest_glow"
           ],
-          "summary": "ポルルの発光が響き、木陰の砂糖花が淡い光に応えてほころび、金色の花粉がふわりと舞った。"
+          "summary": "ポルルの発光が響き、木陰の砂糖花が淡い光に応えてほころび、金色の花粉がふわりと舞った。",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_12",
+          "eventId": "pe_4ab_14",
           "type": "expedition:toy_found",
           "day": 1,
           "phase": 0,
@@ -1585,6 +1697,8 @@
             "歌唱"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "toyId": "bear",
@@ -1596,10 +1710,13 @@
             "bear",
             "area:0"
           ],
-          "summary": "こんぺいとうの森で眠った玩具「ハートのくま」を見つけた"
+          "summary": "こんぺいとうの森で眠った玩具「ハートのくま」を見つけた",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_13",
+          "eventId": "pe_4ab_15",
           "type": "region:restored",
           "day": 1,
           "phase": 0,
@@ -1635,6 +1752,8 @@
             "歌唱"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "areaId": 0,
@@ -1647,10 +1766,13 @@
             "area:0",
             "uk:restored:0"
           ],
-          "summary": "こんぺいとうの森の環境修復を完了し、夢の光を取り戻した"
+          "summary": "こんぺいとうの森の環境修復を完了し、夢の光を取り戻した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_14",
+          "eventId": "pe_4ab_16",
           "type": "contest:won",
           "day": 1,
           "phase": 0,
@@ -1672,6 +1794,8 @@
             "発光"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "contestIndex": 0,
@@ -1683,14 +1807,17 @@
             "milestone",
             "contest_win"
           ],
-          "summary": "ポルルが「リボンの舞踏会」で入賞した"
+          "summary": "ポルルが「リボンの舞踏会」で入賞した",
+          "retentionClass": "emergent",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_15",
+          "eventId": "pe_4ab_17",
           "type": "pet:evolved",
           "day": 1,
           "phase": 0,
-          "simTime": 0,
+          "simTime": 200,
           "scope": "formal",
           "areaId": null,
           "objectId": null,
@@ -1708,6 +1835,8 @@
             "発光"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "newSpeciesId": "pors",
@@ -1720,14 +1849,17 @@
             "pors",
             "uk:evolve:2:pors"
           ],
-          "summary": "ポルルがポルラステラへと進化した"
+          "summary": "ポルルがポルラステラへと進化した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
         },
         {
-          "eventId": "pe_4ab_16",
+          "eventId": "pe_4ab_18",
           "type": "pet:fused",
           "day": 1,
           "phase": 0,
-          "simTime": 0,
+          "simTime": 200,
           "scope": "formal",
           "areaId": null,
           "objectId": null,
@@ -1759,6 +1891,8 @@
             "歌唱"
           ],
           "causeEventId": null,
+          "causeKind": "spontaneous",
+          "relatedEventIds": [],
           "chainId": null,
           "outcome": {
             "childSpeciesId": "fusea",
@@ -1774,9 +1908,60 @@
             "fusea",
             "uk:fusion:7"
           ],
-          "summary": "パピュロンとメロロの夢が響き合い、テスト融合体が誕生した"
+          "summary": "パピュロンとメロロの夢が響き合い、テスト融合体が誕生した",
+          "retentionClass": "core_milestone",
+          "recordKind": "full",
+          "isArchived": false
         }
-      ]
+      ],
+      "archive": [
+        {
+          "eventId": "pe_4ab_2",
+          "type": "causal:action_origin",
+          "day": 1,
+          "phase": 0,
+          "simTime": 2,
+          "scope": "lab",
+          "areaId": null,
+          "objectId": "workbench",
+          "phenomenonId": null,
+          "initiatorUid": 2,
+          "participants": [
+            {
+              "uid": 2,
+              "speciesId": "por",
+              "name": "ポルル",
+              "role": "initiator"
+            }
+          ],
+          "skills": [
+            "発光"
+          ],
+          "causeEventId": null,
+          "causeKind": "action_root",
+          "relatedEventIds": [],
+          "chainId": "ch_7",
+          "outcome": {
+            "actionType": "inspect_object"
+          },
+          "importance": 2,
+          "tags": [
+            "causal_origin",
+            "inspect_object"
+          ],
+          "summary": "ポルルの行動（inspect_object）が工房の共鳴のきっかけになった",
+          "retentionClass": "causal_origin",
+          "recordKind": "archive_summary",
+          "isArchived": true
+        }
+      ],
+      "metrics": {
+        "prunedCount": 0,
+        "archivedCount": 0,
+        "recoveredCount": 0,
+        "unrecoverableLegacyIds": [],
+        "budgetConstrained": false
+      }
     },
     "rotation": {
       "pinnedUids": [],

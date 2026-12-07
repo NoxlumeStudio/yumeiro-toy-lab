@@ -10,7 +10,9 @@ import {ensureSimState} from './sim/simulation-save.mjs';
 import {ensureStoryState,recordAreaRestorationHistory} from './story/story-save.mjs';
 import {createMainStoryEngine} from './story/story-registry.mjs';
 import {getCurrentStoryObjective} from './story/story-chapters.mjs';
-import {renderStoryOverlay,renderStoryJournalScreen} from './story/story-ui.mjs';
+import {renderStoryOverlay,renderStoryJournalScreen,renderLabLifeNotice,renderMapEcologyNotice} from './story/story-ui.mjs';
+import {getAvailableLifeStories,getAmbientWorkshopNote,startLifeStoryCandidate} from './story/life-story-director.mjs';
+import {buildMemoryAlbumView} from './story/memory-album.mjs';
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), status=document.querySelector('#toast'), imports=document.querySelector('#import');
 const viewport=document.querySelector('#game-viewport'), rotate=document.querySelector('#rotate');
@@ -80,7 +82,7 @@ if(g)sim.bindGameState(g);
 sim.eventBus.on('lab:residents_rotated',()=>{syncLabResidentNodes();});
 if(typeof window!=='undefined')window.__yumeiroSim=sim;
 
-let storyBacklogOpen=false, storyChapterId='', storyJournalTab='chapters';
+let storyBacklogOpen=false, storyChapterId='', storyJournalTab='chapters', storyAlbumCategory='all', storyAlbumPetUid=null, cachedLifeCandidates=[], cachedMapEcoCandidates=[];
 let storyTypeTimer=null, storyAutoTimer=null, storyShownLen=0, storyFullText='', storyPausedSimByOverlay=false, pendingReturnToast='';
 function clearStoryUiTimers(){
  if(storyTypeTimer){clearInterval(storyTypeTimer);storyTypeTimer=null;}
@@ -541,6 +543,9 @@ function lab(){
   {act:'restLab',arg:'',ico:'rest',label:'休息する'}
  ];
  const storyObj=getCurrentStoryObjective(g);
+ cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',maxTotal:8});
+ const ambientNote=getAmbientWorkshopNote(storyEngine);
+ const labLifeHtml=renderLabLifeNotice(cachedLifeCandidates,ambientNote);
  return '<main class="workshop-stage stage-root" data-phase="'+currentPhase+'">'+
   '<div class="stage-layer layer-bg">'+art('scene-lab','workshop-bg',false,{decorative:true,fallbackHtml:labBackdropSvg(currentPhase)})+'</div>'+
   '<div class="stage-layer layer-env workshop-env" aria-hidden="true">'+(settings.simEnabled?'<canvas class="sim-fx-canvas" width="960" height="540"></canvas>':'')+'<span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span><span class="sparkle s4"></span></div>'+
@@ -586,6 +591,7 @@ function lab(){
     '<button type="button" class="ws-story-link" data-act="nav" data-arg="story" title="研究日誌・物語回想を開く"><span class="ws-story-chapter">'+escape(storyObj.chapter.code)+'</span><span class="ws-story-goal">'+escape(storyObj.label)+'</span></button>'+
     '<p class="ws-whisper"><b>'+(labInteraction?escape(labInteraction.petName):'ティティ')+'</b>'+(labInteraction?'　'+escape(labInteraction.line):'「'+workshopLine+'」')+'</p>'+
     (labInteraction?'<div class="ws-sim-actions"><small class="ws-sim-state">'+escape(labInteraction.actionLabel)+'</small><button type="button" class="ws-sim-detail-btn" data-act="inspectPet" data-arg="'+labInteraction.uid+'">詳細・思い出</button></div>':'')+
+    labLifeHtml+
     (settings.simEnabled?'<div class="sim-phenomenon-pill" hidden></div>':'')+
     (settings.simEnabled&&g.pets.length>5?'<div class="ws-rotate-row"><button type="button" class="ws-rotate-btn" data-act="rotateLab" data-arg="" title="控えのトイメルと工房の仲間を安全に交代します">工房の仲間を交代（控え'+(g.pets.length-Math.min(5,g.pets.length))+'体）</button></div>':'')+
     (upcoming?'<button type="button" class="ws-quest-link" data-act="nav" data-arg="quest"><span class="ws-quest-kicker">'+(unclaimed?'報酬受取可':'次の研究課題')+'</span><span class="ws-quest-title">'+upcoming.title+'</span><span class="ws-quest-prog">'+game.missionProgress(g,upcoming)+' / '+upcoming.n+'</span></button>':'<div class="ws-quest-done">現在の研究課題をすべて達成しました</div>')+
@@ -880,8 +886,11 @@ function showTraining(id){
    7. EXPLORATION: ATLAS (Region Select) & FULL-STAGE EXPEDITION MAP (Ref Image 3)
    ========================================================================== */
 function mapAtlas(){
+ cachedMapEcoCandidates=getAvailableLifeStories(storyEngine,{screen:'map',maxTotal:4,includeDailyEpisodes:false}).filter(c=>c.category==='ecology');
+ const ecoNotice=renderMapEcologyNotice(cachedMapEcoCandidates);
  return heading('探索 — 夢の世界地図','修復したい地域を選び、最大3体のトイメルと出かけます。',
   '<span class="hud-chip">'+svgIcon('sparkles','ico')+'修復済み <b>'+g.done.length+'</b> / '+areas.length+'</span>')+
+ ecoNotice+
  '<div class="atlas-grid">'+areas.map((a,i)=>{
   const can=game.openArea(g,i), restored=g.done.includes(i);
   const doneRec=game.worldResearch(g,i).filter(r=>r.saved).length, totalRec=regionalResearch[i].required.length;
@@ -1061,6 +1070,7 @@ function pets(){
       button(inParty?'編成から外す':'パーティーに加える','equip',p.uid,inParty?'brass-btn':'violet',inParty?g.party.length===1:g.party.length===3)+
       (settings.simEnabled&&p.uid!==g.party[0]?button(labStatus?.isPinned?'工房で観察中':'工房に呼ぶ','toggleLabPin',p.uid,labStatus?.isPinned?'brass-btn':'plain'):'')+
       button('名前をつける','rename',p.uid,'plain')+
+      button('思い出アルバム','openPetAlbum',p.uid,'plain')+
       button(svgIcon('rest','ico')+'<span>一緒に休む</span>','restLab','','plain')+
       (canEvo?button(svgIcon('evolve','ico')+'<span>進化を確認</span>','nav','evolve','primary'):'')+
      '</div>'+
@@ -1460,7 +1470,15 @@ function contest(){
    ROUTER & RENDER PIPELINE
    ========================================================================== */
 function storyScreen(){
- return renderStoryJournalScreen(g,storyEngine,{selectedChapterId:storyChapterId||null,journalTab:storyJournalTab});
+ cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',maxTotal:12});
+ return renderStoryJournalScreen(g,storyEngine,{
+  selectedChapterId:storyChapterId||null,
+  journalTab:storyJournalTab,
+  albumCategory:storyAlbumCategory,
+  albumPetUid:storyAlbumPetUid,
+  lifeCandidates:cachedLifeCandidates,
+  failedArt
+ });
 }
 const sections={lab,map,pets,repair:repairScreen,awaken:awakenScreen,craft:craftScreen,evolve:evolveScreen,fusion:fusionScreen,book,story:storyScreen,quest,contest,bag};
 const shellScenes={map:'scene-expedition-atlas',pets:'scene-care',repair:'scene-workbench',craft:'scene-workbench',contest:'scene-contest'};
@@ -1552,7 +1570,7 @@ function settingsDialog(){
 function newGame(){
  close();storyEngine.resetTransient();renderStoryLayer({active:false});
  g=game.fresh();ensureSimState(g);ensureStoryState(g);sim.bindGameState(g);storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
- sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';storyChapterId='';storyJournalTab='chapters';pendingReturnToast='';
+ sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';storyChapterId='';storyJournalTab='chapters';storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];pendingReturnToast='';
  save();resume();
 }
 function changed(){save();render();}
@@ -1620,6 +1638,22 @@ const actions={
  storyChapter(id){storyChapterId=id;render();},
  storyTab(id){storyJournalTab=id;render();},
  storyReplay(id){if(!storyEngine.startReplay(id))toast('この物語はまだ回想できません。');},
+ storyLifeStart(idx){
+  const cand=cachedLifeCandidates[Number(idx)];
+  if(!cand||!startLifeStoryCandidate(storyEngine,cand))toast('いまはこの物語を開けませんでした。');
+ },
+ mapEcoStart(idx){
+  const cand=cachedMapEcoCandidates[Number(idx)];
+  if(!cand||!startLifeStoryCandidate(storyEngine,cand))toast('いまはこの観察記録を開けませんでした。');
+ },
+ storyAlbumCat(id){storyAlbumCategory=id||'all';render();},
+ storyAlbumPet(uid){storyAlbumPetUid=uid===''?null:Number(uid);render();},
+ openPetAlbum(uid){storyJournalTab='album';storyAlbumCategory='all';storyAlbumPetUid=Number(uid);route('story');},
+ storyAlbumReplay(entryId){
+  const view=buildMemoryAlbumView(g,{engine:storyEngine,simStory:sim.story,simEnabled:settings.simEnabled});
+  const entry=view.entries.find(e=>e.id===entryId);
+  if(!entry||!storyEngine.startAlbumReplay(entry))toast('この思い出は回想再生できません。');
+ },
  repair(id){
   const t=g.toys.find(t=>t.uid===Number(id));
   if(!game.repair(g,Number(id)))return;
@@ -1775,7 +1809,7 @@ const actions={
    announce(r.won?'入賞しました':'審査結果',game.contests[index].name+' ／ '+r.score+' 点（最高 '+r.best+' 点）'+(r.prize?'。初回合格報酬を獲得しました。':''),r.won?'goal':'care');
   }
  },
- export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.1.json');}},
+ export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.2.json');}},
  exportLegacy(version){const old=storageGet(version==='2'?game.VERSION2_BACKUP:game.LEGACY_BACKUP);if(old)downloadSave(old,'yumeiro-toy-lab-legacy-'+version+'.json');},
  import(){imports.value='';imports.click();},
  importConfirm(){
@@ -1787,7 +1821,7 @@ const actions={
   sim.bindGameState(g);
   storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
   if(pendingImport.settings){settings=pendingImport.settings;sim.configure(settings);persistSettings();music(audioScreen,settings);}
-  pendingImport=null;labInteraction=null;sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
+  pendingImport=null;labInteraction=null;storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
  }
 };
 function downloadSave(raw,name){
@@ -1811,7 +1845,7 @@ dialog.addEventListener('close',()=>{if(!dialog.open)pendingImport=null;});
 
 const actionClickSound={
  close:'cancel',slotRemove:'cancel',slotClear:'cancel',clearTarget:'cancel',
- bookTab:'page',bookPick:'page',next:'page',help:'page',
+ bookTab:'page',bookPick:'page',next:'page',help:'page',storyChapter:'page',storyTab:'page',storyAlbumCat:'page',storyAlbumPet:'page',openPetAlbum:'page',
  slotAdd:'slot',slotFill:'slot',
  repair:null,awaken:null,craft:null,train:null,restLab:null,explore:null,move:null,depart:null,claim:null,evolveConfirm:null,fuse:null,contest:null,returnConfirm:null,equip:null,renameSave:null,greetLabPet:null,greetWild:null
 };

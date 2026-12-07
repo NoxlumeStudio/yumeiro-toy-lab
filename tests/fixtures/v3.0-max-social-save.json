@@ -197,6 +197,7 @@
   "sim": {
     "simVersion": 1,
     "seed": 3000,
+    "simTime": 0,
     "pets": {
       "2": {
         "personality": {

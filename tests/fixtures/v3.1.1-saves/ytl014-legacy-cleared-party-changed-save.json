@@ -585,7 +585,20 @@
     "endingSnapshot": null,
     "areaHistory": {},
     "eventHistory": {},
+    "pendingQueue": [],
     "activeSession": null,
+    "petStories": {},
+    "pairStories": {},
+    "dailyCooldowns": {
+      "lastGlobalDay": -1,
+      "lastGlobalTick": -1,
+      "byEvent": {},
+      "byPet": {},
+      "byCategory": {}
+    },
+    "emergentSeen": {},
+    "album": [],
+    "albumSeq": 0,
     "migratedFrom": "v3.0.2"
   }
 }

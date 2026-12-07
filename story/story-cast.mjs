@@ -352,6 +352,50 @@ export function resolveStoryCast(g, options = {}) {
     }
   }
 
+  // Ver.3.2 Focus pet (individual / species / bond / daily stories)
+  const focusUid = Number.isInteger(triggerPayload?.focusPetUid) ? triggerPayload.focusPetUid : null;
+  let focusPetObj = focusUid !== null ? (g?.pets?.find(p => p.uid === focusUid) ?? null) : null;
+  if (!focusPetObj && typeof triggerPayload?.focusSpeciesId === 'string') {
+    focusPetObj = g?.pets?.find(p => p.id === triggerPayload.focusSpeciesId) ?? null;
+  }
+  let focusInfo = focusPetObj ? summarizePet(focusPetObj, g) : null;
+  if (focusInfo && focusPetObj) {
+    focusInfo = {
+      ...focusInfo,
+      bond: focusPetObj.bond ?? 0,
+      isFused: focusPetObj.id === 'fusea' || focusPetObj.id === 'fuseb',
+      moodLabel: triggerPayload?.focusMoodLabel ?? 'おだやか',
+      dominantTrait: triggerPayload?.focusDominantTrait ?? '',
+      favoriteObjName: triggerPayload?.focusFavoriteObjName ?? '星屑工房の窓辺'
+    };
+  }
+
+  // Ver.3.2 Focus friendship pair (strictly from real sim pair passed via triggerPayload or friendPair)
+  let pairInfo = null;
+  if (triggerPayload?.focusPair && Number.isInteger(triggerPayload.focusPair.uidA) && Number.isInteger(triggerPayload.focusPair.uidB)) {
+    const pA = g?.pets?.find(p => p.uid === triggerPayload.focusPair.uidA);
+    const pB = g?.pets?.find(p => p.uid === triggerPayload.focusPair.uidB);
+    if (pA && pB) {
+      pairInfo = {
+        uidA: pA.uid,
+        uidB: pB.uid,
+        petA: summarizePet(pA, g),
+        petB: summarizePet(pB, g),
+        label: triggerPayload.focusPair.label || '仲良しの仲間',
+        affinity: typeof triggerPayload.focusPair.affinity === 'number' ? triggerPayload.focusPair.affinity : 0,
+        sharedPlay: triggerPayload.focusPair.sharedPlay ?? 0,
+        sharedTrips: triggerPayload.focusPair.sharedTrips ?? 0
+      };
+    }
+  } else if (friendPair) {
+    pairInfo = friendPair;
+  }
+
+  // Ver.3.2 Emergent grounded narrative context (deterministic narrator payload, never fabricated)
+  const emergentInfo = triggerPayload?.emergentContext && typeof triggerPayload.emergentContext === 'object'
+    ? {...triggerPayload.emergentContext}
+    : null;
+
   const starterId = g?.starter ?? starterInfo?.originalSpeciesId ?? 'por';
   const starterSpec = species[starterId] ?? species.por;
   const starterToy = toys[starterSpec.toy];
@@ -376,9 +420,12 @@ export function resolveStoryCast(g, options = {}) {
     leader: leaderInfo ?? makeCommonActor('仲間', starterSpec.skill),
     helper: helperInfo,
     companion: companionInfo,
+    focus: focusInfo ?? leaderInfo ?? makeCommonActor('仲間', starterSpec.skill),
+    pair: pairInfo,
+    emergent: emergentInfo,
     party: partyPets,
     partyNames: partyPets.length ? partyPets.map(p => p.name).join('と') : '仲間たち',
-    friendPair,
+    friendPair: pairInfo ?? friendPair,
     wild: wildObj,
     activePhenomenon,
     area: areaObj ? {id: areaObj.id, name: areaObj.name, goal: areaObj.goal, aff: areaObj.aff} : null,
@@ -386,6 +433,60 @@ export function resolveStoryCast(g, options = {}) {
     phaseName: g ? phases[g.trip ? g.trip.phase : game.phase(g)] : '昼',
     petCount: g?.pets?.length ?? 0,
     doneCount: g?.done?.length ?? 0
+  };
+}
+
+export function buildCompactAlbumCast(cast) {
+  if (!cast || typeof cast !== 'object') return null;
+  const slimActor = (a) => {
+    if (!a || typeof a !== 'object') return null;
+    return {
+      uid: Number.isInteger(a.uid) ? a.uid : null,
+      id: a.id ?? null,
+      name: a.name ?? '',
+      speciesName: a.speciesName ?? '',
+      originalSpeciesId: a.originalSpeciesId ?? a.id ?? null,
+      originalSpeciesName: a.originalSpeciesName ?? a.speciesName ?? '',
+      attr: a.attr ?? null,
+      skill: a.skill ?? null,
+      assetId: a.assetId ?? null,
+      evolved: Boolean(a.evolved),
+      isCommonFallback: Boolean(a.isCommonFallback),
+      moodLabel: a.moodLabel ?? undefined,
+      favoriteObjName: a.favoriteObjName ?? undefined
+    };
+  };
+  return {
+    starterId: cast.starterId ?? 'por',
+    starter: slimActor(cast.starter),
+    starterToy: cast.starterToy ? {id: cast.starterToy.id, name: cast.starterToy.name, assetId: cast.starterToy.assetId} : null,
+    leader: slimActor(cast.leader),
+    helper: slimActor(cast.helper),
+    companion: slimActor(cast.companion),
+    focus: slimActor(cast.focus),
+    pair: cast.pair ? {
+      uidA: cast.pair.uidA ?? null,
+      uidB: cast.pair.uidB ?? null,
+      petA: slimActor(cast.pair.petA),
+      petB: slimActor(cast.pair.petB),
+      label: cast.pair.label ?? '',
+      affinity: typeof cast.pair.affinity === 'number' ? Math.round(cast.pair.affinity) : 0
+    } : null,
+    friendPair: cast.friendPair ? {
+      uidA: cast.friendPair.uidA ?? null,
+      uidB: cast.friendPair.uidB ?? null,
+      petA: slimActor(cast.friendPair.petA),
+      petB: slimActor(cast.friendPair.petB),
+      label: cast.friendPair.label ?? '',
+      affinity: typeof cast.friendPair.affinity === 'number' ? Math.round(cast.friendPair.affinity) : 0
+    } : null,
+    emergent: cast.emergent ? {...cast.emergent} : null,
+    wild: cast.wild ? {id: cast.wild.id, name: cast.wild.name, assetId: cast.wild.assetId, skill: cast.wild.skill} : null,
+    activePhenomenon: cast.activePhenomenon ? {id: cast.activePhenomenon.id, name: cast.activePhenomenon.name} : null,
+    area: cast.area ? {id: cast.area.id, name: cast.area.name, goal: cast.area.goal, aff: cast.area.aff} : null,
+    partyNames: cast.partyNames ?? '仲間たち',
+    day: cast.day ?? null,
+    phaseName: cast.phaseName ?? '昼'
   };
 }
 
@@ -438,24 +539,43 @@ function getHistoricalParticipantsFromSim(simStory, simEnabled, areaId) {
 }
 
 function findHistoricalAwakeningFromSim(simStory, simEnabled, starterId = null) {
-  if (!simEnabled || !simStory?.queryPersistentEvents) return null;
+  // YTL-019: Must verify against official initial starter species — NEVER pick an unrelated later pet!
+  if (!simEnabled || !simStory?.queryPersistentEvents || !starterId || !species[starterId]) return null;
   try {
     const evs = simStory.queryPersistentEvents({
       type: 'pet:awakened',
       includeArchived: true
     });
     if (!Array.isArray(evs) || !evs.length) return null;
-    const picked = (starterId
-      ? evs.find(e => e?.participants?.[0]?.speciesId === starterId || e?.outcome?.speciesId === starterId)
-      : null) || evs[0];
-    if (!picked) return null;
-    const pt = Array.isArray(picked.participants) ? picked.participants[0] : null;
-    const spId = pt?.speciesId || picked.outcome?.speciesId || null;
-    const sp = spId && species[spId] ? species[spId] : null;
-    if (!sp) return null;
+
+    // Sort chronologically (earliest first) so a later unrelated awakening cannot masquerade as first awakening
+    const sorted = [...evs].sort((a, b) => {
+      const ta = typeof a?.simTime === 'number' ? a.simTime : Number.POSITIVE_INFINITY;
+      const tb = typeof b?.simTime === 'number' ? b.simTime : Number.POSITIVE_INFINITY;
+      if (ta !== tb) return ta - tb;
+      const da = typeof a?.day === 'number' ? a.day : Number.POSITIVE_INFINITY;
+      const db = typeof b?.day === 'number' ? b.day : Number.POSITIVE_INFINITY;
+      return da - db;
+    });
+
+    const earliest = sorted[0];
+    if (!earliest) return null;
+    const pt = Array.isArray(earliest.participants) ? earliest.participants[0] : null;
+    const spId = pt?.speciesId || earliest.outcome?.speciesId || null;
+
+    // Earliest awakening species MUST match official initial starter species
+    if (spId !== starterId || !species[spId]) return null;
+
+    // Guard against missing day-1 record where a much later same-species pet was awakened
+    const isMarkedStarter = earliest.outcome?.isStarter === true || pt?.uid === 1;
+    if (typeof earliest.day === 'number' && earliest.day > 1 && !isMarkedStarter) {
+      return null;
+    }
+
+    const sp = species[spId];
     const recordedName = (typeof pt?.name === 'string' && pt.name.trim()) ? pt.name.trim() : sp.name;
     return {
-      eventId: picked.eventId || null,
+      eventId: earliest.eventId || null,
       uid: Number.isInteger(pt?.uid) ? pt.uid : null,
       id: sp.id,
       name: recordedName,
@@ -530,22 +650,9 @@ export function buildHistoricalReplayCast(g, ev, {simStory = null, simEnabled = 
   let historicalStarter = null;
 
   if (isPrologueOrStarterFocused) {
-    // At Ch.0 awakening, either recorded `pet:awakened` snapshot or immutable original starter species applies
-    historicalStarter = findHistoricalAwakeningFromSim(simStory, simEnabled, starterId)
-      ?? (starterSpec ? {
-        uid: null,
-        id: starterSpec.id,
-        name: starterSpec.name,
-        speciesName: starterSpec.name,
-        originalSpeciesId: starterSpec.id,
-        originalSpeciesName: starterSpec.name,
-        attr: starterSpec.attr,
-        skill: starterSpec.skill,
-        assetId: starterSpec.assetId,
-        inParty: false,
-        evolved: false,
-        level: 1
-      } : null);
+    // YTL-019: Only use verified historical `pet:awakened` record matching official `g.starter`.
+    // When missing or unmatched, fall back to common expression ('はじめの仲間') with omitted portrait (`assetId: null`).
+    historicalStarter = findHistoricalAwakeningFromSim(simStory, simEnabled, starterId);
   }
 
   if (!historicalStarter) {
@@ -673,7 +780,7 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false,
     const area5Ev = findHistoricalAreaRestoredEvent(simStory, simEnabled, 5);
     const maxSimTime = typeof area5Ev?.simTime === 'number' ? area5Ev.simTime : null;
 
-    // 1) First Awakening (verified `pet:awakened` snapshot -> immutable `g.starter` species -> common fallback)
+    // 1) First Awakening (YTL-019: verified initial `pet:awakened` matching official starter -> common fallback with omitted portrait)
     const awakenHist = findHistoricalAwakeningFromSim(simStory, simEnabled, starterId);
     if (awakenHist) {
       cards.push({
@@ -685,17 +792,6 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false,
         petAsset: awakenHist.assetId,
         sourceEventId: awakenHist.eventId,
         groundedIn: 'persistent_event'
-      });
-    } else if (starterSpec) {
-      cards.push({
-        id: 'mem_first_awakening',
-        kind: 'awakening',
-        title: 'はじめての目覚め',
-        caption: `星屑工房の研究台で最初に目を覚ました最初の仲間（${starterSpec.name}）。あの小さな瞬きが、すべての旅のはじまりだった。`,
-        bgAsset: 'scene-lab',
-        petAsset: starterSpec.assetId,
-        sourceEventId: null,
-        groundedIn: 'formal_starter'
       });
     } else {
       cards.push({

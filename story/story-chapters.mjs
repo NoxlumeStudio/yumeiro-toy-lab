@@ -108,7 +108,84 @@ export const CHAPTERS = Object.freeze([
   }
 ]);
 
-export const CHAPTER_MAP = Object.freeze(Object.fromEntries(CHAPTERS.map(c => [c.id, c])));
+export const LIFE_STORY_CHAPTERS = Object.freeze([
+  {
+    id: 'life_species',
+    index: 22,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: '種族物語',
+    title: '32種のトイメル観察録',
+    areaId: null,
+    stageName: '星屑工房・ユメリア各地',
+    theme: '種族の由来・能力・生態・個性',
+    summary: '全32種のトイメルそれぞれが持つ光、音、風、花、結晶、夢の物語。'
+  },
+  {
+    id: 'life_individual',
+    index: 23,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: '個体物語',
+    title: 'ひとりひとりの性格と歩み',
+    areaId: null,
+    stageName: '星屑工房',
+    theme: '性格・好み・経験・成長の連続性',
+    summary: '同じ種族でも異なる性格と記憶を持つ、その子だけの小さな人生。'
+  },
+  {
+    id: 'life_friendship',
+    index: 24,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: 'きずな',
+    title: '友情とティティの親密度',
+    areaId: null,
+    stageName: '星屑工房・探索の道中',
+    theme: 'トイメル同士の友情・ティティとの信頼',
+    summary: '一緒に遊び、旅をし、寄り添う時間の中で育まれる関係性の物語。'
+  },
+  {
+    id: 'life_daily',
+    index: 25,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: '工房日常',
+    title: '星屑工房の穏やかな日々',
+    areaId: null,
+    stageName: '星屑工房',
+    theme: '暮らし・家具・時間帯・小さな発見',
+    summary: '研究や探索の合間に見せる、トイメルたちの自然な暮らしのひとコマ。'
+  },
+  {
+    id: 'life_ecology',
+    index: 26,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: '生態系',
+    title: '六地域の自然と野生トイメル',
+    areaId: null,
+    stageName: 'ユメリア六地域',
+    theme: '環境との共生・野生観察・修復前後の変化',
+    summary: '各地域の夢の循環と野生トイメルたちが織りなす生きた風景の記録。'
+  },
+  {
+    id: 'life_emergent',
+    index: 27,
+    act: 4,
+    actTitle: '夢と生命の物語',
+    code: '創発記録',
+    title: '出来事から生まれる物語',
+    areaId: null,
+    stageName: '星屑工房・ユメリア各地',
+    theme: '実際の行動・共有記憶・魔法現象の連鎖',
+    summary: '生命シミュレーションの実際の記録から紡がれる、そのセーブだけの物語。'
+  }
+]);
+
+export const CHAPTER_MAP = Object.freeze(
+  Object.fromEntries([...CHAPTERS, ...LIFE_STORY_CHAPTERS].map(c => [c.id, c]))
+);
 
 export const CELESTIA_ARCHIVES = Object.freeze([
   {

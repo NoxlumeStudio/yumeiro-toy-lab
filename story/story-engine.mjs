@@ -8,12 +8,19 @@ import {
   consumeSimEventsForStory,
   recordEventHistory,
   normalizeQueueEntry,
-  sanitizeTriggerPayloadForQueue
+  sanitizeTriggerPayloadForQueue,
+  canonicalPairKey,
+  recordPetStoryProgress,
+  recordPairStoryCompleted,
+  recordCooldown,
+  recordEmergentSeen,
+  appendAlbumEntry
 } from './story-save.mjs';
 import {evaluateCondition} from './story-conditions.mjs';
 import {
   resolveStoryCast,
   buildHistoricalReplayCast,
+  buildCompactAlbumCast,
   interpolateText,
   buildEndingMemoryMontage
 } from './story-cast.mjs';
@@ -105,11 +112,20 @@ export class StoryEngine {
   }
 
   bindContext({g, simStory = null, simEnabled = true, screen = undefined}) {
+    const prevG = this.g;
     this.g = g;
     this.simStory = simStory;
     this.simEnabled = Boolean(simEnabled);
     if (typeof screen === 'string' && screen) this._currentScreen = screen;
-    if (this.g) ensureStoryState(this.g);
+    if (this.g) {
+      const st = ensureStoryState(this.g);
+      // YTL-018: Hydrate persisted pendingQueue when binding a freshly loaded save while idle
+      if (!this.isActive() && (prevG !== this.g || this.queue.length === 0) && Array.isArray(st.pendingQueue) && st.pendingQueue.length > 0) {
+        this.queue = st.pendingQueue
+          .map(normalizeQueueEntry)
+          .filter(entry => entry && this.events.has(entry.eventId) && !isStoryCompleted(this.g, entry.eventId));
+      }
+    }
   }
 
   setCurrentScreen(screen) {
@@ -359,11 +375,19 @@ export class StoryEngine {
     return startedId;
   }
 
+  _syncPendingQueueToSave({persist = false} = {}) {
+    if (!this.g || this.mode !== 'live') return;
+    const st = ensureStoryState(this.g);
+    st.pendingQueue = this.queue.map(normalizeQueueEntry).filter(Boolean);
+    if (persist) this.onPersist();
+  }
+
   flushQueue({screen = undefined} = {}) {
     if (!this.g || this._locked) return null;
     if (typeof screen === 'string' && screen) this._currentScreen = screen;
     if (this.isActive() || this.queue.length === 0) return null;
     const startedId = this._startNextValidQueuedEvent();
+    this._syncPendingQueueToSave({persist: true});
     return startedId ? true : null;
   }
 
@@ -393,15 +417,20 @@ export class StoryEngine {
       }
     }
 
-    if (this.isActive() && this.mode === 'live' && enqueuedAny) {
-      this._syncActiveSessionToSave();
+    if (enqueuedAny) {
+      if (this.isActive() && this.mode === 'live') {
+        this._syncActiveSessionToSave();
+      } else {
+        this._syncPendingQueueToSave({persist: true});
+      }
     }
 
-    // YTL-013 / YTL-016: Always drain through shared pre-start validation whenever autoStart is enabled
+    // YTL-013 / YTL-016 / YTL-018: Always drain through shared pre-start validation whenever autoStart is enabled
     // and engine is idle — even if `matches` is empty (releases previously deferred valid events and
     // discards expired queued entries without stranding mandatory events).
     if (autoStart && !this.isActive() && this.queue.length > 0) {
       const startedId = this._startNextValidQueuedEvent({livePayloads});
+      this._syncPendingQueueToSave({persist: true});
       return startedId ? true : null;
     }
     return matches[0] ?? null;
@@ -499,21 +528,56 @@ export class StoryEngine {
     return this.startEvent(eventId, {mode: 'replay'});
   }
 
+  startAlbumReplay(albumEntry) {
+    if (!this.g || !albumEntry || !albumEntry.eventId) return false;
+    if (!this.events.has(albumEntry.eventId)) return false;
+    if (this.isActive()) return false;
+    let frozenCast = null;
+    if (albumEntry.replayCast && typeof albumEntry.replayCast === 'object') {
+      try {
+        frozenCast = JSON.parse(JSON.stringify(albumEntry.replayCast));
+      } catch {}
+    }
+    return this.startEvent(albumEntry.eventId, {
+      mode: 'replay',
+      savedCast: frozenCast
+    });
+  }
+
   resumeSavedSession() {
     if (!this.g) return false;
     const st = ensureStoryState(this.g);
     const sess = st.activeSession;
-    if (!sess || !sess.eventId) return false;
 
-    if (sess.screen && !this._currentScreen) {
+    if (sess?.screen && !this._currentScreen) {
       this._currentScreen = sess.screen;
     }
 
-    const restoredQueue = Array.isArray(sess.queue)
-      ? sess.queue
-          .map(normalizeQueueEntry)
-          .filter(entry => entry && this.events.has(entry.eventId) && !isStoryCompleted(this.g, entry.eventId))
-      : [];
+    // Merge session queue + independent top-level pendingQueue (YTL-018), deduplicating by eventId
+    const seenIds = new Set();
+    const restoredQueue = [];
+    const sources = [
+      ...(Array.isArray(sess?.queue) ? sess.queue : []),
+      ...(Array.isArray(st.pendingQueue) ? st.pendingQueue : [])
+    ];
+    for (const raw of sources) {
+      const entry = normalizeQueueEntry(raw);
+      if (!entry || seenIds.has(entry.eventId)) continue;
+      const cand = this.events.get(entry.eventId);
+      if (!cand) continue;
+      if (cand.repeatable !== true && isStoryCompleted(this.g, entry.eventId)) continue;
+      seenIds.add(entry.eventId);
+      restoredQueue.push(entry);
+    }
+
+    // No active dialogue session: still restore & validate independent pendingQueue (YTL-018)
+    if (!sess || !sess.eventId) {
+      this.queue = restoredQueue;
+      if (this.queue.length === 0) return false;
+      const startedId = this._startNextValidQueuedEvent();
+      this._syncPendingQueueToSave({persist: true});
+      return Boolean(startedId);
+    }
 
     const ev = this.events.get(sess.eventId);
     if (!ev || (ev.repeatable !== true && isStoryCompleted(this.g, ev.id))) {
@@ -521,9 +585,10 @@ export class StoryEngine {
       this.queue = restoredQueue;
       if (this.queue.length > 0) {
         const startedId = this._startNextValidQueuedEvent();
+        this._syncPendingQueueToSave({persist: true});
         if (startedId) return true;
       }
-      this.onPersist();
+      this._syncPendingQueueToSave({persist: true});
       return false;
     }
 
@@ -598,6 +663,12 @@ export class StoryEngine {
     if (ref === '$wild') return this.cast?.wild?.assetId ?? null;
     if (ref === '$friendA') return this.cast?.friendPair?.petA?.assetId ?? null;
     if (ref === '$friendB') return this.cast?.friendPair?.petB?.assetId ?? null;
+    if (ref === '$focus') {
+      if (this.cast?.focus?.isCommonFallback) return null;
+      return this.cast?.focus?.assetId ?? null;
+    }
+    if (ref === '$pairA') return this.cast?.pair?.petA?.assetId ?? this.cast?.friendPair?.petA?.assetId ?? null;
+    if (ref === '$pairB') return this.cast?.pair?.petB?.assetId ?? this.cast?.friendPair?.petB?.assetId ?? null;
     return ref;
   }
 
@@ -949,6 +1020,11 @@ export class StoryEngine {
           }
         } catch {}
       }
+
+      // Ver.3.2 Life-Story Progress, Cooldowns, Emergent Tracking & Frozen Memory Album Entry
+      if (finishedEv.chapterId?.startsWith('life_') || finishedEv.albumCategory) {
+        this._recordLifeStoryCompletion(finishedEv, finishedCast);
+      }
       // Enqueue explicit chain next event if condition holds
       if (finishedEv.chainNext && this.events.has(finishedEv.chainNext) && !isStoryCompleted(this.g, finishedEv.chainNext)) {
         const nextEv = this.events.get(finishedEv.chainNext);
@@ -971,11 +1047,12 @@ export class StoryEngine {
     this.autoMode = false;
     this.fastForward = false;
 
-    // In live mode, pull next queued event ONLY through shared pre-start validation (YTL-013 / YTL-016)
+    // In live mode, pull next queued event ONLY through shared pre-start validation (YTL-013 / YTL-016 / YTL-018)
     this.status = 'idle';
     if (finishedMode === 'live' && this.queue.length > 0 && this.g) {
       const nextEventId = this._startNextValidQueuedEvent();
       if (nextEventId) {
+        this._syncPendingQueueToSave({persist: false});
         this.onComplete({event: finishedEv, mode: finishedMode, chainedTo: nextEventId});
         return;
       }
@@ -984,7 +1061,9 @@ export class StoryEngine {
     this.mode = 'live';
     this.montageData = null;
     if (finishedMode === 'live' && this.g) {
-      ensureStoryState(this.g).activeSession = null;
+      const st = ensureStoryState(this.g);
+      st.activeSession = null;
+      st.pendingQueue = this.queue.map(normalizeQueueEntry).filter(Boolean);
       this.onPersist();
     }
     this.onStateChange(this.getViewState());
@@ -994,12 +1073,14 @@ export class StoryEngine {
   _syncActiveSessionToSave() {
     if (!this.g || this.mode !== 'live') return;
     const st = ensureStoryState(this.g);
+    const normQueue = this.queue.map(normalizeQueueEntry).filter(Boolean);
+    st.pendingQueue = normQueue;
     if (this.isActive() && this.activeEvent) {
       st.activeSession = {
         eventId: this.activeEvent.id,
         stepId: this.currentStep?.id ?? null,
         stepIndex: this.stepIndex,
-        queue: this.queue.map(normalizeQueueEntry).filter(Boolean),
+        queue: normQueue,
         castSnapshot: this.cast,
         contextAreaId: this._contextAreaId,
         screen: this._currentScreen
@@ -1008,6 +1089,101 @@ export class StoryEngine {
       st.activeSession = null;
     }
     this.onPersist();
+  }
+
+  _recordLifeStoryCompletion(ev, cast) {
+    if (!this.g || !ev || !cast) return;
+    const focusUid = Number.isInteger(cast.focus?.uid) ? cast.focus.uid : null;
+    const pairA = cast.pair?.petA ?? cast.friendPair?.petA ?? null;
+    const pairB = cast.pair?.petB ?? cast.friendPair?.petB ?? null;
+    const uidA = Number.isInteger(pairA?.uid) ? pairA.uid : null;
+    const uidB = Number.isInteger(pairB?.uid) ? pairB.uid : null;
+
+    if (ev.scope === 'pet' && focusUid !== null) {
+      recordPetStoryProgress(this.g, focusUid, ev.id, {
+        trackKey: ev.trackKey ?? null,
+        nextStage: Number.isInteger(ev.trackStage) ? ev.trackStage + 1 : null
+      });
+    }
+    if (ev.scope === 'pair' && uidA !== null && uidB !== null) {
+      recordPairStoryCompleted(this.g, uidA, uidB, ev.id);
+    }
+    if (ev.scope === 'daily' || ev.cooldownCategory) {
+      recordCooldown(this.g, {
+        eventId: ev.id,
+        petUid: focusUid,
+        category: ev.cooldownCategory ?? ev.albumCategory ?? 'daily'
+      });
+    }
+    if (ev.scope === 'emergent') {
+      const emKey = cast.emergent?.dedupeKey || cast.emergent?.sourceEventId || `${ev.id}:${cast.day ?? 0}`;
+      recordEmergentSeen(this.g, emKey, ev.id);
+    }
+
+    // Build frozen historical participants snapshot (immune to subsequent renames/evolutions/party swaps)
+    const participants = [];
+    const pushPart = (actor) => {
+      if (!actor || actor.isCommonFallback) return;
+      if (actor.uid !== null && participants.some(p => p.uid === actor.uid)) return;
+      participants.push({
+        uid: Number.isInteger(actor.uid) ? actor.uid : null,
+        id: actor.id ?? null,
+        name: actor.name ?? '',
+        speciesName: actor.speciesName ?? '',
+        assetId: actor.assetId ?? null,
+        skill: actor.skill ?? null
+      });
+    };
+
+    if (ev.scope === 'pair' && pairA && pairB) {
+      pushPart(pairA);
+      pushPart(pairB);
+    } else if (ev.scope === 'emergent' && Array.isArray(cast.emergent?.participants) && cast.emergent.participants.length) {
+      for (const pt of cast.emergent.participants.slice(0, 3)) pushPart(pt);
+    } else if (ev.scope === 'ecology') {
+      if (cast.focus && !cast.focus.isCommonFallback) pushPart(cast.focus);
+      if (cast.helper && !cast.helper.isCommonFallback) pushPart(cast.helper);
+      if (cast.companion && !cast.companion.isCommonFallback) pushPart(cast.companion);
+    } else if (cast.focus && !cast.focus.isCommonFallback) {
+      pushPart(cast.focus);
+    } else if (cast.leader && !cast.leader.isCommonFallback) {
+      pushPart(cast.leader);
+    }
+
+    const chapterToAlbumCat = {
+      life_species: 'species',
+      life_individual: 'individual',
+      life_friendship: 'friendship',
+      life_daily: 'daily',
+      life_ecology: 'ecology',
+      life_emergent: 'emergent'
+    };
+    const category = ev.albumCategory || chapterToAlbumCat[ev.chapterId] || 'milestone';
+
+    let dedupeKey = ev.id;
+    if (ev.scope === 'pet' && focusUid !== null) {
+      dedupeKey = `${ev.id}:pet:${focusUid}`;
+    } else if (ev.scope === 'pair' && uidA !== null && uidB !== null) {
+      dedupeKey = `${ev.id}:pair:${canonicalPairKey(uidA, uidB)}`;
+    } else if (ev.scope === 'emergent') {
+      dedupeKey = `${ev.id}:em:${cast.emergent?.dedupeKey || cast.emergent?.sourceEventId || cast.day || 0}`;
+    } else if (ev.scope === 'daily') {
+      dedupeKey = `${ev.id}:d:${cast.day ?? 0}:p:${focusUid ?? 'lab'}`;
+    }
+
+    appendAlbumEntry(this.g, {
+      dedupeKey,
+      category,
+      title: interpolateText(ev.albumTitle || ev.title, cast),
+      summary: interpolateText(ev.albumSummary || ev.summary || '', cast),
+      day: Number.isInteger(cast.day) ? cast.day : null,
+      areaId: Number.isInteger(ev.areaId) ? ev.areaId : (Number.isInteger(cast.area?.id) ? cast.area.id : null),
+      eventId: ev.id,
+      replayCast: buildCompactAlbumCast(cast),
+      sourceSimEventId: cast.emergent?.sourceEventId ?? null,
+      participants: participants.slice(0, 3),
+      bgAsset: ev.defaultBg || (Number.isInteger(ev.areaId) ? `area-${ev.areaId}` : 'scene-lab')
+    });
   }
 
   /* ------------------------------------------------------------------------

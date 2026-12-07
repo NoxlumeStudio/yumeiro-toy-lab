@@ -98,7 +98,20 @@ export function createFreshStoryState() {
     endingSnapshot: null,
     areaHistory: {},
     eventHistory: {},
+    pendingQueue: [],
     activeSession: null,
+    petStories: {},
+    pairStories: {},
+    dailyCooldowns: {
+      lastGlobalDay: -1,
+      lastGlobalTick: -1,
+      byEvent: {},
+      byPet: {},
+      byCategory: {}
+    },
+    emergentSeen: {},
+    album: [],
+    albumSeq: 0,
     migratedFrom: null
   };
 }
@@ -265,7 +278,7 @@ export function normalizeQueueEntry(entry) {
   return null;
 }
 
-function sanitizeQueueList(list) {
+export function sanitizeQueueList(list) {
   if (!Array.isArray(list)) return [];
   const seen = new Set();
   const out = [];
@@ -305,10 +318,113 @@ function detectLegacySource(g) {
   return 'v2.1';
 }
 
+function sanitizePetStories(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [uidKey, rec] of Object.entries(raw)) {
+    if (!/^\d+$/.test(uidKey) || !rec || typeof rec !== 'object') continue;
+    const stages = {};
+    if (rec.stages && typeof rec.stages === 'object') {
+      for (const [k, v] of Object.entries(rec.stages)) {
+        if (typeof k === 'string' && Number.isInteger(v) && v >= 0) stages[k] = v;
+      }
+    }
+    out[uidKey] = {
+      completed: uniqueStrings(rec.completed),
+      stages,
+      lastDay: Number.isInteger(rec.lastDay) ? rec.lastDay : 0
+    };
+  }
+  return out;
+}
+
+function sanitizePairStories(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [pairKey, rec] of Object.entries(raw)) {
+    if (!/^\d+:\d+$/.test(pairKey) || !rec || typeof rec !== 'object') continue;
+    out[pairKey] = {
+      completed: uniqueStrings(rec.completed),
+      lastDay: Number.isInteger(rec.lastDay) ? rec.lastDay : 0
+    };
+  }
+  return out;
+}
+
+function sanitizeDailyCooldowns(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const cleanNumMap = (m, cap = 80) => {
+    if (!m || typeof m !== 'object') return {};
+    const entries = Object.entries(m)
+      .filter(([k, v]) => typeof k === 'string' && Number.isFinite(v))
+      .slice(-cap);
+    return Object.fromEntries(entries);
+  };
+  return {
+    lastGlobalDay: Number.isFinite(src.lastGlobalDay) ? src.lastGlobalDay : -1,
+    lastGlobalTick: Number.isFinite(src.lastGlobalTick) ? src.lastGlobalTick : -1,
+    byEvent: cleanNumMap(src.byEvent, 80),
+    byPet: cleanNumMap(src.byPet, 64),
+    byCategory: cleanNumMap(src.byCategory, 24)
+  };
+}
+
+function sanitizeEmergentSeen(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries = Object.entries(raw)
+    .filter(([k, v]) => typeof k === 'string' && k && v && typeof v === 'object')
+    .slice(-160)
+    .map(([k, v]) => [k, {
+      templateId: typeof v.templateId === 'string' ? v.templateId : null,
+      day: Number.isInteger(v.day) ? v.day : null
+    }]);
+  return Object.fromEntries(entries);
+}
+
+const MAX_ALBUM_ENTRIES = 240;
+
+function sanitizeAlbumEntry(raw) {
+  if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
+  const participants = Array.isArray(raw.participants)
+    ? raw.participants.map(sanitizePetSnapshot).filter(Boolean).slice(0, 3)
+    : [];
+  return {
+    id: raw.id,
+    dedupeKey: typeof raw.dedupeKey === 'string' && raw.dedupeKey ? raw.dedupeKey : raw.id,
+    category: typeof raw.category === 'string' && raw.category ? raw.category : 'milestone',
+    title: typeof raw.title === 'string' ? raw.title : '',
+    summary: typeof raw.summary === 'string' ? raw.summary : '',
+    day: Number.isInteger(raw.day) ? raw.day : null,
+    areaId: Number.isInteger(raw.areaId) ? raw.areaId : null,
+    eventId: typeof raw.eventId === 'string' && raw.eventId ? raw.eventId : null,
+    replayCast: raw.replayCast && typeof raw.replayCast === 'object' ? raw.replayCast : null,
+    sourceSimEventId: typeof raw.sourceSimEventId === 'string' && raw.sourceSimEventId ? raw.sourceSimEventId : null,
+    participants,
+    bgAsset: typeof raw.bgAsset === 'string' && raw.bgAsset ? raw.bgAsset : null,
+    order: Number.isInteger(raw.order) ? raw.order : 0
+  };
+}
+
+function sanitizeAlbumList(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of list) {
+    const entry = sanitizeAlbumEntry(raw);
+    if (!entry || seen.has(entry.dedupeKey)) continue;
+    seen.add(entry.dedupeKey);
+    out.push(entry);
+  }
+  return out.length > MAX_ALBUM_ENTRIES ? out.slice(-MAX_ALBUM_ENTRIES) : out;
+}
+
 export function ensureStoryState(g) {
   if (!g || typeof g !== 'object') return createFreshStoryState();
   const legacyFrom = detectLegacySource(g);
   const raw = g.story && typeof g.story === 'object' ? g.story : null;
+
+  const album = sanitizeAlbumList(raw?.album);
+  const maxOrder = album.reduce((m, e) => Math.max(m, e.order || 0), 0);
 
   const state = {
     version: STORY_SAVE_VERSION,
@@ -321,7 +437,14 @@ export function ensureStoryState(g) {
     endingSnapshot: raw?.endingSnapshot && typeof raw.endingSnapshot === 'object' ? raw.endingSnapshot : null,
     areaHistory: sanitizeAreaHistory(raw?.areaHistory),
     eventHistory: sanitizeEventHistory(raw?.eventHistory),
+    pendingQueue: sanitizeQueueList(raw?.pendingQueue),
     activeSession: sanitizeActiveSession(raw?.activeSession),
+    petStories: sanitizePetStories(raw?.petStories),
+    pairStories: sanitizePairStories(raw?.pairStories),
+    dailyCooldowns: sanitizeDailyCooldowns(raw?.dailyCooldowns),
+    emergentSeen: sanitizeEmergentSeen(raw?.emergentSeen),
+    album,
+    albumSeq: Number.isInteger(raw?.albumSeq) ? Math.max(raw.albumSeq, maxOrder) : maxOrder,
     migratedFrom: typeof raw?.migratedFrom === 'string' ? raw.migratedFrom : legacyFrom
   };
 
@@ -443,3 +566,150 @@ export function recordEventHistory(g, eventId, castSnapshot) {
   st.eventHistory[eventId] = rec;
   return rec;
 }
+
+/* ==========================================================================
+   VER.3.2 LIFE-STORY & MEMORY ALBUM STATE HELPERS
+   - Strictly isolated under `g.story` (never mutates formal game or sim state).
+   - Bounded capacities prevent unbounded save growth across long campaigns.
+   ========================================================================== */
+
+export function canonicalPairKey(uidA, uidB) {
+  if (!Number.isInteger(uidA) || !Number.isInteger(uidB) || uidA === uidB) return null;
+  return uidA < uidB ? `${uidA}:${uidB}` : `${uidB}:${uidA}`;
+}
+
+export function isPetStoryCompleted(g, uid, eventId) {
+  if (!Number.isInteger(uid) || typeof eventId !== 'string' || !eventId) return false;
+  const completed = g?.story?.petStories?.[String(uid)]?.completed;
+  return Array.isArray(completed) && completed.includes(eventId);
+}
+
+export function getPetStoryStage(g, uid, trackKey) {
+  if (!Number.isInteger(uid) || typeof trackKey !== 'string' || !trackKey) return 0;
+  const val = g?.story?.petStories?.[String(uid)]?.stages?.[trackKey];
+  return Number.isInteger(val) && val >= 0 ? val : 0;
+}
+
+export function recordPetStoryProgress(g, uid, eventId, {trackKey = null, nextStage = null} = {}) {
+  if (!g || !Number.isInteger(uid) || typeof eventId !== 'string' || !eventId) return null;
+  const st = ensureStoryState(g);
+  const key = String(uid);
+  if (!st.petStories[key]) {
+    st.petStories[key] = {completed: [], stages: {}, lastDay: 0};
+  }
+  const rec = st.petStories[key];
+  if (!rec.completed.includes(eventId)) rec.completed.push(eventId);
+  if (typeof trackKey === 'string' && trackKey && Number.isInteger(nextStage) && nextStage > (rec.stages[trackKey] ?? 0)) {
+    rec.stages[trackKey] = nextStage;
+  }
+  rec.lastDay = game.day(g);
+  return rec;
+}
+
+export function isPairStoryCompleted(g, uidA, uidB, eventId) {
+  const pairKey = canonicalPairKey(uidA, uidB);
+  if (!pairKey || typeof eventId !== 'string' || !eventId) return false;
+  const rec = g?.story?.pairStories?.[pairKey];
+  const list = Array.isArray(rec) ? rec : rec?.completed;
+  return Array.isArray(list) && list.includes(eventId);
+}
+
+export function recordPairStoryCompleted(g, uidA, uidB, eventId) {
+  const pairKey = canonicalPairKey(uidA, uidB);
+  if (!g || !pairKey || typeof eventId !== 'string' || !eventId) return null;
+  const st = ensureStoryState(g);
+  if (!st.pairStories[pairKey]) {
+    st.pairStories[pairKey] = {completed: [], lastDay: 0};
+  }
+  const rec = st.pairStories[pairKey];
+  if (!rec.completed.includes(eventId)) rec.completed.push(eventId);
+  rec.lastDay = game.day(g);
+  return rec;
+}
+
+export function canTriggerWithCooldown(g, {eventId = null, petUid = null, category = null, minEventGap = 6, minPetGap = 2, minCategoryGap = 2, minGlobalGap = 1} = {}) {
+  if (!g) return false;
+  const st = ensureStoryState(g);
+  const cd = st.dailyCooldowns;
+  const nowTick = Number.isInteger(g.step) ? g.step : 0;
+
+  if (minGlobalGap > 0 && cd.lastGlobalTick >= 0 && (nowTick - cd.lastGlobalTick) < minGlobalGap) {
+    return false;
+  }
+  if (eventId && typeof cd.byEvent[eventId] === 'number' && (nowTick - cd.byEvent[eventId]) < minEventGap) {
+    return false;
+  }
+  if (Number.isInteger(petUid)) {
+    const pKey = String(petUid);
+    if (typeof cd.byPet[pKey] === 'number' && (nowTick - cd.byPet[pKey]) < minPetGap) {
+      return false;
+    }
+  }
+  if (category && typeof cd.byCategory[category] === 'number' && (nowTick - cd.byCategory[category]) < minCategoryGap) {
+    return false;
+  }
+  return true;
+}
+
+export function recordCooldown(g, {eventId = null, petUid = null, category = null} = {}) {
+  if (!g) return;
+  const st = ensureStoryState(g);
+  const cd = st.dailyCooldowns;
+  const nowTick = Number.isInteger(g.step) ? g.step : 0;
+  cd.lastGlobalDay = game.day(g);
+  cd.lastGlobalTick = nowTick;
+  if (eventId) cd.byEvent[eventId] = nowTick;
+  if (Number.isInteger(petUid)) cd.byPet[String(petUid)] = nowTick;
+  if (category) cd.byCategory[category] = nowTick;
+  // Re-trim maps to bounded sizes
+  st.dailyCooldowns = sanitizeDailyCooldowns(cd);
+}
+
+export function isEmergentSeen(g, key) {
+  if (!g || typeof key !== 'string' || !key) return false;
+  return Boolean(g.story?.emergentSeen?.[key]);
+}
+
+export function recordEmergentSeen(g, key, templateId = null) {
+  if (!g || typeof key !== 'string' || !key) return;
+  const st = ensureStoryState(g);
+  st.emergentSeen[key] = {
+    templateId: typeof templateId === 'string' ? templateId : null,
+    day: game.day(g)
+  };
+  st.emergentSeen = sanitizeEmergentSeen(st.emergentSeen);
+}
+
+export function appendAlbumEntry(g, rawEntry) {
+  if (!g || !rawEntry || typeof rawEntry !== 'object') return null;
+  const st = ensureStoryState(g);
+  const dedupeKey = typeof rawEntry.dedupeKey === 'string' && rawEntry.dedupeKey
+    ? rawEntry.dedupeKey
+    : (rawEntry.id || `${rawEntry.eventId || 'mem'}_${st.albumSeq + 1}`);
+  const existing = st.album.find(e => e.dedupeKey === dedupeKey);
+  if (existing) return existing;
+
+  st.albumSeq = (Number.isInteger(st.albumSeq) ? st.albumSeq : 0) + 1;
+  const safeEntry = sanitizeAlbumEntry({
+    ...rawEntry,
+    id: rawEntry.id || `alb_${st.albumSeq}`,
+    dedupeKey,
+    day: Number.isInteger(rawEntry.day) ? rawEntry.day : game.day(g),
+    order: st.albumSeq,
+    replayCast: rawEntry.replayCast ? cloneJsonSafe(rawEntry.replayCast) : null
+  });
+  if (!safeEntry) return null;
+
+  st.album.push(safeEntry);
+  if (st.album.length > MAX_ALBUM_ENTRIES) {
+    // Preserve milestones first when trimming oldest routine entries
+    const trimIdx = st.album.findIndex(e => e.category === 'daily');
+    if (trimIdx >= 0) {
+      st.album.splice(trimIdx, 1);
+    } else {
+      st.album.shift();
+    }
+  }
+  return safeEntry;
+}
+

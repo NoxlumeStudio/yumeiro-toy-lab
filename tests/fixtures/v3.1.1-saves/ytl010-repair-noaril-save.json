@@ -594,6 +594,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -724,6 +740,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -854,6 +886,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -984,6 +1032,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -1114,6 +1178,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -1244,6 +1324,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -1374,6 +1470,22 @@
             "evolved": false,
             "level": 7
           },
+          "focus": {
+            "uid": 1,
+            "id": "por",
+            "name": "ポルル",
+            "speciesName": "ポルル",
+            "originalSpeciesId": "por",
+            "originalSpeciesName": "ポルル",
+            "attr": "星",
+            "skill": "発光",
+            "assetId": "species-por",
+            "inParty": true,
+            "evolved": false,
+            "level": 7
+          },
+          "pair": null,
+          "emergent": null,
           "party": [
             {
               "uid": 1,
@@ -1440,7 +1552,20 @@
         }
       }
     },
+    "pendingQueue": [],
     "activeSession": null,
+    "petStories": {},
+    "pairStories": {},
+    "dailyCooldowns": {
+      "lastGlobalDay": -1,
+      "lastGlobalTick": -1,
+      "byEvent": {},
+      "byPet": {},
+      "byCategory": {}
+    },
+    "emergentSeen": {},
+    "album": [],
+    "albumSeq": 0,
     "migratedFrom": "v3.0.2"
   }
 }
