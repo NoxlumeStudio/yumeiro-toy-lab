@@ -69,6 +69,21 @@ export const assets = Object.fromEntries([
   placeholder('ui-icon-evolve','施設アイコン：進化','✺',{optional:true,uiComponent:true}),
   placeholder('ui-icon-fusion','施設アイコン：夢融合','◈',{optional:true,uiComponent:true}),
   placeholder('ui-icon-book','施設アイコン：研究図鑑','▤',{optional:true,uiComponent:true}),
+  placeholder('ui-icon-story','施設アイコン：物語・日誌','▤',{optional:true,uiComponent:true}),
+  // Ver.3.1–3.2 Story & Living-World official assets
+  placeholder('celestia-portrait','セレスティア・メルレット（研究時代の肖像）','✧',{optional:true}),
+  placeholder('celestia-echo','セレスティアの夢の残響（月光に浮かぶ過去の光影）','☾',{optional:true}),
+  placeholder('item-celestia-letter','セレスティアからの封蝋付きの手紙とハートの魔法鍵','✉',{optional:true}),
+  placeholder('item-celestia-journal','セレスティアのアンティーク革装研究日誌','▤',{optional:true}),
+  placeholder('item-memory-album','星屑工房の思い出アルバム','▤',{optional:true}),
+  placeholder('event-great-seal','大封夢の回想（星屑の循環を静かに閉じる銀の鍵光）','☾',{optional:true,fallbackId:'area-4'}),
+  placeholder('event-dream-spring','夢の大ぜんまいが六地域の光を結び直す瞬間','✦',{optional:true,fallbackId:'area-5'}),
+  placeholder('event-workshop-gathering','午後の星屑工房に集まるぬくもり','✧',{optional:true,fallbackId:'scene-lab'}),
+  placeholder('scene-lab-night','夜の星屑工房（星窓とランタン）','☾',{optional:true,fallbackId:'scene-lab'}),
+  placeholder('titi-surprised','ティティ・メルレット（驚き・発見）','✧',{optional:true,fallbackId:'titi'}),
+  placeholder('titi-thoughtful','ティティ・メルレット（思案・葛藤）','✧',{optional:true,fallbackId:'titi'}),
+  placeholder('titi-determined','ティティ・メルレット（決意・希望）','✧',{optional:true,fallbackId:'titi-smile'}),
+  placeholder('titi-gentle','ティティ・メルレット（穏やか・優しい）','✧',{optional:true,fallbackId:'titi-smile'}),
 ].map(a=>[a.id,a]));
 
 const available=new Set(installed);

@@ -13,6 +13,8 @@ import {getCurrentStoryObjective} from './story/story-chapters.mjs';
 import {renderStoryOverlay,renderStoryJournalScreen,renderLabLifeNotice,renderMapEcologyNotice} from './story/story-ui.mjs';
 import {getAvailableLifeStories,getAmbientWorkshopNote,startLifeStoryCandidate} from './story/life-story-director.mjs';
 import {buildMemoryAlbumView} from './story/memory-album.mjs';
+import {initDisplayController,getFullscreenButtonMarkup,syncFullscreenButtons,toggleFullscreen,isFullscreenSupported,isStandaloneWebApp,isIosDevice,isSmartphonePwa,shouldShowFullscreenButton} from './display.mjs';
+import {initPwaController,getInstallGuideContent} from './pwa.mjs';
 
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), status=document.querySelector('#toast'), imports=document.querySelector('#import');
 const viewport=document.querySelector('#game-viewport'), rotate=document.querySelector('#rotate');
@@ -24,20 +26,15 @@ if(!storyLayer&&viewport){
  storyLayer.hidden=true;
  viewport.appendChild(storyLayer);
 }
-const handheld=window.matchMedia('(pointer: coarse), (max-width: 600px)');
-function fitStage(){
- const {clientWidth:width,clientHeight:height}=viewport;
- const portrait=handheld.matches&&height>width;
- const scale=Math.min(width/960,height/540);
- document.documentElement.style.setProperty('--game-scale',String(scale));
- app.hidden=portrait;
- if(storyLayer)storyLayer.hidden=portrait||!storyEngine?.isActive();
- rotate.hidden=!portrait;
- if(portrait&&dialog.open)dialog.close();
-}
-new ResizeObserver(fitStage).observe(viewport);
-handheld.addEventListener('change',fitStage);
-fitStage();
+const displayCtrl=initDisplayController({
+ viewport,
+ app,
+ rotate,
+ getStoryLayer:()=>storyLayer,
+ isStoryActive:()=>Boolean(storyEngine?.isActive()),
+ onPortrait:()=>{if(dialog.open)dialog.close();}
+});
+if(typeof window!=='undefined')window.__yumeiroDisplay=displayCtrl;
 const prefKey=game.SAVE+'-settings';
 const storageGet=key=>{try{return localStorage.getItem(key);}catch{return null;}};
 const safeSettings=value=>{
@@ -107,7 +104,7 @@ function renderStoryLayer(vs){
   sim.clock.setPaused(true);
  }
  sim.setObservedLabPet?.(null);
- const portrait=handheld.matches&&viewport.clientHeight>viewport.clientWidth;
+ const portrait=displayCtrl.isPortrait();
  storyLayer.hidden=portrait;
  const text=vs.text||'';
  const instant=settings.reduce||vs.fastForward||vs.stepType==='memoryMontage'||vs.stepType==='choice'||text.length===0;
@@ -170,11 +167,92 @@ storyEngine=createMainStoryEngine({
 });
 if(g)storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
 if(typeof window!=='undefined')window.__yumeiroStory=storyEngine;
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
-});
-
 let screen='title', choiceId=null, slots={}, petId=null, selection='', bookTab='species', bookSelected='', ownFilter='', petSort='recent', fusionId='fusea', donors=['',''], fusionToy='', exploredSelection=null, contestPet='', settingsParent=false;
+let simPausedByBg=false;
+let pwaState={supported:false,online:true,installed:isStandaloneWebApp(),installMode:isStandaloneWebApp()?'installed':'unsupported',updateAvailable:false,updateDismissed:false,checkingUpdate:false,applyingUpdate:false,version:'',remoteVersion:'',artCached:0,artTotal:0,offlineReady:false};
+const PWA_INSTALL_ICO='<svg class="pwa-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 19h14"/></svg>';
+let pwaStatusLayer=document.querySelector('#pwa-status-layer');
+if(!pwaStatusLayer&&viewport){
+ pwaStatusLayer=document.createElement('div');
+ pwaStatusLayer.id='pwa-status-layer';
+ pwaStatusLayer.className='pwa-status-layer';
+ viewport.appendChild(pwaStatusLayer);
+}
+function getTitleInstallButtonMarkup(){
+ if(pwaState.installed||pwaState.installMode==='installed')return '';
+ return '<button type="button" class="btn pwa-install-btn" data-pwa-act="install">'+PWA_INSTALL_ICO+'<span>アプリとしてインストール</span></button>';
+}
+function renderPwaOverlay(){
+ if(!pwaStatusLayer)return;
+ const parts=[];
+ if(!pwaState.online){
+  parts.push('<div class="pwa-offline-pill" role="status" aria-live="polite"><span class="pwa-offline-dot" aria-hidden="true"></span><span>オフラインモード</span></div>');
+ }
+ if(pwaState.updateAvailable&&!pwaState.updateDismissed){
+  const safeNow=screen==='title'&&!storyEngine?.isActive();
+  parts.push(
+   '<div class="pwa-update-bar" role="status" aria-live="polite">'+
+    '<span class="pwa-update-text">'+(pwaState.applyingUpdate?'新しいバージョンを反映しています…':(safeNow?'新しいバージョンが利用可能です':'新しいバージョンがあります（タイトル画面で更新できます）'))+'</span>'+
+    '<div class="pwa-update-actions">'+
+     (safeNow
+      ?'<button type="button" class="btn pwa-update-btn" data-pwa-act="applyUpdate"'+(pwaState.applyingUpdate?' disabled':'')+'>今すぐ更新</button>'
+      :'<button type="button" class="btn pwa-update-btn" data-pwa-act="titleAndUpdate"'+(pwaState.applyingUpdate?' disabled':'')+'>タイトルで更新</button>')+
+     '<button type="button" class="btn pwa-update-close" data-pwa-act="dismissUpdate" aria-label="閉じる" title="あとで">×</button>'+
+    '</div>'+
+   '</div>'
+  );
+ }
+ pwaStatusLayer.innerHTML=parts.join('');
+ const titleControls=app?.querySelector('.title-top-controls');
+ if(titleControls){
+  const existingBtn=titleControls.querySelector('.pwa-install-btn');
+  const shouldShow=!(pwaState.installed||pwaState.installMode==='installed');
+  if(!shouldShow&&existingBtn){
+   existingBtn.remove();
+  }else if(shouldShow&&!existingBtn){
+   titleControls.insertAdjacentHTML('beforeend',getTitleInstallButtonMarkup());
+  }
+ }
+}
+const pwaCtrl=initPwaController({
+ onStateChange:(next)=>{
+  pwaState=next;
+  renderPwaOverlay();
+ },
+ onNotice:(msg)=>{if(msg)toast(msg);},
+ onBeforeReload:()=>{
+  if(g){try{sim.flushSave();}catch{} save();}
+  persistSettings();
+ },
+ isSafeToAutoApply:()=>screen==='title'&&!dialog.open&&!storyEngine?.isActive()
+});
+if(typeof window!=='undefined')window.__yumeiroPwa=pwaCtrl;
+function handlePageBackground(){
+ if(storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
+ if(g){try{sim.flushSave();}catch{} save();}
+ persistSettings();
+ if(sim.clock&&!sim.clock.paused&&!storyPausedSimByOverlay&&!settings.debugPanel){
+  simPausedByBg=true;
+  sim.clock.setPaused(true);
+ }
+}
+function handlePageForeground(){
+ if(simPausedByBg){
+  simPausedByBg=false;
+  if(sim.clock&&!storyPausedSimByOverlay&&!settings.debugPanel){
+   sim.clock.setPaused(false);
+  }
+ }
+ displayCtrl.scheduleFit();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)handlePageBackground();
+ else handlePageForeground();
+});
+if(typeof window!=='undefined'){
+ window.addEventListener('pagehide',handlePageBackground,{passive:true});
+ window.addEventListener('pageshow',handlePageForeground,{passive:true});
+}
 let audioScreen='', timer, chosenToy='', selectedFood='', awakenAnim=null, awakenAnimTimer=null, labInteraction=null;
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function button(label,action,arg='',cls='',disabled=false,tip=''){
@@ -200,9 +278,9 @@ function art(id,cls='',label=false,{lazy=false,hidden=false,decorative=false,fal
   (label&&!fallbackHtml?'<span class="asset-label" aria-hidden="true">仮素材</span>':'')+'</span>';
 }
 const optionalArt=(id,cls='')=>isFinal(id)&&!failedArt.has(id)?art(id,'optional-art '+cls,false,{decorative:true}):'';
-const facilityIcon=(id,cls='ico')=>{
+const facilityIcon=(id,cls='ico',fallbackSvgId=id)=>{
  const artId='ui-icon-'+id;
- return isFinal(artId)&&!failedArt.has(artId)?art(artId,'sprite facility-icon-art',false,{decorative:true}):svgIcon(id,cls);
+ return isFinal(artId)&&!failedArt.has(artId)?art(artId,'sprite facility-icon-art',false,{decorative:true}):svgIcon(fallbackSvgId,cls);
 };
 function applyUiComponentSkins(){
  const root=document.documentElement;
@@ -309,6 +387,11 @@ function title(){
    '<div class="cast-figure cast-mel" data-ground-y="1">'+art('species-mel','sprite',false,{decorative:true})+'</div>'+
   '</div>'+
   '<div class="stage-layer layer-hud title-hud">'+
+   '<div class="title-top-controls">'+
+    getFullscreenButtonMarkup('title')+
+    '<div class="fs-recommend-note" aria-live="polite">✦ 全画面モードでのプレイを推奨</div>'+
+    getTitleInstallButtonMarkup()+
+   '</div>'+
    '<div class="title-frame">'+filigreeCorners()+
     '<div class="title-crest" aria-hidden="true">'+svgIcon('key','ico ico-crest')+'</div>'+
     '<div class="title-eyebrow">YUMEIRO TOY LAB</div>'+
@@ -340,7 +423,7 @@ function opening(){
   '<div class="stage-layer layer-hud vn-hud">'+
    '<header class="vn-topbar">'+
     '<div class="ritual-title-banner"><span class="ritual-kicker">Prologue</span><h2>ひみつの研究所</h2></div>'+
-    '<button type="button" class="btn brass-btn vn-title-btn" data-act="title" data-arg="">'+svgIcon('title','ico')+'<span>タイトルへ</span></button>'+
+    '<div class="row topbar-right-actions">'+getFullscreenButtonMarkup('bar')+'<button type="button" class="btn brass-btn vn-title-btn" data-act="title" data-arg="">'+svgIcon('title','ico')+'<span>タイトルへ</span></button></div>'+
    '</header>'+
    '<section class="vn-dialogue ornate-panel">'+filigreeCorners()+
     '<div class="vn-portrait">'+art(g.line===2?'titi-smile':'titi-icon','ws-portrait-art',false,{decorative:true,fallbackHtml:'<span class="ws-portrait-crest">'+svgIcon('key','ico')+'</span>'})+'</div>'+
@@ -373,7 +456,7 @@ function starterScreen(){
   '<div class="stage-layer layer-hud starter-hud">'+
    '<header class="starter-topbar">'+
     '<div class="ritual-title-banner"><span class="ritual-kicker">First Partner</span><h2>最初の眠った玩具を選ぶ</h2></div>'+
-    '<button type="button" class="btn brass-btn" data-act="title" data-arg="">'+svgIcon('title','ico')+'<span>タイトル</span></button>'+
+    '<div class="row topbar-right-actions">'+getFullscreenButtonMarkup('bar')+'<button type="button" class="btn brass-btn" data-act="title" data-arg="">'+svgIcon('title','ico')+'<span>タイトル</span></button></div>'+
    '</header>'+
    '<p class="starter-subtitle">研究台に置く玩具を一つ選んでください。選ばなかった2つも森の修復後に仲間にできます。</p>'+
    '<div class="starter-alcoves">'+
@@ -404,13 +487,13 @@ function starterScreen(){
    ========================================================================== */
 function shell(content,sceneId=''){
  const unclaimed=missions.filter(m=>!g.claimed.includes(m.id)&&game.missionProgress(g,m)>=m.n).length;
- const side=nav.map(([id,_ch,label,lock])=>'<button class="tab '+(id===screen?'active':'')+'" data-act="nav" data-arg="'+id+'" '+(id===screen?'aria-current="page"':'')+'>' +'<span class="nav-ico" aria-hidden="true">'+svgIcon(id,'ico')+'</span><span>'+label+'</span>'+(id==='quest'&&unclaimed?'<small class="nav-badge" aria-label="受け取れる報酬">'+unclaimed+'</small>':'')+(lock>game.rank(g)?'<small class="nav-lock">R'+lock+'</small>':'')+'</button>');
+ const side=nav.map(([id,_ch,label,lock])=>'<button class="tab '+(id===screen?'active':'')+'" data-act="nav" data-arg="'+id+'" '+(id===screen?'aria-current="page"':'')+'>' +'<span class="nav-ico" aria-hidden="true">'+(id==='story'?facilityIcon('story','ico','book'):svgIcon(id,'ico'))+'</span><span>'+label+'</span>'+(id==='quest'&&unclaimed?'<small class="nav-badge" aria-label="受け取れる報酬">'+unclaimed+'</small>':'')+(lock>game.rank(g)?'<small class="nav-lock">R'+lock+'</small>':'')+'</button>');
  const bgHook=sceneId?optionalArt(sceneId,'shell-scene-bg'):'';
  return '<div class="shell">'+
   '<header class="bar">'+
    '<button type="button" class="brand" data-act="nav" data-arg="lab"><span class="brand-crest" aria-hidden="true">'+svgIcon('lab','ico')+'</span><span><strong>ゆめいろトイラボ</strong><small>YUMEIRO TOY LAB</small></span></button>'+
    '<div class="bar-hud"><span class="hud-chip">'+svgIcon('star','ico')+'研究ランク <b>'+game.rank(g)+'</b></span><span class="hud-chip">'+phaseIcon(game.phase(g))+game.day(g)+'日目・'+phases[game.phase(g)]+'</span><span class="hud-chip">'+svgIcon('gem','ico')+'研究 <b>'+g.rp+'</b> pt</span></div>'+
-   '<div class="row bar-actions"><button type="button" class="icon-circle-btn" data-act="settings" data-arg="" title="設定" aria-label="設定">'+svgIcon('settings','ico')+'</button><button type="button" class="icon-circle-btn" data-act="title" data-arg="" title="タイトルへ" aria-label="タイトルへ">'+svgIcon('title','ico')+'</button></div>'+
+   '<div class="row bar-actions">'+getFullscreenButtonMarkup('bar')+'<button type="button" class="icon-circle-btn" data-act="settings" data-arg="" title="設定" aria-label="設定">'+svgIcon('settings','ico')+'</button><button type="button" class="icon-circle-btn" data-act="title" data-arg="" title="タイトルへ" aria-label="タイトルへ">'+svgIcon('title','ico')+'</button></div>'+
   '</header>'+
   '<div class="shell-body">'+
    '<aside class="side"><small>研究所の設備</small><nav aria-label="研究所の設備">'+side.slice(0,8).join('')+'<hr>'+side.slice(8).join('')+'</nav></aside>'+
@@ -536,7 +619,7 @@ function lab(){
   {id:'book',label:'研究図鑑',badge:g.catalog.species.length+'/32'}
  ];
  const railItems=[
-  {act:'nav',arg:'story',ico:'book',label:'物語・日誌'},
+  {act:'nav',arg:'story',ico:'story',fallbackIco:'book',label:'物語・日誌'},
   {act:'nav',arg:'quest',ico:'quest',label:'研究課題',badge:unclaimed?String(unclaimed):'',highlight:unclaimed>0},
   {act:'nav',arg:'contest',ico:'contest',label:'コンテスト',lock:3},
   {act:'nav',arg:'bag',ico:'bag',label:'持ち物'},
@@ -546,11 +629,13 @@ function lab(){
  cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',maxTotal:8});
  const ambientNote=getAmbientWorkshopNote(storyEngine);
  const labLifeHtml=renderLabLifeNotice(cachedLifeCandidates,ambientNote);
- return '<main class="workshop-stage stage-root" data-phase="'+currentPhase+'">'+
-  '<div class="stage-layer layer-bg">'+art('scene-lab','workshop-bg',false,{decorative:true,fallbackHtml:labBackdropSvg(currentPhase)})+'</div>'+
+ const useNightLabArt=currentPhase===2&&isFinal('scene-lab-night')&&!failedArt.has('scene-lab-night');
+ const labBgId=useNightLabArt?'scene-lab-night':'scene-lab';
+ return '<main class="workshop-stage stage-root'+(useNightLabArt?' is-night-art':'')+'" data-phase="'+currentPhase+'">'+
+  '<div class="stage-layer layer-bg">'+art(labBgId,'workshop-bg',false,{decorative:true,fallbackHtml:labBackdropSvg(currentPhase)})+'</div>'+
   '<div class="stage-layer layer-env workshop-env" aria-hidden="true">'+(settings.simEnabled?'<canvas class="sim-fx-canvas" width="960" height="540"></canvas>':'')+'<span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span><span class="sparkle s4"></span></div>'+
   '<div class="stage-layer layer-actor workshop-actors" data-walkable-area="workbench">'+
-   '<div class="workshop-actor actor-titi" data-actor="titi" data-ground-y="1" style="--actor-x:23%;--actor-y:55%;--actor-z:2">'+
+   '<div class="workshop-actor actor-titi" data-actor="titi" data-ground-y="1" style="--actor-x:22.5%;--actor-y:69%;--actor-z:2">'+
     art(unclaimed>0?'titi-smile':'titi','sprite titi-figure',false,{decorative:true,fallbackHtml:'<span class="titi-emblem" aria-hidden="true">'+svgIcon('key','ico')+'<span>Titi</span></span>'})+
    '</div>'+
    (leader?labLeaderHtml(leader,petTapAct):'')+
@@ -572,6 +657,7 @@ function lab(){
      '<div class="hud-capsule"><span class="hud-gem">'+svgIcon('book','ico')+'</span><span class="hud-val">図鑑 <b>'+g.catalog.species.length+'</b>/32</span></div>'+
     '</div>'+
     '<div class="ws-top-actions">'+
+     getFullscreenButtonMarkup('bar')+
      '<button type="button" class="icon-circle-btn" data-act="settings" data-arg="" title="設定" aria-label="設定">'+svgIcon('settings','ico')+'</button>'+
      '<button type="button" class="icon-circle-btn" data-act="title" data-arg="" title="タイトルへ" aria-label="タイトルへ">'+svgIcon('title','ico')+'</button>'+
     '</div>'+
@@ -580,7 +666,7 @@ function lab(){
     railItems.map(item=>{
      const locked=item.lock&&item.lock>currentRank;
      return '<button type="button" class="rail-btn'+(item.highlight?' is-highlight':'')+(locked?' is-locked':'')+'" data-act="'+item.act+'" data-arg="'+item.arg+'" title="'+item.label+'">'+
-      '<span class="rail-ico">'+svgIcon(item.ico,'ico')+'</span>'+
+      '<span class="rail-ico">'+(item.ico==='story'?facilityIcon('story','ico',item.fallbackIco||'book'):svgIcon(item.ico,'ico'))+'</span>'+
       '<span class="rail-label">'+item.label+'</span>'+
       (item.badge?'<span class="rail-badge">'+item.badge+'</span>':'')+
       (locked?'<span class="rail-lock">R'+item.lock+'</span>':'')+
@@ -654,6 +740,7 @@ function awakenScreen(tutorial=false){
   '<div class="ritual-top-tools">'+
    '<span class="hud-chip">'+phaseIcon(game.phase(g))+game.day(g)+'日目・'+phases[game.phase(g)]+'</span>'+
    (!tutorial?'<button type="button" class="btn brass-btn ritual-mini-btn" data-act="restLab" data-arg="">'+svgIcon('rest','ico')+'<span>休息</span></button>':'')+
+   getFullscreenButtonMarkup('bar')+
    '<button type="button" class="icon-circle-btn" data-act="settings" data-arg="" title="設定" aria-label="設定">'+svgIcon('settings','ico')+'</button>'+
   '</div>'+
  '</header>';
@@ -955,6 +1042,7 @@ function expeditionStage(){
     '<div class="exp-top-right">'+
      '<span class="hud-chip">'+phaseIcon(t.phase)+phases[t.phase]+(a.nodes.goal.only===2&&t.phase!==2?'（修復は夜）':'')+'</span>'+
      '<button type="button" class="btn brass-btn exp-return-btn" data-act="returnAsk" data-arg="">'+svgIcon('lab','ico')+'<span>研究所へ帰還</span></button>'+
+     getFullscreenButtonMarkup('bar')+
      '<button type="button" class="icon-circle-btn" data-act="settings" data-arg="" title="設定" aria-label="設定">'+svgIcon('settings','ico')+'</button>'+
     '</div>'+
    '</header>'+
@@ -1368,6 +1456,7 @@ function book(){
      '<span class="hud-chip">'+svgIcon('book','ico')+'総達成率 <b>'+totalPct+'%</b></span>'+
      '<span class="hud-chip">'+bookKinds[tabIndex][1]+' <b>'+g.catalog[bookTab].length+'</b> / '+counts[tabIndex]+'</span>'+
      '<div class="grimoire-goal-select">'+select('target-species',[['','収集目標：なし'],...Object.values(species).map(s=>[s.id,'目標：'+s.name])],g.target??'','収集目標')+'</div>'+
+     getFullscreenButtonMarkup('bar')+
     '</div>'+
    '</header>'+
    '<div class="grimoire-desk">'+
@@ -1499,7 +1588,7 @@ function render(preserveScroll=true){
  else if(screen==='opening')html=opening();
  else if(screen==='choose')html=starterScreen();
  else if(screen==='tutorial'){
-  html=g.toys.some(t=>t.fixed)?awakenScreen(true):'<main class="tutorial stack"><div class="row spread"><span class="ritual-kicker">Tutorial</span>'+button('タイトル','title','','brass-btn')+'</div>'+repairScreen(true)+'</main>';
+  html=g.toys.some(t=>t.fixed)?awakenScreen(true):'<main class="tutorial stack"><div class="row spread"><span class="ritual-kicker">Tutorial</span><div class="row topbar-right-actions">'+getFullscreenButtonMarkup('bar')+button('タイトル','title','','brass-btn')+'</div></div>'+repairScreen(true)+'</main>';
  }else if(screen==='lab'){
   html=lab();
  }else if(screen==='awaken'){
@@ -1529,6 +1618,7 @@ function render(preserveScroll=true){
  const simScreen=awakenAnim?'awaken':(screen==='map'&&g?.trip?'expedition':screen);
  try{sim.syncContext(g,simScreen,app);}catch(err){console.error('[sim.syncContext]',err);}
  if(simScreen==='lab'&&settings.simEnabled)syncLabResidentNodes();
+ renderPwaOverlay();
  ensureDebugDrawer();
 }
 
@@ -1557,14 +1647,43 @@ function ensureDebugDrawer(){
 }
 
 function settingsDialog(){
- const body='<label>BGM <output>'+settings.music+'%</output><input type="range" id="music" min="0" max="100" value="'+settings.music+'"></label><label>効果音 <output>'+settings.sfx+'%</output><input type="range" id="sfx" min="0" max="100" value="'+settings.sfx+'"></label>'+
+ const smartphonePwa=isSmartphonePwa();
+ const fsHint=smartphonePwa
+  ?'ホーム画面のアプリモード（横画面・全画面）で起動中です。'
+  :isStandaloneWebApp()
+   ?'ホーム画面のWebアプリ全画面モードで起動中です。'
+   :(!isFullscreenSupported()&&isIosDevice()
+    ?'iPhoneではSafariの共有メニューから「ホーム画面に追加」すると全画面で遊べます。'
+    :'全画面表示と通常表示をいつでも切り替えられます。');
+ const fsBtnHtml=shouldShowFullscreenButton()?getFullscreenButtonMarkup('dialog'):'';
+ const offlineSummary=!pwaState.online
+  ?'オフライン動作中'
+  :pwaState.artTotal>0
+   ?(pwaState.offlineReady
+    ?'オフライン対応完了（公式画像 '+pwaState.artCached+' / '+pwaState.artTotal+'）'
+    :'オフライン素材を準備中（'+pwaState.artCached+' / '+pwaState.artTotal+'）')
+   :'オンライン接続中';
+ const pwaVersionText=pwaState.version?'（'+escape(pwaState.version)+'）':'';
+ const pwaActions=[
+  !(pwaState.installed||pwaState.installMode==='installed')
+   ?'<button type="button" class="btn plain" data-pwa-act="install">アプリとしてインストール</button>'
+   :'',
+  pwaState.updateAvailable
+   ?'<button type="button" class="btn primary" data-pwa-act="'+(screen==='title'?'applyUpdate':'titleAndUpdate')+'">'+(screen==='title'?'今すぐ更新を反映':'タイトルへ戻って更新')+'</button>'
+   :'',
+  '<button type="button" class="btn plain" data-pwa-act="checkUpdate"'+(pwaState.checkingUpdate?' disabled':'')+'>'+(pwaState.checkingUpdate?'確認中…':'アップデート確認')+'</button>'
+ ].filter(Boolean).join('');
+ const body='<div class="fs-setting-row"><div><strong>画面表示</strong><small class="muted">'+fsHint+'</small></div>'+fsBtnHtml+'</div>'+
+ '<div class="pwa-setting-box"><div class="pwa-setting-head"><strong>アプリ・アップデート</strong><span class="pwa-version-chip">'+(pwaState.installed?'PWAアプリ':'ブラウザー版')+pwaVersionText+'</span></div><small class="muted">'+offlineSummary+'</small><div class="row pwa-setting-actions">'+pwaActions+'</div></div>'+
+ '<div class="divider"></div>'+
+ '<label>BGM <output>'+settings.music+'%</output><input type="range" id="music" min="0" max="100" value="'+settings.music+'"></label><label>効果音 <output>'+settings.sfx+'%</output><input type="range" id="sfx" min="0" max="100" value="'+settings.sfx+'"></label>'+
  '<label class="row"><input type="checkbox" id="mute" '+(settings.mute?'checked':'')+'>音をミュートする</label><label class="row"><input type="checkbox" id="reduce" '+(settings.reduce?'checked':'')+'>演出を軽減する</label>'+
  '<div class="divider"></div>'+
  '<label class="row"><input type="checkbox" id="simEnabled" '+(settings.simEnabled?'checked':'')+'>トイメルの自律生活を有効にする</label>'+
  '<label class="row"><input type="checkbox" id="simAudio" '+(settings.simAudio?'checked':'')+'>自律行動の小さな効果音を鳴らす</label>'+
  '<div class="row sim-setting-selects"><label>環境演出'+select('envIntensity',[['low','ひかえめ'],['normal','標準'],['high','華やか']],settings.envIntensity,'環境演出の強度')+'</label><label>粒子量'+select('particleDensity',[['low','少なめ'],['normal','標準'],['high','多め']],settings.particleDensity,'パーティクル量')+'</label></div>'+
  '<label class="row"><input type="checkbox" id="debugPanel" '+(settings.debugPanel?'checked':'')+'>開発用シミュレーション監視パネルを表示</label>'+
- '<div class="divider"></div><p class="muted">進行はこのブラウザーに自動保存されます。</p><div class="row">'+button('セーブを書き出す','export','','plain',!g)+button('セーブを読み込む','import','','plain')+(storageGet(game.LEGACY_BACKUP)?button('旧v1セーブを書き出す','exportLegacy',1):'')+(storageGet(game.VERSION2_BACKUP)?button('移行前のVer.2.0を書き出す','exportLegacy',2):'')+'</div>';
+ '<div class="divider"></div><p class="muted">進行はこの端末に自動保存されます。ブラウザー版とアプリ版の間でセーブを移す際は書き出し・読み込みをご利用ください。</p><div class="row">'+button('セーブを書き出す','export','','plain',!g)+button('セーブを読み込む','import','','plain')+(storageGet(game.LEGACY_BACKUP)?button('旧v1セーブを書き出す','exportLegacy',1):'')+(storageGet(game.VERSION2_BACKUP)?button('移行前のVer.2.0を書き出す','exportLegacy',2):'')+'</div>';
  popup('設定',body);
 }
 function newGame(){
@@ -1854,6 +1973,7 @@ const wakeAudioOnce=()=>{
  if(!settingsParent){settingsParent=true;music(audioScreen,settings);}
 };
 document.addEventListener('pointerdown',wakeAudioOnce,{once:true,passive:true});
+document.addEventListener('touchstart',wakeAudioOnce,{once:true,passive:true});
 document.addEventListener('keydown',wakeAudioOnce,{once:true});
 function handleStoryAction(act,arg=''){
  if(!storyEngine.isActive())return;
@@ -1918,6 +2038,47 @@ document.addEventListener('keydown',evt=>{
 });
 
 document.addEventListener('click',evt=>{
+ const pwaBtn=evt.target.closest('[data-pwa-act]');
+ if(pwaBtn&&!pwaBtn.disabled){
+  wakeAudioOnce();
+  sound('tap',settings);
+  const pwaAct=pwaBtn.dataset.pwaAct;
+  if(pwaAct==='install'){
+   pwaCtrl.promptInstall().then((res)=>{
+    if(res?.outcome==='guide'){
+     const guide=getInstallGuideContent(res.mode);
+     popup(guide.title,guide.html,button('閉じる','close','','primary'));
+    }
+   });
+  }else if(pwaAct==='applyUpdate'){
+   close();
+   if(!pwaCtrl.applyUpdate({force:true}))toast('現在お使いのバージョンは最新です。');
+  }else if(pwaAct==='titleAndUpdate'){
+   close();
+   if(g){try{sim.flushSave();}catch{} save();}
+   storyEngine.resetTransient();
+   renderStoryLayer({active:false});
+   route('title');
+   setTimeout(()=>{pwaCtrl.applyUpdate({force:true});},80);
+  }else if(pwaAct==='dismissUpdate'){
+   pwaCtrl.dismissUpdateBanner();
+  }else if(pwaAct==='checkUpdate'){
+   pwaCtrl.checkForUpdates({manual:true}).then(()=>{
+    if(dialog.open&&dialog.querySelector('.pwa-setting-box'))settingsDialog();
+   });
+  }
+  return;
+ }
+ const fsBtn=evt.target.closest('[data-fs-toggle]');
+ if(fsBtn&&!fsBtn.disabled){
+  wakeAudioOnce();
+  sound('tap',settings);
+  toggleFullscreen({
+   onNotice:(msg)=>{if(msg)toast(msg);},
+   onSettled:()=>{displayCtrl.scheduleFit();syncFullscreenButtons();}
+  });
+  return;
+ }
  const storyBtn=evt.target.closest('[data-story-act]');
  if(storyBtn&&!storyBtn.disabled){
   handleStoryAction(storyBtn.dataset.storyAct,storyBtn.dataset.storyArg||'');

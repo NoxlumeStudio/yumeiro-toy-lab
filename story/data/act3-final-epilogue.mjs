@@ -699,7 +699,7 @@ export const ACT3_EVENTS = [
     priority: 96,
     areaId: null,
     locationLabel: '星屑工房',
-    defaultBg: 'scene-lab',
+    defaultBg: 'scene-lab-night',
     bgm: 'lab',
     allowedScreens: ['lab', 'story'],
     triggers: ['chain'],
@@ -711,7 +711,7 @@ export const ACT3_EVENTS = [
       {
         id: 'c7_04_1',
         type: 'narrate',
-        bg: 'scene-lab',
+        bg: 'scene-lab-night',
         fx: null,
         pet: '$leader',
         text: '星屑工房へ戻ると、あたたかなランプの下で仲間たちがそれぞれのんびりと過ごしていた。ティティは祖母の日誌の隣に、自分自身の新しい研究日誌を開いてペンを走らせた。'
@@ -727,6 +727,7 @@ export const ACT3_EVENTS = [
       {
         id: 'c7_04_3',
         type: 'narrate',
+        portrait: 'titi-gentle',
         prop: null,
         text: 'インクが乾くのを待って日誌を閉じると、胸元のハートの魔法鍵が穏やかにきらめいた。'
       },

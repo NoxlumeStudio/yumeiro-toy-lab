@@ -28,7 +28,7 @@ const dailyEp = ({
   title,
   summary,
   albumSummary: summary,
-  defaultBg: 'scene-lab',
+  defaultBg: phase === 2 ? 'scene-lab-night' : 'scene-lab',
   locationLabel: '星屑工房・日常',
   triggers: ['life_daily', 'manual'],
   allowedScreens: ['lab', 'journal'],
@@ -43,40 +43,44 @@ const dailyEp = ({
 const dailyAmb = ({
   id, order, labObject, phase = null, subCat = 'daily_ambient',
   title, line, titiLine
-}) => ({
-  id,
-  chapterId: 'life_daily',
-  albumCategory: 'daily',
-  scope: 'daily',
-  dailyKind: 'ambient',
-  cooldownCategory: subCat,
-  labObject,
-  repeatable: true,
-  required: false,
-  order,
-  priority: 15,
-  title,
-  summary: line,
-  albumSummary: line,
-  ambientLine: line,
-  defaultBg: 'scene-lab',
-  locationLabel: '星屑工房・ひとこま',
-  triggers: ['life_daily_ambient', 'manual'],
-  allowedScreens: ['lab', 'journal'],
-  conditions: {
-    focusPetOwned: true,
-    labObjectPresent: labObject,
-    ...(phase !== null ? {phaseIs: phase} : {})
-  },
-  steps: [
-    {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・小さな日常'},
-    {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
-    {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
-    {id: 's4', type: 'observe', title, text: line},
-    {id: 's5', type: 'say', speaker: 'ティティ', text: titiLine},
-    {id: 's6', type: 'end'}
-  ]
-});
+}) => {
+  const ambBg = phase === 2 ? 'scene-lab-night' : 'scene-lab';
+  const ambPortrait = phase === 2 ? 'titi-gentle' : 'titi';
+  return {
+    id,
+    chapterId: 'life_daily',
+    albumCategory: 'daily',
+    scope: 'daily',
+    dailyKind: 'ambient',
+    cooldownCategory: subCat,
+    labObject,
+    repeatable: true,
+    required: false,
+    order,
+    priority: 15,
+    title,
+    summary: line,
+    albumSummary: line,
+    ambientLine: line,
+    defaultBg: ambBg,
+    locationLabel: '星屑工房・ひとこま',
+    triggers: ['life_daily_ambient', 'manual'],
+    allowedScreens: ['lab', 'journal'],
+    conditions: {
+      focusPetOwned: true,
+      labObjectPresent: labObject,
+      ...(phase !== null ? {phaseIs: phase} : {})
+    },
+    steps: [
+      {id: 's1', type: 'bg', asset: ambBg, label: phase === 2 ? '星屑工房・夜のひとこま' : '星屑工房・小さな日常'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: ambPortrait, name: 'ティティ'},
+      {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
+      {id: 's4', type: 'observe', title, text: line},
+      {id: 's5', type: 'say', speaker: 'ティティ', text: titiLine},
+      {id: 's6', type: 'end'}
+    ]
+  };
+};
 
 export const V32_DAILY_EVENTS = [
   // ========================================================================
@@ -91,7 +95,7 @@ export const V32_DAILY_EVENTS = [
     summary: '昼の光を受けたガラスドームの前で、{{focus.name}}が揺れる星霧を見つめる。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・ガラスドーム'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '昼の陽射しがガラスドームへ差し込み、内側の星砂が雪のようにふわりと舞い上がった。{{focus.name}}はガラスへ鼻先を近づけ、小さな軌跡を目で追っている。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「綺麗だね、{{focus.name}}。ドームの中は小さくても、光が入ると宇宙みたいに見えるよ」'},
@@ -122,8 +126,8 @@ export const V32_DAILY_EVENTS = [
     title: 'ベルベットクッションのお昼寝',
     summary: '柔らかなクッションの上で、{{focus.name}}が気持ちよさそうに丸くなる。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・ベルベットクッション'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・ベルベットクッション'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ベルベットクッションの中央を前足でとんとん整えてから、{{focus.name}}はころんと丸くなった。午後の穏やかな静けさが部屋に満ちる。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「おやすみ、{{focus.name}}。急ぐ用事なんてないから、好きなだけお昼寝していいよ」'},
@@ -138,7 +142,7 @@ export const V32_DAILY_EVENTS = [
     summary: '{{focus.name}}が玩具棚に並ぶ眠れるおもちゃたちを優しく見上げる。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・玩具棚'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '古いぬいぐるみや時計が並ぶ玩具棚の前で、{{focus.name}}は立ち止まり、小さな声で優しく呼びかけるように鳴いた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「まだ眠っているおもちゃたちへ挨拶してくれたの？ いつかまた新しい仲間が目覚めるといいね」'},
@@ -153,8 +157,8 @@ export const V32_DAILY_EVENTS = [
     title: '夕暮れのオルゴール小箱',
     summary: '夕方の光の中で、オルゴール小箱の旋律に{{focus.name}}が耳を傾ける。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・オルゴール小箱'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・オルゴール小箱'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '茜色の光が差し込むころ、オルゴール小箱の蓋が開くと、{{focus.name}}はすぐそばに座って澄んだ高音に合わせ小さく体を揺らした。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「夕方のオルゴールって、昼間より少し懐かしく聞こえるね。{{focus.name}}もこの曲が好き？」'},
@@ -215,8 +219,8 @@ export const V32_DAILY_EVENTS = [
     title: 'ランタンの灯りと夜更けの静けさ',
     summary: '夜のランタンのそばで、{{focus.name}}とティティが静かに一日を締めくくる。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夜のランタン'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・夜のランタン'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ランタンの柔らかな琥珀色の光が床を丸く照らす。{{focus.name}}はその光の縁にちょこんと座り、夜の静けさに耳を澄ませていた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「今日もおつかれさま、{{focus.name}}。ランタンが灯ると、工房が小さな舟みたいに落ち着くね」'},
@@ -231,7 +235,7 @@ export const V32_DAILY_EVENTS = [
     summary: '{{focus.name}}がふらりとティティの足元へ来て、今日のご機嫌を教えてくれる。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・ティティのそば'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '道具を片づけていたティティのすぐそばへ、{{focus.name}}がとことこやって来て、小さく鳴いて顔を上げた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「なあに、{{focus.name}}？ ただ顔を見せに来てくれたのかな。嬉しいよ、ありがとう」'},
@@ -246,8 +250,8 @@ export const V32_DAILY_EVENTS = [
     title: '夕暮れの整理とおやつ',
     summary: '夕方の片づけのあと、ティティと{{focus.name}}がささやかなおやつ時間を楽しむ。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夕暮れの机'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・夕暮れの机'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '夕陽が机をオレンジ色に染める頃、小さな小皿に砂糖菓子のかけらを置くと、{{focus.name}}は嬉しそうに目を輝かせた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「夕方の一息って大切だよね。今日もよく頑張ったね、{{focus.name}}」'},
@@ -262,8 +266,8 @@ export const V32_DAILY_EVENTS = [
     title: '夜のステンドグラスと月影',
     summary: '月光を受けたステンドグラスの下で、{{focus.name}}が淡い青い光を浴びる。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・月光の床'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・月光の床'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '昼間とはまるで違う深い藍色の模様が床へ広がり、{{focus.name}}はその真ん中で静かに夜空を見上げていた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「昼と夜でこんなに見え方が変わるんだね。夜の工房も、{{focus.name}}がいると寂しくないよ」'},
@@ -278,8 +282,8 @@ export const V32_DAILY_EVENTS = [
     title: '夕焼け色のうたた寝',
     summary: '夕方の柔らかな光に包まれ、{{focus.name}}がクッションで目を細める。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夕暮れのクッション'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・夕暮れのクッション'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '夕陽のぬくもりが残るクッションへ顎を乗せ、{{focus.name}}はとろりとした瞳でティティの後ろ姿を眺めている。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「もうすぐ夜だね。今日はここでゆっくり休もうか」'},
@@ -294,8 +298,8 @@ export const V32_DAILY_EVENTS = [
     title: '星降る夜のオルゴール',
     summary: '夜更けに響くオルゴール小箱の音色が、{{focus.name}}の夢をやさしく誘う。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夜のオルゴール'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・夜のオルゴール'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ゆっくりと回るオルゴールの歯車に合わせ、{{focus.name}}の呼吸も穏やかになっていく。夜気の中に柔らかな音粒が溶けた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「いい音だね……この曲が止まるころには、きっとぐっすり眠れるよ」'},
@@ -311,7 +315,7 @@ export const V32_DAILY_EVENTS = [
     summary: '蒸留装置のフラスコからぽこんと弾けた泡に、{{focus.name}}が愛らしく驚く。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・蒸留装置'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-surprised', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ぽこん、とフラスコの中で大きな光の泡が弾けると、{{focus.name}}は小さく跳ねてから「もう一度」と言うように装置をじっと見つめた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「びっくりした？ でも怖がらずにまた見てるの、さすがだね！」'},

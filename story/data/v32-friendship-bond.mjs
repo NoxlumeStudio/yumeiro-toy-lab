@@ -80,8 +80,9 @@ export const V32_FRIENDSHIP_EVENTS = [
     minAffinity: 25,
     title: '鼻先どうしの小さな挨拶',
     summary: '{{pair.petA.name}}と{{pair.petB.name}}が、工房の絨毯でそっと距離を縮める。',
+    bg: 'event-workshop-gathering',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・中央絨毯'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・中央絨毯'},
       {id: 's2', type: 'pet', slot: 'left', asset: '$pairA', label: '{{pair.petA.name}}'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$pairB', label: '{{pair.petB.name}}'},
       {id: 's4', type: 'narrate', text: '少し離れた場所から互いを気にしていた{{pair.petA.name}}と{{pair.petB.name}}が、同時に一歩前へ出てそっと挨拶を交わした。'},
@@ -93,10 +94,11 @@ export const V32_FRIENDSHIP_EVENTS = [
     id: 'fr_02_shared_sunbeam',
     order: 402,
     minAffinity: 28,
+    bg: 'event-workshop-gathering',
     title: '分け合った光だまり',
     summary: '{{pair.petA.name}}と{{pair.petB.name}}が、ステンドグラスの光だまりを半分ずつ分け合う。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・光だまり'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・光だまり'},
       {id: 's2', type: 'pet', slot: 'left', asset: '$pairA', label: '{{pair.petA.name}}'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$pairB', label: '{{pair.petB.name}}'},
       {id: 's4', type: 'narrate', text: '先にひだまりで丸くなっていた{{pair.petA.name}}が、近づいてきた{{pair.petB.name}}のためにほんの少しだけ体をずらし、柔らかな場所を空けた。'},
@@ -142,8 +144,9 @@ export const V32_FRIENDSHIP_EVENTS = [
     minAffinity: 45,
     title: 'リボンを転がす追いかけっこ',
     summary: '{{pair.petA.name}}と{{pair.petB.name}}が、小さなリボン玉を交互に押し合って遊ぶ。',
+    bg: 'event-workshop-gathering',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・絨毯'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・絨毯'},
       {id: 's2', type: 'pet', slot: 'left', asset: '$pairA', label: '{{pair.petA.name}}'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$pairB', label: '{{pair.petB.name}}'},
       {id: 's4', type: 'narrate', text: '{{pair.petA.name}}が前足で転がしたリボン玉を、{{pair.petB.name}}がくるりと受け止めて優しく押し返す。息の合った往復が何度も続いた。'},
@@ -249,9 +252,10 @@ export const V32_FRIENDSHIP_EVENTS = [
     minAffinity: 68,
     title: '夜のランタンとふたりの見守り',
     summary: '夜の工房で、{{pair.petA.name}}と{{pair.petB.name}}がランタンの灯りを分け合う。',
+    bg: 'scene-lab-night',
     extraCond: {phaseIs: 2},
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夜のランタン'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・夜のランタン'},
       {id: 's2', type: 'pet', slot: 'left', asset: '$pairA', label: '{{pair.petA.name}}'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$pairB', label: '{{pair.petB.name}}'},
       {id: 's4', type: 'narrate', text: '夜の静けさの中、ランタンの温かな輪の中に{{pair.petA.name}}と{{pair.petB.name}}が並んで座り、お互いの鼓動を確かめるように目を閉じた。'},
@@ -345,8 +349,9 @@ export const V32_FRIENDSHIP_EVENTS = [
     minAffinity: 88,
     title: '縛られずに寄り添うふたり',
     summary: 'それぞれ自由に動き回りながらも、自然とまた隣へ戻る{{pair.petA.name}}と{{pair.petB.name}}。',
+    bg: 'scene-lab-night',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・星降る夜'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・星降る夜'},
       {id: 's2', type: 'pet', slot: 'left', asset: '$pairA', label: '{{pair.petA.name}}'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$pairB', label: '{{pair.petB.name}}'},
       {id: 's4', type: 'narrate', text: '昼間はそれぞれ好きな場所を気ままに巡っていた{{pair.petA.name}}と{{pair.petB.name}}が、夜になると示し合わせたように同じ絨毯へ戻ってきた。'},
@@ -366,7 +371,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'ティティが{{focus.name}}の毛並みや飾りを丁寧に整え、ささやかな信頼が芽生える。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・手入れ台'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '柔らかい布と小さなブラシでほこりを払うと、{{focus.name}}は最初こそくすぐったそうに身じろぎしたが、やがて目を細めて身を任せてくれた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「痛くない？ ……よかった。嫌なときはいつでも離れていいからね、{{focus.name}}」'},
@@ -381,7 +386,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'ティティが名を呼ぶと、{{focus.name}}が自分の名前として嬉しそうに振り返る。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・研究机'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-surprised', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '「{{focus.name}}」と小さく呼ぶと、窓辺にいた{{focus.name}}がぴんと反応し、真っ直ぐティティの瞳を見つめ返した。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「あ……自分の名前だってちゃんと分かってくれてるんだね！ 呼ぶたびに応えてくれてありがとう」'},
@@ -392,11 +397,12 @@ export const V32_FRIENDSHIP_EVENTS = [
     id: 'bond_03_tea_pause',
     order: 421,
     bondMin: 6,
+    bg: 'event-workshop-gathering',
     title: 'ハーブティーと小さな休憩',
     summary: '研究の合間のお茶の時間に、{{focus.name}}がティティの向かいへちょこんと座る。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・丸テーブル'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・丸テーブル'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '温かいハーブティーの湯気が立つと、{{focus.name}}が丸テーブルの反対側へ座り、ティティが息を吐くのをじっと見守ってくれた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「研究ばかりで頭がいっぱいになりそうなとき、{{focus.name}}がこうして隣にいてくれると、ちゃんと深呼吸できるよ」'},
@@ -411,7 +417,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'ティティがノートに描いた{{focus.name}}のスケッチを一緒に眺める。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・研究机'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ティティが開いた観察ノートには、{{focus.name}}の好きな仕草や得意な{{focus.skill}}の記録が丁寧な絵とともに綴られていた。{{focus.name}}は紙の端へ鼻先を寄せる。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「少し照れくさいけど、{{focus.name}}の毎日を忘れたくなくて書いてるんだ。また新しいページを増やそうね」'},
@@ -426,7 +432,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: '外へ出られない静かな時間、ティティと{{focus.name}}が窓辺で並んで過ごす。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・窓辺'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '窓ガラスを流れる露の筋を、ティティと{{focus.name}}が並んで追いかける。何も起きない時間なのに、不思議と満たされていた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「特別な事件がない日も、{{focus.name}}と一緒ならちゃんと宝物になるんだね」'},
@@ -441,7 +447,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'ティティの手を見つめる{{focus.name}}と、目覚めの日の記憶を静かに思い出す。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-awaken', label: '星屑工房・修復台'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '作業台の上でティティが掌を広げると、{{focus.name}}はそっと顔を乗せて目を閉じた。静かな体温が掌いっぱいに伝わる。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「わたしがやったのはほんの小さなきっかけだけ。こうして温かく生きているのは、{{focus.name}}自身の力なんだよね」'},
@@ -456,10 +462,10 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: '判断に迷うティティのそばで、{{focus.name}}が落ち着いた仕草で背中を押してくれる。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・地図の前'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-thoughtful', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '研究の方針に悩んでいたティティの膝へ、{{focus.name}}がそっと前足を置き、まっすぐ見上げて小さく鳴いた。'},
-      {id: 's5', type: 'say', speaker: 'ティティ', text: '「……ありがとう、{{focus.name}}。完璧じゃなくても、一緒に確かめていけばいいよね」'},
+      {id: 's5', type: 'say', speaker: 'ティティ', portrait: 'titi-gentle', text: '「……ありがとう、{{focus.name}}。完璧じゃなくても、一緒に確かめていけばいいよね」'},
       {id: 's6', type: 'end'}
     ]
   }),
@@ -471,7 +477,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'ティティが自分の鞄とおそろいの小さな布片を{{focus.name}}へ見せ、旅の無事を願う。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・裁縫箱前'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '裁縫箱から取り出した小さな星模様の布をティティが結ぶと、{{focus.name}}は嬉しそうに匂いを嗅いでから自分の定位置へ運んだ。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「持ち主の印じゃなくて、『また帰っておいでね』っていうお守りだよ」'},
@@ -482,11 +488,12 @@ export const V32_FRIENDSHIP_EVENTS = [
     id: 'bond_09_stargaze_silence',
     order: 427,
     bondMin: 22,
+    bg: 'scene-lab-night',
     title: '天窓の下の星数え',
     summary: '夜更けの天窓の下で、ティティと{{focus.name}}が静かに星を仰ぐ。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・夜の天窓'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'scene-lab-night', label: '星屑工房・夜の天窓'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '星明かりが二人の影を柔らかく包む。{{focus.name}}はティティの肩のすぐそばで、満天の星を映した瞳をゆっくり瞬かせた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「おばあさまも、こんな夜に仲間たちと空を見ていたのかな。今すごく幸せだよ、{{focus.name}}」'},
@@ -501,7 +508,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: '「大切にすることと、自由に生きられることは両立できる」とティティが{{focus.name}}に誓う。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・開いた扉'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-determined', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: '春の風が吹き込む開いた扉の前で、{{focus.name}}は外の光を楽しんだあと、軽やかにティティの隣へ駆け戻ってきた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「大切な子だからこそ、鍵をかけて閉じ込めたりしない。どこへでも行けて、いつでも帰れる場所を、これからも一緒に守ろうね」'},
@@ -516,7 +523,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: '長年の相棒のように呼吸を合わせるティティと{{focus.name}}の信頼を描く。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・研究台'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'ティティが道具に手を伸ばす前に、{{focus.name}}がそっと明かりや香りで手元を助けてくれる。自然な連携に、思わず笑顔がこぼれた。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「育ててあげるなんて思っていたのに、いつの間にかわたしのほうがたくさん支えられてるね、{{focus.name}}」'},
@@ -531,7 +538,7 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: '何日目になっても新鮮な朝の挨拶を交わすティティと{{focus.name}}。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・朝の窓辺'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'narrate', text: 'カーテンを開ける音に合わせて、{{focus.name}}がいつもの元気な声と仕草で挨拶を返す。あたりまえの朝が、何より愛おしい。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「おはよう、{{focus.name}}。今日もあなたの好きな一日になりますように」'},
@@ -546,8 +553,9 @@ export const V32_FRIENDSHIP_EVENTS = [
     summary: 'これまでの記録を振り返りながら、ティティが{{focus.name}}へ深い感謝を伝える。',
     steps: [
       {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・思い出の棚'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
+      {id: 's3b', type: 'prop', asset: 'item-memory-album'},
       {id: 's4', type: 'narrate', text: '机に積まれた旅の標本や記録を見つめ、ティティは{{focus.name}}の背中をそっと撫でた。どの季節の記憶にも、この子の息づかいがある。'},
       {id: 's5', type: 'say', speaker: 'ティティ', text: '「数えきれないくらい一緒に笑って、驚いて、休んできたね。出会ってくれて本当にありがとう、{{focus.name}}」'},
       {id: 's6', type: 'end'}
@@ -557,11 +565,12 @@ export const V32_FRIENDSHIP_EVENTS = [
     id: 'bond_14_eternal_home',
     order: 432,
     bondMin: 50,
+    bg: 'event-workshop-gathering',
     title: '星屑工房のたからもの',
     summary: '揺るぎない絆で結ばれたティティと{{focus.name}}が、これからの未来へ微笑む。',
     steps: [
-      {id: 's1', type: 'bg', asset: 'scene-lab', label: '星屑工房・光満ちる午後'},
-      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi', name: 'ティティ'},
+      {id: 's1', type: 'bg', asset: 'event-workshop-gathering', label: '星屑工房・光満ちる午後'},
+      {id: 's2', type: 'portrait', slot: 'left', asset: 'titi-gentle', name: 'ティティ'},
       {id: 's3', type: 'pet', slot: 'right', asset: '$focus', label: '{{focus.name}}'},
       {id: 's4', type: 'fx', effect: 'sparkle'},
       {id: 's5', type: 'narrate', text: 'ステンドグラスの光がふたりを包む。{{focus.name}}は穏やかで満ち足りた瞳でティティを見上げ、温かな声で応えた。'},

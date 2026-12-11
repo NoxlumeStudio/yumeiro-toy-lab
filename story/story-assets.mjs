@@ -1,12 +1,10 @@
 import {assets,isFinal,resolveAssetId} from '../assets.mjs';
 
 /* ==========================================================================
-   STORY ASSET REGISTRY & FALLBACK RESOLVER (Ver.3.1)
-   - Never alters or replaces any of the 132 official assets in /art/final/.
-   - Registers Ver.3.1 new story assets with safe fallbacks (existing art or
-     bespoke SVG/CSS storybook illustrations).
-   - When official art files are later installed in /art/final/<id>.webp and
-     listed in asset-files.mjs, they activate automatically without script edits.
+   STORY ASSET REGISTRY & FALLBACK RESOLVER (Ver.3.2)
+   - Preserves all 132 existing official assets in /art/final/ untouched.
+   - Integrates the 14 Ver.3.1–3.2 official story/scene/portrait/prop assets
+     (total 146 official assets) while retaining safe fallbacks if an image fails.
    ========================================================================== */
 
 export const storyAssetCatalog = Object.freeze({
@@ -17,14 +15,14 @@ export const storyAssetCatalog = Object.freeze({
     priority: 'required',
     kind: 'portrait',
     alt: 'セレスティア・メルレット（研究時代の肖像）',
-    aspect: '3:4',
-    genResolution: '768x1024',
-    deliveryResolution: '768x1024',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
     transparent: true,
     layer: 'actor',
     fallbackKind: 'svg-celestia-portrait',
     fallbackExistingId: null,
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch3_04_celestia_storage_notes', 'ch5_05_truth_of_great_seal', 'ch6_06_celestia_final_log']
   },
   'celestia-echo': {
@@ -34,14 +32,14 @@ export const storyAssetCatalog = Object.freeze({
     priority: 'required',
     kind: 'portrait',
     alt: 'セレスティアの夢の残響（月光に浮かぶ過去の光影）',
-    aspect: '3:4',
-    genResolution: '768x1024',
-    deliveryResolution: '768x1024',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
     transparent: true,
     layer: 'actor',
     fallbackKind: 'svg-celestia-echo',
     fallbackExistingId: null,
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch5_04_celestia_dream_echo', 'ch6_06_celestia_final_log']
   },
   'item-celestia-letter': {
@@ -58,7 +56,7 @@ export const storyAssetCatalog = Object.freeze({
     layer: 'prop',
     fallbackKind: 'svg-letter',
     fallbackExistingId: null,
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch0_01_grandmothers_letter', 'ch5_05_truth_of_great_seal']
   },
   'item-celestia-journal': {
@@ -75,8 +73,25 @@ export const storyAssetCatalog = Object.freeze({
     layer: 'prop',
     fallbackKind: 'svg-journal',
     fallbackExistingId: null,
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch0_03_three_sleeping_toys', 'ch3_04_celestia_storage_notes', 'ch4_05_tuning_trace', 'ch6_06_celestia_final_log', 'ch7_04_workshop_journal']
+  },
+  'item-memory-album': {
+    id: 'item-memory-album',
+    filename: 'item-memory-album.webp',
+    path: './art/final/item-memory-album.webp',
+    priority: 'recommended',
+    kind: 'item',
+    alt: '星屑工房の思い出アルバム',
+    aspect: '4:3',
+    genResolution: '1024x768',
+    deliveryResolution: '800x600',
+    transparent: true,
+    layer: 'prop',
+    fallbackKind: 'svg-journal',
+    fallbackExistingId: null,
+    status: 'final',
+    usedIn: ['story-memory-album-ui', 'bond_13_album_memories']
   },
   'event-great-seal': {
     id: 'event-great-seal',
@@ -86,13 +101,13 @@ export const storyAssetCatalog = Object.freeze({
     kind: 'still',
     alt: '大封夢の回想（星屑の循環を静かに閉じる銀の鍵光）',
     aspect: '16:9',
-    genResolution: '1536x864',
+    genResolution: '1920x1080',
     deliveryResolution: '1280x720',
     transparent: false,
     layer: 'bg',
     fallbackKind: 'svg-great-seal',
     fallbackExistingId: 'area-4',
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch5_05_truth_of_great_seal', 'ch6_06_celestia_final_log']
   },
   'event-dream-spring': {
@@ -103,14 +118,48 @@ export const storyAssetCatalog = Object.freeze({
     kind: 'still',
     alt: '夢の大ぜんまいが六地域の光を結び直す瞬間',
     aspect: '16:9',
-    genResolution: '1536x864',
+    genResolution: '1920x1080',
     deliveryResolution: '1280x720',
     transparent: false,
     layer: 'bg',
     fallbackKind: 'svg-dream-spring',
     fallbackExistingId: 'area-5',
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch6_09_mainspring_reserved', 'ch6_10_world_regeneration_climax']
+  },
+  'event-workshop-gathering': {
+    id: 'event-workshop-gathering',
+    filename: 'event-workshop-gathering.webp',
+    path: './art/final/event-workshop-gathering.webp',
+    priority: 'recommended',
+    kind: 'still',
+    alt: '午後の星屑工房に集まるぬくもり',
+    aspect: '16:9',
+    genResolution: '1920x1080',
+    deliveryResolution: '1280x720',
+    transparent: false,
+    layer: 'bg',
+    fallbackKind: 'svg-generic',
+    fallbackExistingId: 'scene-lab',
+    status: 'final',
+    usedIn: ['v32-daily-events', 'v32-friendship-bond']
+  },
+  'scene-lab-night': {
+    id: 'scene-lab-night',
+    filename: 'scene-lab-night.webp',
+    path: './art/final/scene-lab-night.webp',
+    priority: 'recommended',
+    kind: 'still',
+    alt: '夜の星屑工房（星窓とランタン）',
+    aspect: '16:9',
+    genResolution: '1920x1080',
+    deliveryResolution: '1280x720',
+    transparent: false,
+    layer: 'bg',
+    fallbackKind: 'svg-generic',
+    fallbackExistingId: 'scene-lab',
+    status: 'final',
+    usedIn: ['lab-home-night', 'ch7_04_workshop_journal', 'v32-daily-events', 'v32-friendship-bond']
   },
   'titi-thoughtful': {
     id: 'titi-thoughtful',
@@ -119,14 +168,14 @@ export const storyAssetCatalog = Object.freeze({
     priority: 'recommended',
     kind: 'expression',
     alt: 'ティティ・メルレット（思案・葛藤）',
-    aspect: '3:4',
-    genResolution: '768x1024',
-    deliveryResolution: '768x1024',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
     transparent: true,
     layer: 'actor',
     fallbackKind: 'existing-titi',
     fallbackExistingId: 'titi',
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch3_05_storage_vs_circulation', 'ch5_06_titi_conflict', 'ch6_06_celestia_final_log']
   },
   'titi-determined': {
@@ -136,14 +185,14 @@ export const storyAssetCatalog = Object.freeze({
     priority: 'recommended',
     kind: 'expression',
     alt: 'ティティ・メルレット（決意・希望）',
-    aspect: '3:4',
-    genResolution: '768x1024',
-    deliveryResolution: '768x1024',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
     transparent: true,
     layer: 'actor',
     fallbackKind: 'existing-titi',
     fallbackExistingId: 'titi-smile',
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch5_08_garden_restored', 'ch6_08_titi_final_choice', 'ch6_10_world_regeneration_climax']
   },
   'titi-surprised': {
@@ -153,15 +202,32 @@ export const storyAssetCatalog = Object.freeze({
     priority: 'optional',
     kind: 'expression',
     alt: 'ティティ・メルレット（驚き・発見）',
-    aspect: '3:4',
-    genResolution: '768x1024',
-    deliveryResolution: '768x1024',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
     transparent: true,
     layer: 'actor',
     fallbackKind: 'existing-titi',
     fallbackExistingId: 'titi-explore',
-    status: 'placeholder',
+    status: 'final',
     usedIn: ['ch0_05_first_awakening', 'ch1_03_wild_toimel_encounter', 'ch2_04_tuning_similarity']
+  },
+  'titi-gentle': {
+    id: 'titi-gentle',
+    filename: 'titi-gentle.webp',
+    path: './art/final/titi-gentle.webp',
+    priority: 'recommended',
+    kind: 'expression',
+    alt: 'ティティ・メルレット（穏やか・優しい）',
+    aspect: '4:5',
+    genResolution: '1024x1280',
+    deliveryResolution: '768x960',
+    transparent: true,
+    layer: 'actor',
+    fallbackKind: 'existing-titi',
+    fallbackExistingId: 'titi-smile',
+    status: 'final',
+    usedIn: ['ch7_04_workshop_journal', 'v32-daily-events', 'v32-friendship-bond', 'v32-individual-stories']
   }
 });
 

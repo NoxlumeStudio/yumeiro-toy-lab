@@ -7,6 +7,7 @@ import {getAvailableLifeStories} from './life-story-director.mjs';
 import {SPECIES_LORE_32} from './data/v32-species-lore.mjs';
 import {areas,species,toys} from '../data.mjs';
 import {svgIcon,filigreeCorners,areaBackdropSvg,labBackdropSvg,openingBackdropSvg} from '../ui-ornaments.mjs';
+import {getFullscreenButtonMarkup} from '../display.mjs';
 
 /* ==========================================================================
    STORY OVERLAY & RESEARCH JOURNAL / REPLAY UI RENDERER (Ver.3.1)
@@ -41,6 +42,7 @@ function renderVisualActor(actorObj, side, failedArt) {
   if (!actorObj || !actorObj.asset) return '';
   const vis = resolveStoryVisual(actorObj.asset, failedArt);
   const echoCls = actorObj.echo ? ' is-echo' : '';
+  const finalCls = vis.mode === 'image' ? ' has-final-art' : '';
   const exprCls = vis.expressionTone ? ` expr-${vis.expressionTone}` : '';
   let inner = '';
   if (vis.mode === 'image' || vis.mode === 'image-fallback') {
@@ -51,7 +53,7 @@ function renderVisualActor(actorObj, side, failedArt) {
   const placeholderTag = vis.isPlaceholder && vis.mode === 'fallback-svg'
     ? '<span class="story-placeholder-tag" aria-hidden="true">仮素材</span>'
     : '';
-  return `<div class="story-actor-slot is-${side}${echoCls}${exprCls}">${inner}${placeholderTag}</div>`;
+  return `<div class="story-actor-slot is-${side}${echoCls}${finalCls}${exprCls}">${inner}${placeholderTag}</div>`;
 }
 
 function renderVisualPet(petObj, side, failedArt) {
@@ -205,6 +207,7 @@ export function renderStoryOverlay(viewState, {failedArt = null, showBacklog = f
           <button type="button" class="btn story-tool-btn" data-story-act="backlog">ログ</button>
           <button type="button" class="btn story-tool-btn" data-story-act="skip">スキップ</button>
           ${isReplay ? '<button type="button" class="btn brass-btn story-exit-btn" data-story-act="exitReplay">回想を終了</button>' : ''}
+          ${getFullscreenButtonMarkup('story')}
         </div>
       </header>
       <div class="story-stage-bottom">
@@ -246,10 +249,18 @@ function renderAlbumTab(g, storyEngine, {albumCategory = 'all', albumPetUid = nu
     })
   ].join('');
 
+  const albumCoverVis = resolveStoryVisual('item-memory-album', failedArt);
+  const albumCoverThumb = albumCoverVis.mode === 'image'
+    ? `<img class="sj-album-cover-thumb" src="${albumCoverVis.imgPath}" alt="" decoding="async">`
+    : '';
+  const albumEmptyArt = albumCoverVis.mode === 'image'
+    ? `<img class="sj-album-empty-art" src="${albumCoverVis.imgPath}" alt="${escapeStoryHtml(albumCoverVis.alt)}" decoding="async">`
+    : '';
+
   const selectedPet = Number.isInteger(albumPetUid) ? view.pets.find(p => p.uid === albumPetUid) : null;
   const timelineNote = selectedPet
-    ? `<div class="sj-album-timeline-note"><span>${escapeStoryHtml(selectedPet.name)}（${escapeStoryHtml(selectedPet.speciesName)}）の個別年表を古い順で表示しています。${selectedPet.isFused ? '夢融合で誕生した新しい命として、この子自身の歩みだけが記録されます。' : ''}</span></div>`
-    : `<div class="sj-album-timeline-note"><span>出会った仲間や星屑工房での出来事が、思い出のページとして残っていきます。</span></div>`;
+    ? `<div class="sj-album-timeline-note">${albumCoverThumb}<span>${escapeStoryHtml(selectedPet.name)}（${escapeStoryHtml(selectedPet.speciesName)}）の個別年表を古い順で表示しています。${selectedPet.isFused ? '夢融合で誕生した新しい命として、この子自身の歩みだけが記録されます。' : ''}</span></div>`
+    : `<div class="sj-album-timeline-note">${albumCoverThumb}<span>出会った仲間や星屑工房での出来事が、思い出のページとして残っていきます。</span></div>`;
 
   const cardsHtml = view.entries.length
     ? view.entries.map(entry => {
@@ -280,6 +291,7 @@ function renderAlbumTab(g, storyEngine, {albumCategory = 'all', albumPetUid = nu
         </article>`;
       }).join('')
     : `<div class="sj-album-empty ornate-panel">
+        ${albumEmptyArt}
         <p>この条件に合う思い出のページはまだ開かれていません。</p>
         <small class="muted">星屑工房で仲間と過ごしたり、探索先での出来事を味わったりすると、自然なペースでページが増えていきます。</small>
       </div>`;
@@ -452,12 +464,17 @@ export function renderStoryJournalScreen(g, storyEngine, {
     </div>`;
   }
 
+  const storyIconVis = resolveStoryVisual('ui-icon-story', failedArt);
+  const storyChipIcon = storyIconVis.mode === 'image'
+    ? `<img class="sj-story-icon-chip" src="${storyIconVis.imgPath}" alt="" decoding="async">`
+    : svgIcon('book', 'ico');
+
   return `<div class="heading">
       <div>
         <h2>研究日誌・物語の回想</h2>
         <p class="muted">全8章のメインストーリー、仲間と工房の小さな物語、思い出アルバム、研究記録をいつでも見返せます。</p>
       </div>
-      <span class="hud-chip">${svgIcon('book', 'ico')}既読 <b>${readCount}</b> / ${allMain.length}（回想可 ${unlockedCount}）</span>
+      <span class="hud-chip">${storyChipIcon}既読 <b>${readCount}</b> / ${allMain.length}（回想可 ${unlockedCount}）</span>
     </div>
     <section class="sj-objective-banner ornate-panel">
       ${filigreeCorners()}

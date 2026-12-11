@@ -32,8 +32,16 @@ app.use(
   express.static(__dirname, {
     index: 'index.html',
     setHeaders: (res, filePath) => {
+      const base = path.basename(filePath);
       if (filePath.endsWith('.mjs')) {
         res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+      } else if (filePath.endsWith('.webmanifest')) {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      }
+      if (base === 'sw.js' || base === 'pwa-version.json') {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (base === 'manifest.webmanifest' || base === 'index.html') {
+        res.setHeader('Cache-Control', 'no-cache');
       }
     },
   }),
@@ -48,6 +56,9 @@ const DELIVERABLE_FILES = new Set([
   'yumeiro-ui-components-layout-final.md',
   'yumeiro-ui-components-prompts-final.md',
   'yumeiro-visual-production-final.zip',
+  'yumeiro-v3.1-3.2-additional-assets-inventory.csv',
+  'yumeiro-v3.1-3.2-image-prompts-and-inventory.md',
+  'yumeiro-v3.1-3.2-additional-assets-package.zip',
 ]);
 
 app.get('/download/:file', (req, res) => {

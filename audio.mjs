@@ -129,19 +129,41 @@ function initGraph() {
 
   if (!visibilityBound && typeof document !== 'undefined') {
     visibilityBound = true;
-    document.addEventListener('visibilitychange', () => {
+    const handleBackground = () => {
       if (!ctx || !masterGain) return;
       const now = ctx.currentTime;
-      if (document.hidden) {
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(0.0001, now, 0.05);
-      } else {
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        nextStepTime = ctx.currentTime + 0.09;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.0001, now, 0.04);
+      setTimeout(() => {
+        if (ctx && (document.hidden || document.visibilityState === 'hidden') && ctx.state === 'running') {
+          ctx.suspend().catch(() => {});
+        }
+      }, 95);
+    };
+    const handleForeground = () => {
+      if (!ctx || !masterGain || document.hidden) return;
+      const restore = () => {
+        if (!ctx || !masterGain || document.hidden) return;
+        const now = ctx.currentTime;
+        nextStepTime = now + 0.09;
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setTargetAtTime(0.92, now, 0.08);
+        if (isPlaying) scheduleTick();
+      };
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        ctx.resume().then(restore).catch(() => {});
+      } else {
+        restore();
       }
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) handleBackground();
+      else handleForeground();
     });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', handleBackground, { passive: true });
+      window.addEventListener('pageshow', handleForeground, { passive: true });
+    }
   }
   return true;
 }
@@ -1053,7 +1075,7 @@ function startTrack(trackId) {
 
 export function wake() {
   if (!initGraph()) return;
-  if (ctx.state === 'suspended') {
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
     ctx.resume().then(() => {
       if (isPlaying) {
         nextStepTime = ctx.currentTime + 0.06;
