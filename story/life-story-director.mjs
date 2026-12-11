@@ -36,7 +36,8 @@ const LAB_OBJECT_NAMES = Object.freeze({
   titi_spot: 'ティティのそば'
 });
 
-const CATEGORY_LABELS = Object.freeze({
+export const CATEGORY_LABELS = Object.freeze({
+  postgame: 'クリア後の研究物語',
   species: '種族のものがたり',
   individual: '個体のものがたり',
   friendship: '仲間どうしの友情',
@@ -107,8 +108,11 @@ export function getAvailableLifeStories(engine, {
   screen = 'lab',
   areaId = null,
   maxTotal = 8,
+  unbounded = false,
+  categoryFilter = null,
   includeDailyEpisodes = true,
-  includeAmbient = false
+  includeAmbient = false,
+  includePostGame = true
 } = {}) {
   if (!engine || !engine.g) return [];
   const g = engine.g;
@@ -137,6 +141,28 @@ export function getAvailableLifeStories(engine, {
       simEnabled
     });
   };
+
+  // 0) Ver.3.3 Post-Game Stories (ready optional post-game episodes)
+  if (includePostGame) {
+    const pgEvents = allEvents.filter(e => e.chapterId && e.chapterId.startsWith('pg_arc'));
+    const resolvedAreaForPg = Number.isInteger(areaId) ? areaId : (g.trip?.index ?? null);
+    for (const ev of pgEvents) {
+      if (screen === 'map' && resolvedAreaForPg !== null && ev.areaId !== resolvedAreaForPg) continue;
+      if (Array.isArray(ev.requires) && !ev.requires.every(reqId => isStoryCompleted(g, reqId))) continue;
+      const payload = Number.isInteger(ev.areaId) ? {areaId: ev.areaId} : {};
+      if (!testCond(ev, 'manual', payload)) continue;
+      results.push({
+        event: ev,
+        category: 'postgame',
+        categoryLabel: CATEGORY_LABELS.postgame,
+        title: ev.title,
+        subtitle: ev.locationLabel || 'クリア後の研究物語',
+        petAsset: null,
+        priority: ev.priority ?? 32,
+        triggerPayload: payload
+      });
+    }
+  }
 
   // 1) Species stories (Stage 22)
   const speciesEvents = allEvents.filter(e => e.chapterId === 'life_species');
@@ -266,7 +292,7 @@ export function getAvailableLifeStories(engine, {
       priority: ev.conditions?.simRegionState?.activePhenomenon ? 24 : (ev.priority ?? 22),
       triggerPayload: payload
     });
-    if (results.filter(r => r.category === 'ecology').length >= 2) break;
+    if (!unbounded && results.filter(r => r.category === 'ecology').length >= 2) break;
   }
 
   // 7) Stardust Workshop Daily Episodes (Stage 25 — cooldown-guarded)
@@ -305,7 +331,11 @@ export function getAvailableLifeStories(engine, {
   }
 
   results.sort((a, b) => (b.priority - a.priority) || ((a.event.order ?? 0) - (b.event.order ?? 0)));
-  return results.slice(0, maxTotal);
+  const filtered = categoryFilter && categoryFilter !== 'all'
+    ? results.filter(r => r.category === categoryFilter)
+    : results;
+  if (unbounded || !Number.isFinite(maxTotal)) return filtered;
+  return filtered.slice(0, maxTotal);
 }
 
 export function getAmbientWorkshopNote(engine) {

@@ -3,6 +3,7 @@ import {regionalResearch} from '../research.mjs';
 import {isStoryAssetRegistered} from './story-assets.mjs';
 import {KNOWN_CONDITION_KEYS} from './story-conditions.mjs';
 import {CHAPTER_MAP} from './story-chapters.mjs';
+import {RESEARCH_FIELD_MAP, RESEARCH_TASK_MAP} from './v33-research-data.mjs';
 
 /* ==========================================================================
    STATIC SCENARIO DATA VALIDATOR (Ver.3.1 — Section 20-48 & 26-02)
@@ -94,6 +95,10 @@ function validateConditionObject(cond, path, errors, allEventIds) {
       errors.push(`${path}.${k}: unknown skill "${v}"`);
     } else if ((k === 'storyCompleted' || k === 'storyNotCompleted') && allEventIds && !allEventIds.has(v)) {
       errors.push(`${path}.${k}: references unknown eventId "${v}"`);
+    } else if (k === 'v33PostClearAreaObserved' && (!Number.isInteger(v) || v < 0 || v >= areas.length)) {
+      errors.push(`${path}.${k}: invalid areaId ${v}`);
+    } else if (k === 'v33ResearchCompleted' && !RESEARCH_TASK_MAP[v]) {
+      errors.push(`${path}.${k}: unknown research task "${v}"`);
     }
   }
 }
@@ -262,5 +267,60 @@ export function validateStoryEvents(events) {
     totalEvents: events.length,
     errors,
     warnings
+  };
+}
+
+export function validateResearchTasks(tasks, allEventIds = null) {
+  const errors = [];
+  const ids = new Set();
+  const byId = new Map();
+
+  for (const t of (tasks || [])) {
+    if (!t?.id) {
+      errors.push('research task missing id');
+      continue;
+    }
+    if (ids.has(t.id)) errors.push(`duplicate research task id "${t.id}"`);
+    ids.add(t.id);
+    byId.set(t.id, t);
+    if (!RESEARCH_FIELD_MAP[t.fieldId]) {
+      errors.push(`task(${t.id}): invalid fieldId "${t.fieldId}"`);
+    }
+    if (!['basic', 'applied', 'synthesis'].includes(t.tier)) {
+      errors.push(`task(${t.id}): invalid tier "${t.tier}"`);
+    }
+    for (const evId of (t.relatedEventIds || [])) {
+      if (allEventIds && !allEventIds.has(evId)) {
+        errors.push(`task(${t.id}): relatedEventId "${evId}" not found`);
+      }
+    }
+  }
+
+  // Acyclic prerequisite DAG verification
+  const visitState = new Map(); // 0=unvisited, 1=visiting, 2=visited
+  const checkCycle = (id, stack = []) => {
+    const st = visitState.get(id) || 0;
+    if (st === 1) {
+      errors.push(`circular research prerequisite detected: ${[...stack, id].join(' -> ')}`);
+      return;
+    }
+    if (st === 2) return;
+    visitState.set(id, 1);
+    const t = byId.get(id);
+    for (const pre of (t?.prerequisites || [])) {
+      if (!byId.has(pre)) {
+        errors.push(`task(${id}): unknown prerequisite "${pre}"`);
+      } else {
+        checkCycle(pre, [...stack, id]);
+      }
+    }
+    visitState.set(id, 2);
+  };
+  for (const id of ids) checkCycle(id, []);
+
+  return {
+    ok: errors.length === 0,
+    totalTasks: byId.size,
+    errors
   };
 }

@@ -112,6 +112,7 @@ export function createFreshStoryState() {
     emergentSeen: {},
     album: [],
     albumSeq: 0,
+    v33: null,
     migratedFrom: null
   };
 }
@@ -385,9 +386,11 @@ const MAX_ALBUM_ENTRIES = 240;
 
 function sanitizeAlbumEntry(raw) {
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
-  const participants = Array.isArray(raw.participants)
-    ? raw.participants.map(sanitizePetSnapshot).filter(Boolean).slice(0, 3)
-    : [];
+  const rawParts = Array.isArray(raw.participants) ? raw.participants : (Array.isArray(raw.pets) ? raw.pets : []);
+  const participants = rawParts.map(sanitizePetSnapshot).filter(Boolean).slice(0, 3);
+  const bgVal = typeof raw.bgAsset === 'string' && raw.bgAsset
+    ? raw.bgAsset
+    : (typeof raw.bg === 'string' && raw.bg ? raw.bg : null);
   return {
     id: raw.id,
     dedupeKey: typeof raw.dedupeKey === 'string' && raw.dedupeKey ? raw.dedupeKey : raw.id,
@@ -400,7 +403,7 @@ function sanitizeAlbumEntry(raw) {
     replayCast: raw.replayCast && typeof raw.replayCast === 'object' ? raw.replayCast : null,
     sourceSimEventId: typeof raw.sourceSimEventId === 'string' && raw.sourceSimEventId ? raw.sourceSimEventId : null,
     participants,
-    bgAsset: typeof raw.bgAsset === 'string' && raw.bgAsset ? raw.bgAsset : null,
+    bgAsset: bgVal,
     order: Number.isInteger(raw.order) ? raw.order : 0
   };
 }
@@ -445,6 +448,7 @@ export function ensureStoryState(g) {
     emergentSeen: sanitizeEmergentSeen(raw?.emergentSeen),
     album,
     albumSeq: Number.isInteger(raw?.albumSeq) ? Math.max(raw.albumSeq, maxOrder) : maxOrder,
+    v33: raw?.v33 && typeof raw.v33 === 'object' && !Array.isArray(raw.v33) ? cloneJsonSafe(raw.v33) : null,
     migratedFrom: typeof raw?.migratedFrom === 'string' ? raw.migratedFrom : legacyFrom
   };
 
@@ -702,12 +706,17 @@ export function appendAlbumEntry(g, rawEntry) {
 
   st.album.push(safeEntry);
   if (st.album.length > MAX_ALBUM_ENTRIES) {
-    // Preserve milestones first when trimming oldest routine entries
+    // Preserve milestones & Ver.3.3 research/special observation entries first when trimming
     const trimIdx = st.album.findIndex(e => e.category === 'daily');
     if (trimIdx >= 0) {
       st.album.splice(trimIdx, 1);
     } else {
-      st.album.shift();
+      const nonPermanentIdx = st.album.findIndex(e => e.category !== 'milestone' && e.category !== 'research');
+      if (nonPermanentIdx >= 0) {
+        st.album.splice(nonPermanentIdx, 1);
+      } else {
+        st.album.shift();
+      }
     }
   }
   return safeEntry;

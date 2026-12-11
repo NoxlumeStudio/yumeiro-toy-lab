@@ -1,6 +1,8 @@
 import {areas} from '../data.mjs';
 import {regionalResearch} from '../research.mjs';
 import * as game from '../game.mjs';
+import {POSTGAME_CHAPTERS, V33_POSTGAME_FINAL_EVENT_ID} from './v33-research-data.mjs';
+import {isPostGameUnlocked, getCompletedResearchCount, isMajorResearchReadyForArc6} from './v33-research-engine.mjs';
 
 /* ==========================================================================
    MAIN STORY 8-CHAPTER MANAGER & CELESTIA ARCHIVE INDEX (Ver.3.1)
@@ -183,8 +185,10 @@ export const LIFE_STORY_CHAPTERS = Object.freeze([
   }
 ]);
 
+export {POSTGAME_CHAPTERS};
+
 export const CHAPTER_MAP = Object.freeze(
-  Object.fromEntries([...CHAPTERS, ...LIFE_STORY_CHAPTERS].map(c => [c.id, c]))
+  Object.fromEntries([...CHAPTERS, ...LIFE_STORY_CHAPTERS, ...POSTGAME_CHAPTERS].map(c => [c.id, c]))
 );
 
 export const CELESTIA_ARCHIVES = Object.freeze([
@@ -267,6 +271,27 @@ export function getChapterStatus(g, chapterId) {
         return g.story?.completed?.includes('ch7_05_new_dream_era') ? 'completed' : 'active';
       }
       return 'locked';
+    case 'pg_arc1':
+    case 'pg_arc2':
+    case 'pg_arc3':
+    case 'pg_arc4':
+    case 'pg_arc5':
+    case 'pg_arc6': {
+      if (!isPostGameUnlocked(g)) return 'locked';
+      const done = new Set(g.story?.completed || []);
+      const arcEndMap = {
+        pg_arc1: ['pg_01_01_new_morning', 'pg_01_02_blank_research_page', 'pg_01_03_small_question'],
+        pg_arc2: ['pg_02_01_grandmothers_margin', 'pg_02_02_questions_not_answers', 'pg_02_03_my_observation_log'],
+        pg_arc3: ['pg_03_01_sugar_flowers_again', 'pg_03_02_what_rainbow_carries', 'pg_03_03_crystals_holding_light', 'pg_03_04_overlapping_songs', 'pg_03_05_dreams_from_memory', 'pg_03_06_turning_mainspring'],
+        pg_arc4: ['pg_04_01_nameless_individuality', 'pg_04_02_light_beyond_one', 'pg_04_03_living_together'],
+        pg_arc5: ['pg_05_01_first_page', 'pg_05_02_changing_form_continuing_memory', 'pg_05_03_blank_pages_ahead'],
+        pg_arc6: ['pg_06_01_little_symbiosis_monograph', 'pg_06_02_dreams_yet_to_be_born']
+      };
+      const ids = arcEndMap[chapterId] || [];
+      if (ids.length && ids.every(id => done.has(id))) return 'completed';
+      if (chapterId === 'pg_arc6' && !isMajorResearchReadyForArc6(g)) return 'locked';
+      return 'active';
+    }
     default:
       return 'locked';
   }
@@ -300,11 +325,27 @@ export function getCurrentStoryObjective(g) {
   }
 
   if (ch.id === 'ch7') {
-    if (g.story?.completed?.includes('ch7_05_new_dream_era')) {
+    if (isPostGameUnlocked(g)) {
+      const doneResearch = getCompletedResearchCount(g);
+      const finalDone = Boolean(g.story?.completed?.includes(V33_POSTGAME_FINAL_EVENT_ID));
+      if (finalDone) {
+        return {
+          chapter: POSTGAME_CHAPTERS[5],
+          label: `これから生まれる夢の研究（高度研究 ${doneResearch}/18）`,
+          detail: '自由観察・魔法現象図鑑・全32種収集・仲間との暮らしをマイペースに楽しめます。'
+        };
+      }
+      if (isMajorResearchReadyForArc6(g)) {
+        return {
+          chapter: POSTGAME_CHAPTERS[5],
+          label: '物語・日誌で「小さな生命共生研究書」を開く',
+          detail: '統合研究が揃いました。第六話群「わたしの夢の研究」を進められます。'
+        };
+      }
       return {
-        chapter: ch,
-        label: '新夢時代の研究を続けよう',
-        detail: '全32種の収集、育成、進化、夢融合、各地域の観察やコンテストを楽しめます。'
+        chapter: POSTGAME_CHAPTERS[0],
+        label: `クリア後の高度研究を進める（${doneResearch}/18課題）`,
+        detail: '六地域の再観察、仲間との暮らし、魔法現象図鑑を通じて自分の研究を広げましょう。'
       };
     }
     return {

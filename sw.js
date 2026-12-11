@@ -10,8 +10,8 @@
 const CACHE_PREFIX = 'yumeiro-toy-lab-';
 
 // <PWA-MANIFEST:START>
-const APP_VERSION = "v3.2-6bb9fdbc-cac99c";
-const SHELL_HASH = "6bb9fdbc54";
+const APP_VERSION = "v3.2-459de189-cac99c";
+const SHELL_HASH = "459de1890a";
 const ART_HASH = "cac99c319b";
 const CORE_ASSETS = [
   "./",
@@ -54,6 +54,8 @@ const CORE_ASSETS = [
   "./story/data/v32-species-lore.mjs",
   "./story/data/v32-species-part1.mjs",
   "./story/data/v32-species-part2.mjs",
+  "./story/data/v33-postgame-part1.mjs",
+  "./story/data/v33-postgame-part2.mjs",
   "./story/emergent-narrator.mjs",
   "./story/life-story-director.mjs",
   "./story/memory-album.mjs",
@@ -67,6 +69,9 @@ const CORE_ASSETS = [
   "./story/story-save.mjs",
   "./story/story-ui.mjs",
   "./story/story-validator.mjs",
+  "./story/v33-journal-ui.mjs",
+  "./story/v33-research-data.mjs",
+  "./story/v33-research-engine.mjs",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32x32.png",
   "./icons/pwa-192x192.png",

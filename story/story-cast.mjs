@@ -89,11 +89,84 @@ function makeCommonActor(name = '仲間たち', skill = '探索能力') {
 
 export function findStarterPet(g) {
   if (!g?.pets?.length) return null;
-  if (g.starter) {
-    const exact = g.pets.find(p => p.id === g.starter || (Array.isArray(p.history) && p.history[0] === g.starter));
-    if (exact) return exact;
+  // YTL-019: In game.mjs, starter toy consumes serial=1 so the authentic first starter pet has uid===2 (or uid===1 in fixtures without starter toy).
+  // Any second/later pet always has uid >= 3, so never falsely substitute a later same-species pet as the original first partner.
+  const candidates = g.pets
+    .filter(p => p.uid === 1 || p.uid === 2)
+    .sort((a, b) => a.uid - b.uid);
+  for (const p of candidates) {
+    if (!g.starter || p.id === g.starter || (Array.isArray(p.history) && p.history[0] === g.starter)) {
+      return p;
+    }
   }
-  return g.pets[0];
+  return null;
+}
+
+export function resolveVerifiedInitialPartner(g, simStory = null, simEnabled = false) {
+  const starterId = (typeof g?.starter === 'string' && species[g.starter]) ? g.starter : null;
+  const starterSpec = starterId ? species[starterId] : null;
+
+  // 1) Frozen live historical record of ch0_05_first_awakening
+  const histStarter = g?.story?.eventHistory?.['ch0_05_first_awakening']?.cast?.starter;
+  if (histStarter && !histStarter.isCommonFallback && histStarter.name) {
+    const uidOk = histStarter.uid === 1 || histStarter.uid === 2 || histStarter.uid === null;
+    const spOk = !starterId || histStarter.id === starterId || histStarter.originalSpeciesId === starterId;
+    if (uidOk && spOk) {
+      return {
+        verified: true,
+        uid: histStarter.uid ?? 2,
+        id: histStarter.id || starterId,
+        name: histStarter.name,
+        speciesName: histStarter.speciesName || starterSpec?.name || histStarter.name,
+        assetId: histStarter.assetId || starterSpec?.assetId || null,
+        day: g?.story?.eventHistory?.['ch0_05_first_awakening']?.recordedAtDay ?? 1,
+        isCommonFallback: false
+      };
+    }
+  }
+
+  // 2) Verified persistent sim pet:awakened event for official initial starter
+  const simAwaken = findHistoricalAwakeningFromSim(simStory, simEnabled, starterId);
+  if (simAwaken) {
+    return {
+      verified: true,
+      uid: simAwaken.uid ?? 1,
+      id: simAwaken.id,
+      name: simAwaken.name,
+      speciesName: simAwaken.speciesName,
+      assetId: simAwaken.assetId,
+      day: simAwaken.day ?? 1,
+      isCommonFallback: false
+    };
+  }
+
+  // 3) Live uid === 1 still in g.pets matching g.starter (or evolved from g.starter)
+  const liveStarter = findStarterPet(g);
+  if (liveStarter) {
+    const sp = species[liveStarter.id];
+    return {
+      verified: true,
+      uid: liveStarter.uid,
+      id: liveStarter.id,
+      name: liveStarter.name,
+      speciesName: sp?.name || liveStarter.name,
+      assetId: sp?.assetId || null,
+      day: 1,
+      isCommonFallback: false
+    };
+  }
+
+  // 4) Unverifiable on legacy save: return common fallback with omitted portrait
+  return {
+    verified: false,
+    uid: null,
+    id: null,
+    name: 'はじめの仲間',
+    speciesName: 'トイメル',
+    assetId: null,
+    day: null,
+    isCommonFallback: true
+  };
 }
 
 /* --------------------------------------------------------------------------
@@ -566,9 +639,13 @@ function findHistoricalAwakeningFromSim(simStory, simEnabled, starterId = null) 
     // Earliest awakening species MUST match official initial starter species
     if (spId !== starterId || !species[spId]) return null;
 
-    // Guard against missing day-1 record where a much later same-species pet was awakened
-    const isMarkedStarter = earliest.outcome?.isStarter === true || pt?.uid === 1;
-    if (typeof earliest.day === 'number' && earliest.day > 1 && !isMarkedStarter) {
+    // Guard against missing initial record where a later same-species pet (uid >= 3) was awakened
+    const isInitialUid = pt?.uid === 1 || pt?.uid === 2;
+    const isMarkedStarter = earliest.outcome?.isStarter === true || isInitialUid;
+    if (Number.isInteger(pt?.uid) && !isInitialUid && earliest.outcome?.isStarter !== true) {
+      return null;
+    }
+    if ((typeof earliest.day !== 'number' || earliest.day > 1) && !isMarkedStarter) {
       return null;
     }
 
@@ -585,6 +662,7 @@ function findHistoricalAwakeningFromSim(simStory, simEnabled, starterId = null) 
       attr: sp.attr,
       skill: sp.skill,
       assetId: sp.assetId,
+      day: typeof earliest.day === 'number' ? earliest.day : 1,
       inParty: false,
       evolved: false,
       level: 1
@@ -951,7 +1029,7 @@ export function buildEndingMemoryMontage(g, simStory = null, simEnabled = false,
         : `星屑工房の研究台で最初に目を覚ました${starterSum.name}（${starterSum.speciesName}）。あの小さな瞬きが、すべての旅のはじまりだった。`)
       : '星屑工房の研究台で、眠っていた最初の玩具がそっと目を覚ました。',
     bgAsset: 'scene-lab',
-    petAsset: starterSum?.assetId ?? 'species-por',
+    petAsset: starterSum?.assetId ?? null,
     sourceEventId: awakenEventId,
     groundedIn: awakenEventId ? 'persistent_event' : 'formal_state'
   });

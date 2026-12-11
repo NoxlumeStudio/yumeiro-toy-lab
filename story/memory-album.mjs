@@ -21,6 +21,7 @@ import {buildHistoricalReplayCast} from './story-cast.mjs';
 export const ALBUM_CATEGORIES = Object.freeze([
   {id: 'all', label: 'すべて'},
   {id: 'milestone', label: '節目'},
+  {id: 'research', label: '研究・特別観察'},
   {id: 'species', label: '種族'},
   {id: 'individual', label: '個体'},
   {id: 'friendship', label: '友情'},
@@ -37,9 +38,12 @@ const MILESTONE_EVENT_IDS = new Set([
   'ch3_07_cavern_restored',
   'ch4_07_lake_restored',
   'ch5_07_garden_restored',
-  'ch6_08_park_restored',
+  'ch5_08_garden_restored',
+  'ch6_10_world_regeneration_climax',
   'ch7_02_memory_montage',
-  'ch7_05_epilogue_new_day'
+  'ch7_05_new_dream_era',
+  'pg_06_01_little_symbiosis_monograph',
+  'pg_06_02_dreams_yet_to_be_born'
 ]);
 
 function normalizeParticipant(p) {

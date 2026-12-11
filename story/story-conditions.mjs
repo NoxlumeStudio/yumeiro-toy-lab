@@ -1,6 +1,16 @@
 import {species} from '../data.mjs';
 import {regionalResearch} from '../research.mjs';
 import * as game from '../game.mjs';
+import {
+  isPostGameUnlocked,
+  isResearchTaskCompleted,
+  getCompletedResearchCount,
+  isMajorResearchReadyForArc6,
+  hasSameSpeciesPair,
+  hasAnyEvolutionHistory,
+  hasAnyFusionHistory
+} from './v33-research-engine.mjs';
+import {resolveVerifiedInitialPartner, findBestFriendshipPair} from './story-cast.mjs';
 
 /* ==========================================================================
    PURE, SIDE-EFFECT-FREE STORY CONDITION EVALUATOR (Ver.3.1)
@@ -34,7 +44,12 @@ export const KNOWN_CONDITION_KEYS = Object.freeze(new Set([
   'focusPetHasMemory', 'focusPetStoryNotDone', 'focusPetStoryStageEq',
   'focusPairMinAffinity', 'focusPairStoryNotDone',
   'hasOwnedSpecies', 'hasEvolvedPet', 'hasFusedPet',
-  'labObjectPresent', 'emergentEventType', 'simRegionState'
+  'labObjectPresent', 'emergentEventType', 'simRegionState',
+  // Ver.3.3 post-game story & advanced research conditions
+  'postGameUnlocked', 'v33ResearchCompleted', 'v33ResearchCountMin',
+  'v33MajorResearchReady', 'v33PostClearAreaObserved', 'v33PhenomenonDiscoveredMin',
+  'hasSameSpeciesPair', 'hasVerifiedInitialPartner', 'hasAnyEvolutionOrFusion',
+  'hasFriendshipPair'
 ]));
 
 function matchScalarOrList(actual, expected) {
@@ -479,6 +494,30 @@ function evalSingleKey(key, val, ctx) {
       }
       return true;
     }
+    case 'postGameUnlocked':
+      return isPostGameUnlocked(g) === Boolean(val);
+    case 'v33ResearchCompleted':
+      return typeof val === 'string' && isResearchTaskCompleted(g, val);
+    case 'v33ResearchCountMin':
+      return getCompletedResearchCount(g) >= Number(val || 0);
+    case 'v33MajorResearchReady':
+      return isMajorResearchReadyForArc6(g) === Boolean(val);
+    case 'v33PostClearAreaObserved': {
+      const visited = g?.story?.v33?.aggregates?.postClearVisitedAreas;
+      return Number.isInteger(val) && Array.isArray(visited) && visited.includes(val);
+    }
+    case 'v33PhenomenonDiscoveredMin': {
+      const count = Object.values(g?.story?.v33?.phenomena || {}).filter(p => p?.discovered).length;
+      return count >= Number(val || 0);
+    }
+    case 'hasSameSpeciesPair':
+      return hasSameSpeciesPair(g) === Boolean(val);
+    case 'hasVerifiedInitialPartner':
+      return resolveVerifiedInitialPartner(g, simStory, simEnabled).verified === Boolean(val);
+    case 'hasAnyEvolutionOrFusion':
+      return (hasAnyEvolutionHistory(g) || hasAnyFusionHistory(g)) === Boolean(val);
+    case 'hasFriendshipPair':
+      return Boolean(findBestFriendshipPair(g, simStory, simEnabled, {minAffinity: 50})) === Boolean(val);
     default:
       return false;
   }

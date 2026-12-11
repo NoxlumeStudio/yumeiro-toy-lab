@@ -1,13 +1,24 @@
 import {resolveStoryVisual,storyFallbackSvg} from './story-assets.mjs';
-import {CHAPTERS,getChapterStatus,getCurrentStoryObjective} from './story-chapters.mjs';
+import {CHAPTERS,POSTGAME_CHAPTERS,getChapterStatus,getCurrentStoryObjective} from './story-chapters.mjs';
 import {isStoryCompleted,isStoryReplayUnlocked} from './story-save.mjs';
 import {escapeStoryHtml} from './story-cast.mjs';
 import {ALBUM_CATEGORIES,buildMemoryAlbumView} from './memory-album.mjs';
-import {getAvailableLifeStories} from './life-story-director.mjs';
+import {getAvailableLifeStories,CATEGORY_LABELS} from './life-story-director.mjs';
 import {SPECIES_LORE_32} from './data/v32-species-lore.mjs';
 import {areas,species,toys} from '../data.mjs';
 import {svgIcon,filigreeCorners,areaBackdropSvg,labBackdropSvg,openingBackdropSvg} from '../ui-ornaments.mjs';
 import {getFullscreenButtonMarkup} from '../display.mjs';
+import {
+  isPostGameUnlocked,
+  evaluateAllResearchTasks,
+  buildPhenomenaEncyclopediaView,
+  getEquippedTitleLabel
+} from './v33-research-engine.mjs';
+import {
+  renderV33ResearchTab,
+  renderV33PhenomenaTab,
+  renderV33ArchivesAndMasteryTab
+} from './v33-journal-ui.mjs';
 
 /* ==========================================================================
    STORY OVERLAY & RESEARCH JOURNAL / REPLAY UI RENDERER (Ver.3.1)
@@ -306,13 +317,52 @@ function renderAlbumTab(g, storyEngine, {albumCategory = 'all', albumPetUid = nu
   </section>`;
 }
 
-function renderLifeStoriesTab(g, storyEngine, {lifeCandidates = null, failedArt = null} = {}) {
-  const candidates = Array.isArray(lifeCandidates)
-    ? lifeCandidates
-    : getAvailableLifeStories(storyEngine, {screen: 'lab', maxTotal: 12});
+const LIFE_PAGE_SIZE = 8;
 
-  const readyHtml = candidates.length
-    ? `<div class="sj-life-list">${candidates.map((cand, idx) => {
+function renderLifeStoriesTab(g, storyEngine, {
+  lifeCandidates = null,
+  lifeCategory = 'all',
+  lifePage = 1,
+  failedArt = null
+} = {}) {
+  // Item 71 Fix: Never permanently hide valid ready optional stories behind a 12-item cap!
+  const allCandidates = Array.isArray(lifeCandidates)
+    ? lifeCandidates
+    : getAvailableLifeStories(storyEngine, {screen: 'lab', unbounded: true});
+
+  const countByCat = {all: allCandidates.length};
+  for (const c of allCandidates) {
+    countByCat[c.category] = (countByCat[c.category] || 0) + 1;
+  }
+
+  const catKeys = ['all', 'postgame', 'ecology', 'species', 'individual', 'friendship', 'bond', 'daily', 'emergent'];
+  const catChipsHtml = catKeys
+    .filter(k => k === 'all' || (countByCat[k] || 0) > 0)
+    .map(k => {
+      const label = k === 'all' ? 'すべて' : (CATEGORY_LABELS[k] || k);
+      const isSel = lifeCategory === k;
+      return `<button type="button" class="sj-album-chip${isSel ? ' is-selected' : ''}" data-act="v33LifeCat" data-arg="${k}">${escapeStoryHtml(label)}<span>${countByCat[k] || 0}</span></button>`;
+    }).join('');
+
+  const filteredWithIndex = allCandidates
+    .map((cand, origIdx) => ({cand, origIdx}))
+    .filter(x => lifeCategory === 'all' || x.cand.category === lifeCategory);
+
+  const totalPages = Math.max(1, Math.ceil(filteredWithIndex.length / LIFE_PAGE_SIZE));
+  const safePage = Math.min(totalPages, Math.max(1, Number(lifePage) || 1));
+  const start = (safePage - 1) * LIFE_PAGE_SIZE;
+  const pageItems = filteredWithIndex.slice(start, start + LIFE_PAGE_SIZE);
+
+  const pagerHtml = totalPages > 1
+    ? `<div class="v33-pager" aria-label="ページ送り">
+        <button type="button" class="btn brass-btn" data-act="v33LifePage" data-arg="${safePage - 1}" ${safePage <= 1 ? 'disabled' : ''}>前のページ</button>
+        <span>${safePage} / ${totalPages} ページ（全 ${filteredWithIndex.length}件）</span>
+        <button type="button" class="btn brass-btn" data-act="v33LifePage" data-arg="${safePage + 1}" ${safePage >= totalPages ? 'disabled' : ''}>次のページ</button>
+      </div>`
+    : (filteredWithIndex.length > 0 ? `<small class="muted">全 ${filteredWithIndex.length}件を表示中</small>` : '');
+
+  const readyHtml = pageItems.length
+    ? `<div class="sj-life-list">${pageItems.map(({cand, origIdx}) => {
         const petVis = cand.petAsset ? resolveStoryVisual(cand.petAsset, failedArt) : null;
         return `<article class="sj-life-card ornate-panel">
           <div class="sj-life-left">
@@ -323,9 +373,9 @@ function renderLifeStoriesTab(g, storyEngine, {lifeCandidates = null, failedArt 
               <small>${escapeStoryHtml(cand.subtitle)}</small>
             </div>
           </div>
-          <button type="button" class="btn primary sj-replay-btn" data-act="storyLifeStart" data-arg="${idx}">見に行く</button>
+          <button type="button" class="btn primary sj-replay-btn" data-act="storyLifeStart" data-arg="${origIdx}">見に行く</button>
         </article>`;
-      }).join('')}</div>`
+      }).join('')}</div>${pagerHtml}`
     : `<div class="sj-album-empty ornate-panel">
         <p>いま星屑工房は、穏やかな時間が流れています。</p>
         <small class="muted">仲間と過ごしたり、探索や育成を重ねたりすると、ふとした瞬間に新しい小さな物語が訪れます。</small>
@@ -358,9 +408,10 @@ function renderLifeStoriesTab(g, storyEngine, {lifeCandidates = null, failedArt 
   return `<section class="sj-life-wrap" aria-label="仲間と工房の物語">
     <div class="sj-life-section">
       <div class="sj-life-section-head">
-        <h3>いま訪れている小さな物語</h3>
-        <small class="muted">気になったときだけ自由に立ち寄れる、任意の物語です。</small>
+        <h3>いま訪れている小さな物語（全 ${allCandidates.length}件）</h3>
+        <small class="muted">カテゴリ絞り込みとページ送りで、発生中の任意イベントをすべて閲覧できます。</small>
       </div>
+      ${allCandidates.length > 0 ? `<div class="sj-album-cat-row v33-life-filter-row" role="group" aria-label="カテゴリ絞り込み">${catChipsHtml}</div>` : ''}
       ${readyHtml}
     </div>
     ${loreCards ? `<div class="sj-life-section">
@@ -379,19 +430,36 @@ export function renderStoryJournalScreen(g, storyEngine, {
   albumCategory = 'all',
   albumPetUid = null,
   lifeCandidates = null,
+  lifeCategory = 'all',
+  lifePage = 1,
+  v33FieldId = 'L',
+  v33TaskId = null,
+  v33PhenomId = null,
+  v33ArchiveSub = 'records',
+  activePhenomena = [],
   failedArt = null
 } = {}) {
   const obj = getCurrentStoryObjective(g);
+  const postGameOpen = isPostGameUnlocked(g);
+  const allChapters = postGameOpen ? [...CHAPTERS, ...POSTGAME_CHAPTERS] : CHAPTERS;
   const activeChId = selectedChapterId || obj.chapter.id;
-  const activeCh = CHAPTERS.find(c => c.id === activeChId) ?? CHAPTERS[0];
+  const activeCh = allChapters.find(c => c.id === activeChId) ?? CHAPTERS[0];
   const chEvents = storyEngine.getEventsByChapter(activeCh.id).filter(e => !e.developerSampleOnly);
-  const allMain = storyEngine.getAllEvents().filter(e => !e.developerSampleOnly && !e.chapterId?.startsWith('life_'));
+  const allMain = storyEngine.getAllEvents().filter(e => !e.developerSampleOnly && /^ch[0-7]$/.test(e.chapterId || ''));
   const readCount = allMain.filter(e => isStoryCompleted(g, e.id)).length;
   const unlockedCount = allMain.filter(e => isStoryReplayUnlocked(g, e.id)).length;
   const archives = storyEngine.getUnlockedArchives();
-  const readyLifeCount = Array.isArray(lifeCandidates)
-    ? lifeCandidates.length
-    : getAvailableLifeStories(storyEngine, {screen: 'lab', maxTotal: 12}).length;
+  const readyLifeList = Array.isArray(lifeCandidates)
+    ? lifeCandidates
+    : getAvailableLifeStories(storyEngine, {screen: 'lab', unbounded: true});
+  const readyLifeCount = readyLifeList.length;
+
+  const simStory = storyEngine?.simStory ?? null;
+  const simEnabled = Boolean(storyEngine?.simEnabled);
+  const researchList = postGameOpen ? evaluateAllResearchTasks(g, {simStory, simEnabled}) : [];
+  const claimableResearchCount = researchList.filter(t => t.status === 'claimable').length;
+  const phenomView = buildPhenomenaEncyclopediaView(g, {simStory, simEnabled, activePhenomena});
+  const equippedTitle = getEquippedTitleLabel(g);
 
   const statusBadge = st => st === 'completed'
     ? '<span class="sj-status is-done">完結</span>'
@@ -399,51 +467,85 @@ export function renderStoryJournalScreen(g, storyEngine, {
       ? '<span class="sj-status is-active">進行中</span>'
       : '<span class="sj-status is-locked">未解放</span>';
 
-  const chapterListHtml = CHAPTERS.map(ch => {
+  const renderChapterButton = ch => {
     const st = getChapterStatus(g, ch.id);
     const evs = storyEngine.getEventsByChapter(ch.id).filter(e => !e.developerSampleOnly);
     const chUnlocked = evs.filter(e => isStoryReplayUnlocked(g, e.id)).length;
     return `<button type="button" class="sj-chapter-btn${ch.id === activeCh.id ? ' is-selected' : ''}${st === 'locked' ? ' is-locked' : ''}" data-act="storyChapter" data-arg="${ch.id}">
       <div class="sj-chapter-btn-top"><span class="sj-chapter-code">${ch.code}</span>${statusBadge(st)}</div>
       <strong>${escapeStoryHtml(ch.title)}</strong>
-      <small>${escapeStoryHtml(ch.stageName)} ・ 回想 ${chUnlocked}/${evs.length}</small>
+      <small>${escapeStoryHtml(ch.stageName)} ・ ${ch.id.startsWith('pg_arc') ? `読了 ${evs.filter(e => isStoryCompleted(g, e.id)).length}/${evs.length}` : `回想 ${chUnlocked}/${evs.length}`}</small>
     </button>`;
-  }).join('');
+  };
 
+  const chapterListHtml = [
+    '<div class="v33-ch-divider">メインストーリー（全8章）</div>',
+    ...CHAPTERS.map(renderChapterButton),
+    ...(postGameOpen
+      ? ['<div class="v33-ch-divider is-postgame">✦ クリア後：これから生まれる夢</div>', ...POSTGAME_CHAPTERS.map(renderChapterButton)]
+      : [])
+  ].join('');
+
+  const isPostGameChapter = activeCh.id.startsWith('pg_arc');
   const eventCardsHtml = chEvents.map((ev, idx) => {
     const completed = isStoryCompleted(g, ev.id);
     const unlocked = isStoryReplayUnlocked(g, ev.id);
-    return `<article class="sj-event-card${unlocked ? ' is-unlocked' : ' is-locked'}">
+    const canStartPostGame = isPostGameChapter && !completed && postGameOpen
+      && (!Array.isArray(ev.requires) || ev.requires.every(r => isStoryCompleted(g, r)))
+      && readyLifeList.some(c => c.event?.id === ev.id);
+
+    let actHtml = '<span class="sj-lock-label">未解放</span>';
+    if (unlocked) {
+      actHtml = `<button type="button" class="btn brass-btn sj-replay-btn" data-act="storyReplay" data-arg="${escapeStoryHtml(ev.id)}">回想する</button>`;
+    } else if (canStartPostGame) {
+      actHtml = `<button type="button" class="btn primary sj-replay-btn" data-act="v33StartPostGame" data-arg="${escapeStoryHtml(ev.id)}">物語を開く</button>`;
+    }
+
+    const visibleTitle = (unlocked || canStartPostGame || isPostGameChapter) ? ev.title : '未開放の物語';
+    const subText = unlocked
+      ? `${ev.locationLabel || activeCh.stageName} ・ ${completed ? '既読' : '移行解放（未読）'}`
+      : canStartPostGame
+        ? `${ev.locationLabel || activeCh.stageName} ・ いま閲覧可能`
+        : (isPostGameChapter ? (ev.summary || '研究や地域観察を進めると開かれます') : '冒険や研究を進めると解放されます');
+
+    return `<article class="sj-event-card${unlocked || canStartPostGame ? ' is-unlocked' : ' is-locked'}">
       <div class="sj-event-meta">
         <span class="sj-event-num">${String(idx + 1).padStart(2, '0')}</span>
         <div>
-          <h4>${unlocked ? escapeStoryHtml(ev.title) : '未開放の物語'}</h4>
-          <small>${unlocked ? `${escapeStoryHtml(ev.locationLabel || activeCh.stageName)} ・ ${completed ? '既読' : '移行解放（未読）'}` : '冒険や研究を進めると解放されます'}</small>
+          <h4>${escapeStoryHtml(visibleTitle)}</h4>
+          <small>${escapeStoryHtml(subText)}</small>
         </div>
       </div>
-      <div class="sj-event-act">
-        ${unlocked
-          ? `<button type="button" class="btn brass-btn sj-replay-btn" data-act="storyReplay" data-arg="${escapeStoryHtml(ev.id)}">回想する</button>`
-          : '<span class="sj-lock-label">未解放</span>'}
-      </div>
-    </article>`;
-  }).join('');
-
-  const archiveCardsHtml = archives.map(arc => {
-    return `<article class="sj-archive-card ornate-panel${arc.unlocked ? '' : ' is-locked'}">
-      <div class="sj-archive-head">
-        <strong>${arc.unlocked ? escapeStoryHtml(arc.title) : '未解読の研究記録'}</strong>
-        <span class="sj-status ${arc.unlocked ? 'is-done' : 'is-locked'}">${arc.unlocked ? '閲覧可' : '未発見'}</span>
-      </div>
-      <p>${arc.unlocked ? escapeStoryHtml(arc.excerpt) : '物語と各地の研究を進めると、セレスティアやティティの研究記録がここへ集まります。'}</p>
+      <div class="sj-event-act">${actHtml}</div>
     </article>`;
   }).join('');
 
   let tabBody = '';
-  if (journalTab === 'archives') {
-    tabBody = `<div class="sj-archive-grid">${archiveCardsHtml}</div>`;
+  if (journalTab === 'v33_research') {
+    tabBody = renderV33ResearchTab(g, storyEngine, {
+      selectedFieldId: v33FieldId,
+      selectedTaskId: v33TaskId,
+      failedArt
+    });
+  } else if (journalTab === 'v33_phenomena') {
+    tabBody = renderV33PhenomenaTab(g, storyEngine, {
+      selectedPhenomId: v33PhenomId,
+      activePhenomena,
+      failedArt
+    });
+  } else if (journalTab === 'archives') {
+    tabBody = renderV33ArchivesAndMasteryTab(g, storyEngine, {
+      archiveSubTab: v33ArchiveSub,
+      archives,
+      failedArt
+    });
   } else if (journalTab === 'life') {
-    tabBody = renderLifeStoriesTab(g, storyEngine, {lifeCandidates, failedArt});
+    tabBody = renderLifeStoriesTab(g, storyEngine, {
+      lifeCandidates: readyLifeList,
+      lifeCategory,
+      lifePage,
+      failedArt
+    });
   } else if (journalTab === 'album') {
     tabBody = renderAlbumTab(g, storyEngine, {albumCategory, albumPetUid, failedArt});
   } else {
@@ -471,10 +573,10 @@ export function renderStoryJournalScreen(g, storyEngine, {
 
   return `<div class="heading">
       <div>
-        <h2>研究日誌・物語の回想</h2>
-        <p class="muted">全8章のメインストーリー、仲間と工房の小さな物語、思い出アルバム、研究記録をいつでも見返せます。</p>
+        <h2>研究日誌・物語の回想${equippedTitle ? `<span class="v33-heading-title">✦ ${escapeStoryHtml(equippedTitle)}</span>` : ''}</h2>
+        <p class="muted">全8章のメインストーリー、クリア後の高度研究・魔法現象図鑑、仲間の物語、思い出アルバム、研究功績を一覧できます。</p>
       </div>
-      <span class="hud-chip">${storyChipIcon}既読 <b>${readCount}</b> / ${allMain.length}（回想可 ${unlockedCount}）</span>
+      <span class="hud-chip">${storyChipIcon}本編 <b>${readCount}</b>/${allMain.length}（回想 ${unlockedCount}）</span>
     </div>
     <section class="sj-objective-banner ornate-panel">
       ${filigreeCorners()}
@@ -485,9 +587,11 @@ export function renderStoryJournalScreen(g, storyEngine, {
       </div>
       <div class="sj-tab-switch">
         <button type="button" class="btn ${journalTab === 'chapters' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="chapters">章・回想</button>
+        <button type="button" class="btn ${journalTab === 'v33_research' ? 'primary' : 'brass-btn'}${claimableResearchCount > 0 ? ' is-claim-glow' : ''}" data-act="storyTab" data-arg="v33_research">高度研究${claimableResearchCount > 0 ? ` (${claimableResearchCount})` : ''}</button>
+        <button type="button" class="btn ${journalTab === 'v33_phenomena' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="v33_phenomena">魔法現象${phenomView.observableCount > 0 ? ` (+${phenomView.observableCount})` : ` (${phenomView.discoveredCount}/12)`}</button>
         <button type="button" class="btn ${journalTab === 'life' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="life">仲間の物語${readyLifeCount > 0 ? ` (${readyLifeCount})` : ''}</button>
         <button type="button" class="btn ${journalTab === 'album' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="album">思い出アルバム</button>
-        <button type="button" class="btn ${journalTab === 'archives' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="archives">研究記録（${archives.filter(a => a.unlocked).length}/${archives.length}）</button>
+        <button type="button" class="btn ${journalTab === 'archives' ? 'primary' : 'brass-btn'}" data-act="storyTab" data-arg="archives">記録・功績</button>
       </div>
     </section>
     ${tabBody}`;
@@ -524,4 +628,40 @@ export function renderMapEcologyNotice(candidates = []) {
     `</button>`
   ).join('');
   return `<div class="atlas-eco-strip" aria-label="地域の小さな観察記録">${items}</div>`;
+}
+
+// Item 70 Fix: Safe contextual ecology & observation bar during active expedition
+// (zero AP/movement/fatigue/obstacle alteration; optional player-initiated trigger)
+export function renderExpeditionEcologyBar(ecoCandidates = [], {
+  areaId = null,
+  postGameUnlocked = false,
+  activeRegPhen = null,
+  phenAlreadyObserved = false
+} = {}) {
+  const buttons = [];
+  if (Array.isArray(ecoCandidates) && ecoCandidates.length > 0) {
+    const top = ecoCandidates[0];
+    const more = ecoCandidates.length > 1 ? ` (+${ecoCandidates.length - 1})` : '';
+    buttons.push(
+      `<button type="button" class="exp-eco-pill" data-act="expEcoStart" data-arg="0" title="行動力を使わずに地域の観察物語を開きます">` +
+        `<span>✦ ${escapeStoryHtml(top.title)}${more}</span>` +
+      `</button>`
+    );
+  }
+  if (postGameUnlocked && Number.isInteger(areaId)) {
+    buttons.push(
+      `<button type="button" class="exp-eco-pill is-research" data-act="v33MapObserve" data-arg="${areaId}" title="再生後のこの地域を研究日誌へ記録します">` +
+        `<span>✎ 地域を観察・記録</span>` +
+      `</button>`
+    );
+  }
+  if (activeRegPhen && !phenAlreadyObserved) {
+    buttons.push(
+      `<button type="button" class="exp-eco-pill is-phenom" data-act="v33ObserveActivePhenom" data-arg="${escapeStoryHtml(activeRegPhen.id)}" title="発生中の魔法現象を図鑑へ記録します">` +
+        `<span>✧ 「${escapeStoryHtml(activeRegPhen.name)}」を記録</span>` +
+      `</button>`
+    );
+  }
+  if (!buttons.length) return '';
+  return `<div class="exp-eco-bar" aria-label="探索中の観察メモ">${buttons.join('')}</div>`;
 }

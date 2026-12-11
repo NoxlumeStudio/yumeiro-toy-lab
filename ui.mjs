@@ -10,9 +10,22 @@ import {ensureSimState} from './sim/simulation-save.mjs';
 import {ensureStoryState,recordAreaRestorationHistory} from './story/story-save.mjs';
 import {createMainStoryEngine} from './story/story-registry.mjs';
 import {getCurrentStoryObjective} from './story/story-chapters.mjs';
-import {renderStoryOverlay,renderStoryJournalScreen,renderLabLifeNotice,renderMapEcologyNotice} from './story/story-ui.mjs';
+import {renderStoryOverlay,renderStoryJournalScreen,renderLabLifeNotice,renderMapEcologyNotice,renderExpeditionEcologyBar} from './story/story-ui.mjs';
 import {getAvailableLifeStories,getAmbientWorkshopNote,startLifeStoryCandidate} from './story/life-story-director.mjs';
 import {buildMemoryAlbumView} from './story/memory-album.mjs';
+import {
+ ensureV33State,
+ syncPostGameUnlock,
+ isPostGameUnlocked,
+ recordObservation,
+ setSelectedResearchTask,
+ confirmResearchTask,
+ observePhenomenonRecord,
+ scanObservablePhenomena,
+ equipResearchTitle,
+ evaluateAllResearchTasks,
+ getEquippedTitleLabel
+} from './story/v33-research-engine.mjs';
 import {initDisplayController,getFullscreenButtonMarkup,syncFullscreenButtons,toggleFullscreen,isFullscreenSupported,isStandaloneWebApp,isIosDevice,isSmartphonePwa,shouldShowFullscreenButton} from './display.mjs';
 import {initPwaController,getInstallGuideContent} from './pwa.mjs';
 
@@ -52,7 +65,7 @@ const safeSettings=value=>{
 let settings={...defaults,...simSettingsDefaults};
 try{settings=safeSettings(JSON.parse(storageGet(prefKey)));}catch{}
 let g=null,lastSave=storageGet(game.SAVE),invalidSave=false;
-try{if(lastSave){g=game.decode(lastSave);ensureSimState(g);ensureStoryState(g);}}catch{invalidSave=true;}
+try{if(lastSave){g=game.decode(lastSave);ensureSimState(g);ensureStoryState(g);ensureV33State(g);syncPostGameUnlock(g);}}catch{invalidSave=true;}
 function readBackup(raw){
  const file=JSON.parse(raw);
  if(file&&Object.hasOwn(file,'backupVersion')){
@@ -60,11 +73,15 @@ function readBackup(raw){
   const st=game.decode(JSON.stringify(file.state));
   ensureSimState(st);
   ensureStoryState(st);
+  ensureV33State(st);
+  syncPostGameUnlock(st);
   return {state:st,settings:safeSettings(file.settings)};
  }
  const st=game.decode(raw);
  ensureSimState(st);
  ensureStoryState(st);
+ ensureV33State(st);
+ syncPostGameUnlock(st);
  return {state:st,settings:null};
 }
 function persistSettings(){
@@ -79,8 +96,24 @@ if(g)sim.bindGameState(g);
 sim.eventBus.on('lab:residents_rotated',()=>{syncLabResidentNodes();});
 if(typeof window!=='undefined')window.__yumeiroSim=sim;
 
-let storyBacklogOpen=false, storyChapterId='', storyJournalTab='chapters', storyAlbumCategory='all', storyAlbumPetUid=null, cachedLifeCandidates=[], cachedMapEcoCandidates=[];
+let storyBacklogOpen=false, storyChapterId='', storyJournalTab='chapters', storyAlbumCategory='all', storyAlbumPetUid=null, cachedLifeCandidates=[], cachedMapEcoCandidates=[], cachedExpEcoCandidates=[];
+let storyLifeCategory='all', storyLifePage=1, v33FieldId='L', v33TaskId=null, v33PhenomId=null, v33ArchiveSub='records', v33CachedObservable=[];
 let storyTypeTimer=null, storyAutoTimer=null, storyShownLen=0, storyFullText='', storyPausedSimByOverlay=false, pendingReturnToast='';
+function getAllActivePhenomena(){
+ try{
+  const labP=sim.getActivePhenomena?.('lab')||[];
+  const regP=sim.getActivePhenomena?.('region')||[];
+  return [...labP,...regP];
+ }catch{return [];}
+}
+function recordV33GameplayObs(obs){
+ if(!g)return null;
+ const res=recordObservation(g,obs,{simStory:sim.story,simEnabled:settings.simEnabled});
+ if(res?.notices?.length){
+  setTimeout(()=>{if(!storyEngine?.isActive())toast(res.notices[0]);},220);
+ }
+ return res;
+}
 function clearStoryUiTimers(){
  if(storyTypeTimer){clearInterval(storyTypeTimer);storyTypeTimer=null;}
  if(storyAutoTimer){clearTimeout(storyAutoTimer);storyAutoTimer=null;}
@@ -618,8 +651,12 @@ function lab(){
   {id:'fusion',label:'夢融合',lock:4},
   {id:'book',label:'研究図鑑',badge:g.catalog.species.length+'/32'}
  ];
+ const v33Open=isPostGameUnlocked(g);
+ const v33ClaimCount=v33Open?evaluateAllResearchTasks(g,{simStory:sim.story,simEnabled:settings.simEnabled}).filter(t=>t.status==='claimable').length:0;
+ const v33ObsPhenCount=scanObservablePhenomena(g,{simStory:sim.story,simEnabled:settings.simEnabled,activePhenomena:getAllActivePhenomena()}).filter(o=>!o.alreadyObserved).length;
+ const storyRailBadge=(v33ClaimCount+v33ObsPhenCount)>0?String(v33ClaimCount+v33ObsPhenCount):'';
  const railItems=[
-  {act:'nav',arg:'story',ico:'story',fallbackIco:'book',label:'物語・日誌'},
+  {act:'nav',arg:'story',ico:'story',fallbackIco:'book',label:'物語・日誌',badge:storyRailBadge,highlight:v33ClaimCount>0},
   {act:'nav',arg:'quest',ico:'quest',label:'研究課題',badge:unclaimed?String(unclaimed):'',highlight:unclaimed>0},
   {act:'nav',arg:'contest',ico:'contest',label:'コンテスト',lock:3},
   {act:'nav',arg:'bag',ico:'bag',label:'持ち物'},
@@ -629,6 +666,7 @@ function lab(){
  cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',maxTotal:8});
  const ambientNote=getAmbientWorkshopNote(storyEngine);
  const labLifeHtml=renderLabLifeNotice(cachedLifeCandidates,ambientNote);
+ const equippedTitle=getEquippedTitleLabel(g);
  const useNightLabArt=currentPhase===2&&isFinal('scene-lab-night')&&!failedArt.has('scene-lab-night');
  const labBgId=useNightLabArt?'scene-lab-night':'scene-lab';
  return '<main class="workshop-stage stage-root'+(useNightLabArt?' is-night-art':'')+'" data-phase="'+currentPhase+'">'+
@@ -644,7 +682,7 @@ function lab(){
   '<div class="stage-layer layer-fg" aria-hidden="true">'+optionalArt('fg-lab-lantern','fg-lantern-layer')+'</div>'+
   '<div class="stage-layer layer-hud workshop-hud">'+
    '<header class="ws-topbar">'+
-    '<div class="ws-profile">'+
+    '<div class="ws-profile"'+(equippedTitle?' title="称号：'+escape(equippedTitle)+'"':'')+'>'+
      '<div class="ws-portrait">'+art('titi-icon','ws-portrait-art',false,{decorative:true,fallbackHtml:'<span class="ws-portrait-crest">'+svgIcon('sparkles','ico')+'</span>'})+'</div>'+
      '<div class="ws-rank-box">'+
       '<div class="ws-rank-row"><strong>研究ランク '+currentRank+'</strong><span>'+g.rp+' / '+nextRankRp+' pt</span></div>'+
@@ -1024,6 +1062,10 @@ function expeditionStage(){
  const activeRegPhen=sim.getActivePhenomena('region')[0];
  const lastRegionReact=sim.getLastRegionReaction?.();
  const wildAgents=settings.simEnabled?sim.getWildlifeList():[];
+ cachedExpEcoCandidates=getAvailableLifeStories(storyEngine,{screen:'map',areaId:a.id,unbounded:true,includeDailyEpisodes:false}).filter(c=>c.category==='ecology'||c.category==='postgame');
+ const activePhenKey=activeRegPhen?(activeRegPhen.eventId||`active:${activeRegPhen.id}:${activeRegPhen.areaId??a.id}:${Math.floor(activeRegPhen.startedAt||0)}`):null;
+ const phenAlreadyObserved=Boolean(activeRegPhen&&activePhenKey&&g.story?.v33?.phenomena?.[activeRegPhen.id]?.observedEventIds?.includes(activePhenKey));
+ const expEcoBarHtml=renderExpeditionEcologyBar(cachedExpEcoCandidates,{areaId:a.id,postGameUnlocked:isPostGameUnlocked(g),activeRegPhen,phenAlreadyObserved});
  return '<main class="expedition-stage stage-root" data-phase="'+t.phase+'">'+
   '<div class="stage-layer layer-bg">'+art('area-'+a.id,'exp-bg-art',false,{decorative:true,fallbackHtml:areaBackdropSvg(a.id)})+'</div>'+
   '<div class="stage-layer layer-env exp-env" aria-hidden="true">'+(settings.simEnabled?'<canvas class="sim-fx-canvas" width="960" height="540"></canvas>':'')+'<span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s4"></span></div>'+
@@ -1072,6 +1114,7 @@ function expeditionStage(){
      '<div class="exp-journal-tags"><span class="exp-tag '+(isCurrent?'is-current':!blocked?'is-ready':'')+'">'+(isCurrent?'現在地':!blocked?'移動可能':game.adjacent(g,picked)?'障害あり':'経路外')+'</span><span class="exp-tag-type">'+destination.type+'</span></div>'+
      '<h3>'+destination.name+'</h3>'+
      '<p class="muted exp-desc">'+(picked==='goal'&&g.done.includes(a.id)?'回復した夢の流れを観察します。':destination.desc)+'</p>'+
+     expEcoBarHtml+
      (ecoInfo?'<details class="sim-eco-box"><summary>地域の夢の気配（夢エネルギー '+ecoInfo.dreamEnergy+'）</summary><div class="sim-eco-lines"><span>'+escape(ecoInfo.atmosphere)+'</span><span>'+escape(ecoInfo.signatureLabel)+'：<b>'+ecoInfo.signatureValue+'</b> ／ 魔法活性：<b>'+ecoInfo.magicActivity+'</b></span><span>野生の仲間：'+escape(ecoInfo.wildLabel)+' ／ 資源の気配：'+escape(ecoInfo.resourceLabel)+'</span>'+(lastRegionReact&&lastRegionReact.areaId===a.id&&lastRegionReact.line?'<span class="sim-eco-skill-note">'+escape(lastRegionReact.line)+'</span>':'')+'<span class="sim-region-phen-live"'+(activeRegPhen?'':' hidden')+'>'+(activeRegPhen?'発生中：'+escape(activeRegPhen.name)+' — '+escape(activeRegPhen.desc):'')+'</span></div></details>':'')+
      (picked==='goal'?researchChecklist(a.id):'')+
      (regionalResearch[a.id].studies.some(s=>s.at===picked)?studyDetails(a.id,picked):'')+
@@ -1559,13 +1602,22 @@ function contest(){
    ROUTER & RENDER PIPELINE
    ========================================================================== */
 function storyScreen(){
- cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',maxTotal:12});
+ cachedLifeCandidates=getAvailableLifeStories(storyEngine,{screen:'lab',unbounded:true});
+ const activePhen=getAllActivePhenomena();
+ v33CachedObservable=scanObservablePhenomena(g,{simStory:sim.story,simEnabled:settings.simEnabled,activePhenomena:activePhen}).filter(o=>!o.alreadyObserved);
  return renderStoryJournalScreen(g,storyEngine,{
   selectedChapterId:storyChapterId||null,
   journalTab:storyJournalTab,
   albumCategory:storyAlbumCategory,
   albumPetUid:storyAlbumPetUid,
   lifeCandidates:cachedLifeCandidates,
+  lifeCategory:storyLifeCategory,
+  lifePage:storyLifePage,
+  v33FieldId,
+  v33TaskId,
+  v33PhenomId,
+  v33ArchiveSub,
+  activePhenomena:activePhen,
   failedArt
  });
 }
@@ -1688,8 +1740,8 @@ function settingsDialog(){
 }
 function newGame(){
  close();storyEngine.resetTransient();renderStoryLayer({active:false});
- g=game.fresh();ensureSimState(g);ensureStoryState(g);sim.bindGameState(g);storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
- sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';storyChapterId='';storyJournalTab='chapters';storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];pendingReturnToast='';
+ g=game.fresh();ensureSimState(g);ensureStoryState(g);ensureV33State(g);sim.bindGameState(g);storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
+ sim.setObservedLabPet?.(null);labInteraction=null;petId=null;ownFilter='';donors=['',''];fusionToy='';contestPet='';bookSelected='';storyChapterId='';storyJournalTab='chapters';storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];cachedExpEcoCandidates=[];storyLifeCategory='all';storyLifePage=1;v33FieldId='L';v33TaskId=null;v33PhenomId=null;v33ArchiveSub='records';v33CachedObservable=[];pendingReturnToast='';
  save();resume();
 }
 function changed(){save();render();}
@@ -1711,6 +1763,17 @@ function finishExpedition(forced=false){
   recordAreaRestorationHistory(g,preReturnContext);
  }
  sim.onGameEvent('returnLab',{result});
+ syncPostGameUnlock(g);
+ if(!forced&&preReturnContext&&Number.isInteger(preReturnContext.areaId)){
+  recordV33GameplayObs({
+   dedupeKey:'return:'+g.step+':'+preReturnContext.areaId,
+   kind:'returnLab',
+   areaId:preReturnContext.areaId,
+   phase:game.phase(g),
+   petUids:preReturnContext.tripPartyUids,
+   summary:result.a.name+'の探索から帰還し、再生後の地域の様子と仲間たちの歩みを記録した。'
+  });
+ }
  save();route('lab');
  storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled,screen:'lab'});
  const storyStarted=storyEngine.evaluateTriggers({
@@ -1765,6 +1828,90 @@ const actions={
   const cand=cachedMapEcoCandidates[Number(idx)];
   if(!cand||!startLifeStoryCandidate(storyEngine,cand))toast('いまはこの観察記録を開けませんでした。');
  },
+ expEcoStart(idx){
+  const cand=cachedExpEcoCandidates[Number(idx)];
+  if(!cand||!startLifeStoryCandidate(storyEngine,cand))toast('いまはこの観察記録を開けませんでした。');
+ },
+ v33LifeCat(id){storyLifeCategory=id||'all';storyLifePage=1;render();},
+ v33LifePage(p){storyLifePage=Math.max(1,Number(p)||1);render();},
+ v33Field(id){v33FieldId=id||'L';v33TaskId=null;render();},
+ v33Task(id){v33TaskId=id||null;render();},
+ v33SelectTask(id){
+  if(setSelectedResearchTask(g,id||null)){sound('slot',settings);changed();toast(id?'観察対象に設定しました。':'観察対象を解除しました。');}
+ },
+ v33ConfirmTask(id){
+  const res=confirmResearchTask(g,id,{simStory:sim.story,simEnabled:settings.simEnabled});
+  if(!res.ok){sound('notice',settings);toast('まだ成果確認の条件を満たしていません。');return;}
+  sound('goal',settings);changed();
+  const achNote=res.newAchievements?.length?('（功績「'+res.newAchievements[0].title+'」獲得）'):'';
+  toast('高度研究「'+res.task.title+'」の成果をまとめました！'+achNote);
+ },
+ v33ObserveNow(){
+  const res=recordObservation(g,{
+   dedupeKey:'manual_lab:'+g.step+':'+game.phase(g)+':'+(g.party||[]).join(','),
+   kind:'coplay',
+   areaId:null,
+   phase:game.phase(g),
+   petUids:g.party||[],
+   isFreeObservation:true,
+   summary:'星屑工房で'+((g.party||[]).map(u=>g.pets.find(p=>p.uid===u)?.name).filter(Boolean).join('・')||'仲間たち')+'の様子をじっくり観察し、日誌へ書き留めた。'
+  },{simStory:sim.story,simEnabled:settings.simEnabled});
+  if(res.duplicate){toast('この時間帯の工房観察はすでに記録済みです。探索や育成・休息のあとにまた観察しましょう。');return;}
+  sound('care',settings);changed();
+  toast(res.notices?.[0]||'いまの星屑工房の様子を観察記録へ収めました。');
+ },
+ v33MapObserve(id){
+  const aId=Number(id);
+  if(!Number.isInteger(aId)||!areas[aId])return;
+  const phase=g.trip?.phase??game.phase(g);
+  const res=recordObservation(g,{
+   dedupeKey:'manual_area:'+g.step+':'+aId+':'+phase+':'+(g.party||[]).join(','),
+   kind:'explore',
+   areaId:aId,
+   phase,
+   petUids:g.party||[],
+   isFreeObservation:true,
+   summary:areas[aId].name+'（'+phases[phase]+'）の再生後の様子を現地で観察・記録した。'
+  },{simStory:sim.story,simEnabled:settings.simEnabled});
+  if(res.duplicate){toast('この地点・時間帯の観察はすでに記録済みです。');return;}
+  sound('care',settings);changed();
+  toast(res.notices?.[0]||areas[aId].name+'の再生後観察を記録しました。');
+ },
+ v33Phenomenon(id){v33PhenomId=id||null;render();},
+ v33ObservePhenom(idx){
+  const cand=v33CachedObservable[Number(idx)];
+  if(!cand){toast('観察できる魔法現象が見つかりませんでした。');return;}
+  const res=observePhenomenonRecord(g,cand,{simStory:sim.story,simEnabled:settings.simEnabled});
+  if(!res.ok){toast(res.duplicate?'この現象はすでに記録済みです。':'記録できませんでした。');return;}
+  v33PhenomId=res.defId;sound('rare',settings);changed();
+  toast(res.isFirstDiscovery?'魔法現象「'+res.name+'」を図鑑へ初記録しました！':(res.comparisonLogged?'魔法現象「'+res.name+'」の比較観察を記録しました！':'魔法現象「'+res.name+'」を再観察しました。'));
+ },
+ v33ObserveActivePhenom(defId){
+  const act=getAllActivePhenomena().find(p=>p.id===defId);
+  if(!act){toast('現在発生中の現象が見つかりませんでした。');return;}
+  const evKey=act.eventId||`active:${act.id}:${act.areaId??(g.trip?.index??'lab')}:${Math.floor(act.startedAt||0)}`;
+  const res=observePhenomenonRecord(g,{
+   defId:act.id,
+   eventId:evKey,
+   areaId:Number.isInteger(act.areaId)?act.areaId:(g.trip?.index??null),
+   phase:g.trip?.phase??game.phase(g),
+   summary:act.desc
+  },{simStory:sim.story,simEnabled:settings.simEnabled});
+  if(!res.ok){toast(res.duplicate?'この現象はすでに記録済みです。':'記録できませんでした。');return;}
+  sound('rare',settings);changed();
+  toast(res.isFirstDiscovery?'魔法現象「'+res.name+'」を図鑑へ初記録しました！':'魔法現象「'+res.name+'」の観察を記録しました。');
+ },
+ v33EquipTitle(id){
+  if(equipResearchTitle(g,id||null)){sound('slot',settings);changed();toast(id?'称号を設定しました。':'称号表示を外しました。');}
+ },
+ v33ArchiveSub(id){v33ArchiveSub=id||'records';render();},
+ v33StartPostGame(evId){
+  if(!evId||storyEngine.isActive())return;
+  const ev=storyEngine.getEvent(evId);
+  if(!ev){toast('物語が見つかりませんでした。');return;}
+  if(storyEngine.startEvent(evId,{mode:'live',triggerPayload:Number.isInteger(ev.areaId)?{areaId:ev.areaId}:{}}))return;
+  toast('まだ発生条件を満たしていません。関連する研究や地域観察を進めましょう。');
+ },
  storyAlbumCat(id){storyAlbumCategory=id||'all';render();},
  storyAlbumPet(uid){storyAlbumPetUid=uid===''?null:Number(uid);render();},
  openPetAlbum(uid){storyJournalTab='album';storyAlbumCategory='all';storyAlbumPetUid=Number(uid);route('story');},
@@ -1776,6 +1923,7 @@ const actions={
  repair(id){
   const t=g.toys.find(t=>t.uid===Number(id));
   if(!game.repair(g,Number(id)))return;
+  recordV33GameplayObs({dedupeKey:'repair:'+g.step+':'+t.uid,kind:'repair',petUids:g.party||[],summary:toys[t.id].name+'を丁寧に修復し、夢の核の響きを確かめた。'});
   selection=id;changed();
   announce('修復完了',toys[t.id].name+'が覚醒できる状態になりました。','repair','toy-'+t.id);
  },
@@ -1785,6 +1933,8 @@ const actions={
   const res=sim.greetLabPet(Number(id));
   if(!res){petId=id;route('pets');return;}
   labInteraction={uid:res.pet.uid,petName:res.pet.name,line:res.line,actionLabel:res.actionLabel};
+  recordV33GameplayObs({dedupeKey:'lab_greet:'+g.step+':'+res.pet.uid,kind:'lab_greet',petUids:[res.pet.uid],summary:'星屑工房で'+res.pet.name+'に声をかけ、暮らしの仕草を観察した。'});
+  save();
   const card=app.querySelector('.ws-note-card');
   if(card){
    const w=card.querySelector('.ws-whisper');
@@ -1800,7 +1950,11 @@ const actions={
  },
  greetWild(id){
   const res=sim.greetWildlife(id);
-  if(res)toast(res.text);
+  if(res){
+   recordV33GameplayObs({dedupeKey:'wild:'+g.step+':'+(g.trip?.index??0)+':'+id,kind:'explore',areaId:g.trip?.index??null,phase:g.trip?.phase??game.phase(g),petUids:g.party||[],summary:res.text});
+   save();
+   toast(res.text);
+  }
  },
  pickAwakeToy(id){selection=id;choiceId=null;slots={};render();},
  slotAdd(id){const r=species[choiceId];if(!r?.cost[id]||(slots[id]??0)>=Math.min(game.owns(g,id),r.cost[id]))return;slots[id]=(slots[id]??0)+1;render();},
@@ -1813,6 +1967,7 @@ const actions={
   const tutorial=g.stage==='tutorial',newEntry=!g.catalog.species.includes(choiceId),p=game.awaken(g,Number(id),choiceId,slots);
   if(!p)return;
   sim.onGameEvent('awaken',{pet:p});
+  recordV33GameplayObs({dedupeKey:'awaken:'+p.uid,kind:'awaken',petUids:[p.uid],summary:species[p.id].name+'の'+p.name+'を星屑工房で目覚めさせた。'});
   save();
   const skipMotion=settings.reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const completeAwaken=(isTut)=>{
@@ -1856,10 +2011,24 @@ const actions={
  },
  explore(id){
   const areaId=g.trip?.index;
+  const nodeAt=g.trip?.at;
+  const phaseAt=g.trip?.phase??game.phase(g);
   const choiceObj=game.choices(g).find(c=>c.kind===id)??null;
   const result=game.exploreAction(g,id);
   if(!result)return;
   sim.onGameEvent('explore',{areaId,result});
+  if(Number.isInteger(areaId)){
+   const usedSkills=choiceObj?.skill?[choiceObj.skill]:[];
+   recordV33GameplayObs({
+    dedupeKey:'explore:'+g.step+':'+areaId+':'+nodeAt+':'+id,
+    kind:'explore',
+    areaId,
+    phase:phaseAt,
+    petUids:g.party||[],
+    skills:usedSkills,
+    summary:areas[areaId].name+'の'+areas[areaId].nodes[nodeAt].name+'で「'+(choiceObj?.label||'調査')+'」を実施・観察した。'
+   });
+  }
   if(result.forced){finishExpedition(true);return;}
   changed();
   storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
@@ -1906,13 +2075,17 @@ const actions={
  train(arg){
   const [id,food]=arg.split(':');
   const p=pickedPet();
-  if(game.train(g,p,id,food)){sim.onGameEvent('train',{pet:p,action:id,label:game.training[id]?.label});sound('care',settings);close();changed();toast(p.name+'を'+materials[food].name+'で育成しました。');}
+  if(game.train(g,p,id,food)){
+   sim.onGameEvent('train',{pet:p,action:id,label:game.training[id]?.label});
+   recordV33GameplayObs({dedupeKey:'train:'+g.step+':'+p.uid+':'+id,kind:'train',petUids:[p.uid],summary:p.name+'を'+materials[food].name+'で育成し、成長の変化を観察した。'});
+   sound('care',settings);close();changed();toast(p.name+'を'+materials[food].name+'で育成しました。');
+  }
   else{sound('notice',settings);toast(game.trainingReason(g,p,id,food));showTraining(id);}
  },
  craft(id){if(game.craftItem(g,id)){sound('craft',settings);changed();toast(materials[id].name+'を加工しました。');}},
  evolveAsk(id){const p=pickedPet(),e=evolution.find(e=>e.from===p.id&&e.to===id);if(e&&!game.evolveReason(g,p,e))popup('進化を確定','<div class="evolution-art">'+art(species[p.id].assetId,'sprite',false)+'<span>→</span>'+art(species[id].assetId,'sprite',false)+'</div><p>'+escape(p.name)+'の属性・探索能力 '+species[p.id].attr+'・'+species[p.id].skill+' → '+species[id].attr+'・'+species[id].skill+'</p>',button('キャンセル','close')+button('進化する','evolveConfirm',id,'primary'));},
- evolveConfirm(id){const p=pickedPet();if(game.evolve(g,p,id)){sim.onGameEvent('evolve',{pet:p});close();changed();celebration(p,'進化');}},
- fuse(id){const dA=g.pets.find(p=>String(p.uid)===donors[0]),dB=g.pets.find(p=>String(p.uid)===donors[1]);const p=game.fuse(g,id,dA,dB,g.toys.find(t=>String(t.uid)===fusionToy));if(p){sim.onGameEvent('fuse',{pet:p,donorA:dA,donorB:dB});fusionToy='';changed();celebration(p,'夢融合');}},
+ evolveConfirm(id){const p=pickedPet();if(game.evolve(g,p,id)){sim.onGameEvent('evolve',{pet:p});recordV33GameplayObs({dedupeKey:'evolve:'+p.uid+':'+id,kind:'evolve',petUids:[p.uid],summary:p.name+'が'+species[p.id].name+'へと進化した歩みを記録した。'});close();changed();celebration(p,'進化');}},
+ fuse(id){const dA=g.pets.find(p=>String(p.uid)===donors[0]),dB=g.pets.find(p=>String(p.uid)===donors[1]);const p=game.fuse(g,id,dA,dB,g.toys.find(t=>String(t.uid)===fusionToy));if(p){sim.onGameEvent('fuse',{pet:p,donorA:dA,donorB:dB});recordV33GameplayObs({dedupeKey:'fuse:'+p.uid,kind:'fuse',petUids:[p.uid],summary:'夢融合により'+species[p.id].name+'の'+p.name+'が誕生した記録を残した。'});fusionToy='';changed();celebration(p,'夢融合');}},
  bookTab(id){bookTab=id;bookSelected='';render();resetScroll('.book-scroll');resetScroll('.grimoire-left');},
  bookPick(id){bookSelected=id;render();resetScroll('.grimoire-left');},
  region(id){const i=Number(id);if(areas[i])regionDetails(i);},
@@ -1924,11 +2097,12 @@ const actions={
   const p=g.pets.find(p=>String(p.uid)===contestPet)??g.pets[0],r=game.enterContest(g,p,index,advanced===1);
   if(r){
    sim.onGameEvent('contest',{pet:p,index,result:r});
+   recordV33GameplayObs({dedupeKey:'contest:'+g.step+':'+p.uid+':'+index+':'+advanced,kind:'care',petUids:[p.uid],summary:p.name+'と'+game.contests[index].name+'へ参加し、成長の成果を記録した。'});
    changed();
    announce(r.won?'入賞しました':'審査結果',game.contests[index].name+' ／ '+r.score+' 点（最高 '+r.best+' 点）'+(r.prize?'。初回合格報酬を獲得しました。':''),r.won?'goal':'care');
   }
  },
- export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.2.json');}},
+ export(){if(g){sim.flushSave();downloadSave(JSON.stringify({backupVersion:4,state:g,settings},null,2),'yumeiro-toy-lab-save-v3.3.json');}},
  exportLegacy(version){const old=storageGet(version==='2'?game.VERSION2_BACKUP:game.LEGACY_BACKUP);if(old)downloadSave(old,'yumeiro-toy-lab-legacy-'+version+'.json');},
  import(){imports.value='';imports.click();},
  importConfirm(){
@@ -1937,10 +2111,12 @@ const actions={
   g=pendingImport.state;
   ensureSimState(g);
   ensureStoryState(g);
+  ensureV33State(g);
+  syncPostGameUnlock(g);
   sim.bindGameState(g);
   storyEngine.bindContext({g,simStory:sim.story,simEnabled:settings.simEnabled});
   if(pendingImport.settings){settings=pendingImport.settings;sim.configure(settings);persistSettings();music(audioScreen,settings);}
-  pendingImport=null;labInteraction=null;storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
+  pendingImport=null;labInteraction=null;storyAlbumCategory='all';storyAlbumPetUid=null;cachedLifeCandidates=[];cachedMapEcoCandidates=[];cachedExpEcoCandidates=[];storyLifeCategory='all';storyLifePage=1;v33FieldId='L';v33TaskId=null;v33PhenomId=null;v33ArchiveSub='records';v33CachedObservable=[];sim.setObservedLabPet?.(null);close();save();resume();toast('セーブを読み込みました。');
  }
 };
 function downloadSave(raw,name){

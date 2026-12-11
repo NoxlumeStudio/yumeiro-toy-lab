@@ -16,6 +16,8 @@ import {
   recordEmergentSeen,
   appendAlbumEntry
 } from './story-save.mjs';
+import {syncPostGameUnlock, evaluateAndGrantAchievements} from './v33-research-engine.mjs';
+import {V33_POSTGAME_FINAL_EVENT_ID} from './v33-research-data.mjs';
 import {evaluateCondition} from './story-conditions.mjs';
 import {
   resolveStoryCast,
@@ -1021,9 +1023,24 @@ export class StoryEngine {
         } catch {}
       }
 
-      // Ver.3.2 Life-Story Progress, Cooldowns, Emergent Tracking & Frozen Memory Album Entry
+      // Ver.3.2 Life-Story & Ver.3.3 Post-Game Progress, Cooldowns & Frozen Memory Album Entry
       if (finishedEv.chapterId?.startsWith('life_') || finishedEv.albumCategory) {
         this._recordLifeStoryCompletion(finishedEv, finishedCast);
+      }
+      if (finishedEv.id === 'ch7_05_new_dream_era') {
+        syncPostGameUnlock(this.g);
+      }
+      if (finishedEv.chapterId?.startsWith('pg_arc')) {
+        if (finishedEv.id === V33_POSTGAME_FINAL_EVENT_ID && this.g.story?.v33) {
+          if (!this.g.story.v33.milestones.postGameCulmination) {
+            this.g.story.v33.milestones.postGameCulmination = {
+              day: this.cast?.day ?? 1,
+              label: '「これから生まれる夢」へ到達',
+              detail: 'ティティ自身の生命共生研究書を棚に収め、未来の自由観察と新しい夢へ歩み出した。'
+            };
+          }
+        }
+        evaluateAndGrantAchievements(this.g, {simStory: this.simStory, simEnabled: this.simEnabled});
       }
       // Enqueue explicit chain next event if condition holds
       if (finishedEv.chainNext && this.events.has(finishedEv.chainNext) && !isStoryCompleted(this.g, finishedEv.chainNext)) {
